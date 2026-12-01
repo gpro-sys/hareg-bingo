@@ -685,7 +685,15 @@ class _HomeScreenState extends State<HomeScreen> {
         // square 5x5 grid + fixed header (30) + letter strip + gaps + border.
         final double mainAxisExtent = cardWidth + (compact ? 65 : 73);
 
+        // Key forces GridView rebuild when sort conditions or font size change.
+        final Object gridKey = Object.hash(
+          _controller.sortConditions.length,
+          _controller.sortConditions.map((c) => c.index).toList(),
+          _controller.cardNumberFontSize,
+        );
+
         return GridView.builder(
+          key: ValueKey<Object>(gridKey),
           padding: EdgeInsets.fromLTRB(
             horizontalPadding,
             12,
