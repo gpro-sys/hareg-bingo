@@ -50,7 +50,7 @@ List<int>? parseCartelaInput(String input) {
     sawBadPart = true;
   }
 
-  if (!sawAnything || sawBadPart && values.isEmpty) {
+  if (!sawAnything || sawBadPart || values.isEmpty) {
     return null;
   }
   return values.toList(growable: false)..sort();
@@ -90,7 +90,9 @@ class _AddCardDialogState extends State<AddCardDialog> {
     setState(() => _errorText = null);
     final List<int>? values = parseCartelaInput(_controller.text);
     if (values == null || values.isEmpty) {
-      setState(() => _errorText = 'Enter a cartela number or range');
+      setState(
+        () => _errorText = 'Enter valid cartela numbers or ranges (1–20000)',
+      );
       return;
     }
     Navigator.of(context).pop(values);

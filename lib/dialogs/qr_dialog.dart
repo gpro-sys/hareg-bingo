@@ -127,64 +127,78 @@ class _QrSheetState extends State<_QrSheet> {
   @override
   Widget build(BuildContext context) {
     final ColorScheme scheme = Theme.of(context).colorScheme;
+    final double maxHeight = MediaQuery.sizeOf(context).height * 0.82;
+
     return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(
-              'Card Numbers QR (${_card.cartelaNo})',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 14),
-            if (widget.cards.length > 1)
-              DropdownMenu<int>(
-                width: MediaQuery.sizeOf(context).width - 60,
-                initialSelection: _selected,
-                dropdownMenuEntries: <DropdownMenuEntry<int>>[
-                  for (int i = 0; i < widget.cards.length; i++)
-                    DropdownMenuEntry<int>(
-                      value: i,
-                      label: 'Cartela No. ${widget.cards[i].cartelaNo}',
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxHeight),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              final double qrSize =
+                  (constraints.maxWidth - 40).clamp(160.0, 250.0);
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    'Card Numbers QR (${_card.cartelaNo})',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                  const SizedBox(height: 14),
+                  if (widget.cards.length > 1) ...<Widget>[
+                    DropdownMenu<int>(
+                      width: constraints.maxWidth.clamp(180.0, 420.0),
+                      initialSelection: _selected,
+                      dropdownMenuEntries: <DropdownMenuEntry<int>>[
+                        for (int i = 0; i < widget.cards.length; i++)
+                          DropdownMenuEntry<int>(
+                            value: i,
+                            label: 'Cartela No. ${widget.cards[i].cartelaNo}',
+                          ),
+                      ],
+                      onSelected: (int? value) =>
+                          setState(() => _selected = value ?? 0),
                     ),
+                    const SizedBox(height: 14),
+                  ],
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: QrImageView(
+                      data: jsonEncode(_card.toJson()),
+                      size: qrSize,
+                      version: QrVersions.auto,
+                      backgroundColor: Colors.white,
+                      eyeStyle: const QrEyeStyle(
+                        eyeShape: QrEyeShape.square,
+                        color: Color(0xFF111827),
+                      ),
+                      dataModuleStyle: const QrDataModuleStyle(
+                        dataModuleShape: QrDataModuleShape.square,
+                        color: Color(0xFF111827),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Scanning decodes the asset-layout JSON of this card '
+                    '(id, cartela_no, bingo_numbers).',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context)
+                        .textTheme
+                        .bodySmall
+                        ?.copyWith(color: scheme.onSurfaceVariant),
+                  ),
                 ],
-                onSelected: (int? value) =>
-                    setState(() => _selected = value ?? 0),
-              ),
-            const SizedBox(height: 14),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: QrImageView(
-                data: jsonEncode(_card.toJson()),
-                size: 260,
-                version: QrVersions.auto,
-                backgroundColor: Colors.white,
-                eyeStyle: QrEyeStyle(
-                  eyeShape: QrEyeShape.square,
-                  color: scheme.inverseSurface,
-                ),
-                dataModuleStyle: QrDataModuleStyle(
-                  dataModuleShape: QrDataModuleShape.square,
-                  color: scheme.inverseSurface,
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'Scanning decodes the asset-layout JSON of this card '
-              '(id, cartela_no, bingo_numbers).',
-              textAlign: TextAlign.center,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodySmall
-                  ?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-          ],
+              );
+            },
+          ),
         ),
       ),
     );

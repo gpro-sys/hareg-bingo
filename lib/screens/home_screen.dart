@@ -1,739 +1,208 @@
-/// Hareg Bingo frontend state shell.
+/// Hareg Bingo player-first home screen with responsive multi-card grid.
 library;
 
 import 'package:flutter/material.dart';
 
+import '../controllers/bingo_controller.dart';
 import '../dialogs/add_card_dialog.dart';
 import '../dialogs/confirm_dialogs.dart';
 import '../dialogs/game_mode_selector.dart';
 import '../dialogs/qr_dialog.dart';
-import '../logic/game_engine.dart';
 import '../models/bingo_ball.dart';
-import '../models/bingo_call.dart';
 import '../models/bingo_card.dart';
 import '../services/card_storage.dart';
-import '../widgets/ball_widget.dart';
+import '../theme/app_theme.dart';
 import '../widgets/bingo_card_widget.dart';
+import '../widgets/caller_console.dart';
+import '../widgets/number_pad_sheet.dart';
 
-/// Sorting conditions selectable in the Sorting Mode sheet; several may be
-/// combined (applied in selection order).
-enum SortCondition { cartelaNo, mostMarked, leastMarked, mostLinked }
-
-extension SortConditionX on SortCondition {
-  String get label => switch (this) {
-        SortCondition.cartelaNo => 'Cartela No',
-        SortCondition.mostMarked => 'Most Marked',
-        SortCondition.leastMarked => 'Least Marked',
-        SortCondition.mostLinked => 'Most Called',
-      };
-
-  String get shortCode => switch (this) {
-        SortCondition.cartelaNo => 'CART',
-        SortCondition.mostMarked => 'MARK',
-        SortCondition.leastMarked => 'LMRK',
-        SortCondition.mostLinked => 'LNKS',
-      };
+enum _MenuAction {
+  addCards,
+  quickMark,
+  qrCode,
+  fontSize,
+  markingColor,
+  deleteAll,
 }
 
-enum _MenuAction { fontSize, markingColor, deleteAll }
-
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.controller});
+
+  /// Optional externally supplied controller (used for widget testing).
+  final BingoController? controller;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  /// Newest fifteen balls shown as chips in the caller bar.
-  static const int _maxRecentBalls = 12;
-
-  static const double _minCardFontSize = 12.0;
-  static const double _maxCardFontSize = 36.0;
-
-  /// Colour candidates offered by the Marking Color sheet.
-  static const List<int> _markingColorValues = <int>[
-    0xFFE53935,
-    0xFFD81B60,
-    0xFFF9A825,
-    0xFF43A047,
-    0xFF00897B,
-    0xFF1E88E5,
-    0xFF3949AB,
-    0xFF8E24AA,
-  ];
-
-  /// Full pre-generated library, loaded lazily on the first add.
-  List<BingoCard>? _library;
-  List<BingoCard> _cards = <BingoCard>[];
-
-  /// Cartela number -> marked cell indexes (FREE centre included).
-  final Map<int, Set<int>> _marks = <int, Set<int>>{};
-
-  /// Cartela number -> completed pattern cells (gold highlight).
-  final Map<int, List<int>> _winningCells = <int, List<int>>{};
-
-  /// Cards whose current win was already announced.
-  final Set<int> _announcedWinCartelas = <int>{};
-
-  final Set<int> _calledNumbers = <int>{};
-  final List<BingoBall> _recentBalls = <BingoBall>[];
-  BingoBall? _currentBall;
-  BingoDrawer _drawer = BingoDrawer.standard();
-
-  /// `-1` mirrors the original `No game` state.
-  int _selectedModeIndex = CardStorage.noGameModeIndex;
-
-  Set<SortCondition> _sortConditions = <SortCondition>{};
-
-  double _cardNumberFontSize = CardStorage.defaultCardNumberFontSize;
-  Color _markingColor = const Color(CardStorage.defaultMarkingColorValue);
-  bool _qrUnlocked = false;
+  late final BingoController _controller;
+  late final bool _ownsController;
 
   @override
   void initState() {
     super.initState();
-    _loadAppState();
+    _ownsController = widget.controller == null;
+    _controller = widget.controller ?? BingoController();
+    _initSession();
   }
 
-  // ------------------------------ State load ------------------------------
-
-  Future<void> _loadAppState() async {
-    // Persisted cards (asset-layout 24-value arrays) rebuild the grid.
-    final List<BingoCard> restoredCards =
-        _parsePreGeneratedCards(CardStorage.loadActiveCardsRaw());
-    final Map<int, Set<int>> savedMarks = CardStorage.loadCardMarks();
-    final int modeIndex = CardStorage.loadSelectedGameMode();
-    final double fontSize = CardStorage.loadCardNumberFontSize();
-    final Color markingColor = Color(CardStorage.loadMarkingColor());
-    final bool qrUnlocked = CardStorage.loadQrUnlocked();
-    final List<String> sortNames = CardStorage.loadSortConditions();
-
-    // Rebuild the caller's history; [BingoDrawer.preloadHistory] removes the
-    // drawn values from their bags so undo keeps working after a restart.
-    final List<BingoBall> history = <BingoBall>[
-      for (final List<int> pair in CardStorage.loadCalledBalls())
-        if (pair.length == 2 &&
-            pair[0] >= 0 &&
-            pair[0] < BingoLetter.values.length &&
-            pair[1] >= 1 &&
-            pair[1] <= 75)
-          BingoBall(letter: BingoLetter.values[pair[0]], number: pair[1]),
-    ];
-    final BingoDrawer restoredDrawer = BingoDrawer.standard();
-    restoredDrawer.preloadHistory(history);
-
-    final Set<SortCondition> restoredSort = <SortCondition>{
-      for (final String name in sortNames)
-        if (_sortConditionByName(name) != null) _sortConditionByName(name)!,
-    };
-
-    if (!mounted) {
-      return;
+  @override
+  void dispose() {
+    if (_ownsController) {
+      _controller.dispose();
     }
-    setState(() {
-      _cards = restoredCards;
-      _marks.clear();
-      _marks.addAll(savedMarks);
-      for (final BingoCard card in _cards) {
-        _marks.putIfAbsent(
-          card.cartelaNo,
-          () => <int>{BingoCard.freeCellIndex},
-        );
-      }
-      _drawer = restoredDrawer;
-      _calledNumbers.addAll(<int>[for (final ball in history) ball.number]);
-      _updateRecentCallerBalls(history);
-      _currentBall = history.isEmpty ? null : history.last;
-      _selectedModeIndex = modeIndex;
-      _cardNumberFontSize = fontSize;
-      _markingColor = markingColor;
-      _qrUnlocked = qrUnlocked;
-      _sortConditions = restoredSort;
-    });
-    _recomputeAllWins(silent: true);
+    super.dispose();
   }
 
-  /// Deserialises saved active cards. Failures surface exactly like the
-  /// reference build: `Error parsing card {cartela_no}`.
-  List<BingoCard> _parsePreGeneratedCards(List<Map<String, dynamic>> raw) {
-    final List<BingoCard> rebuilt = <BingoCard>[];
-    int? firstBrokenCartela;
-    for (final Map<String, dynamic> entry in raw) {
-      final Object? cartelaRaw = entry['cartela_no'];
-      final Object? numbersRaw = entry['bingo_numbers'];
-      if (cartelaRaw is! num || numbersRaw is! List<dynamic>) {
-        firstBrokenCartela ??= 0;
-        continue;
-      }
-      final int cartelaNo = cartelaRaw.toInt();
-      final List<int> flat = <int>[
-        for (final dynamic value in numbersRaw) (value as num).toInt(),
-      ];
-      if (flat.length != BingoCard.cellCount - 1) {
-        firstBrokenCartela ??= cartelaNo;
-        continue;
-      }
-      rebuilt.add(
-        BingoCard(
-          id: ((entry['id'] as num?)?.toInt()) ?? cartelaNo,
-          cartelaNo: cartelaNo,
-          numbers: _buildGridFromNumbers(flat),
-        ),
-      );
+  Future<void> _initSession() async {
+    final String? error = await _controller.loadState();
+    if (error != null && mounted) {
+      _showSnack(error);
     }
-    if (firstBrokenCartela != null && mounted) {
-      _showCallerSnack('Error parsing card $firstBrokenCartela');
-    }
-    return rebuilt;
   }
 
-  /// Asset layout row-major list -> 25-cell grid with FREE centre restored.
-  List<int> _buildGridFromNumbers(List<int> flat) => <int>[
-        ...flat.take(BingoCard.freeCellIndex),
-        BingoCard.freeCellValue,
-        ...flat.skip(BingoCard.freeCellIndex),
-      ];
-
-  // ------------------------------ State save ------------------------------
-
-  Future<void> _saveAppState() async {
-    await CardStorage.saveActiveCards(_cards);
-    await CardStorage.saveCardMarks(_marks);
-    await CardStorage.saveCalledBalls(_drawer.history);
-  }
-
-  // -------------------------------- Cards --------------------------------
-
-  Future<List<BingoCard>> _ensureLibrary() async {
-    _library ??= await CardLibraryLoader.loadPregenerated();
-    return _library!;
-  }
+  // ---------------------------- Card actions ------------------------------
 
   Future<void> _showAddCardModal() async {
     final List<int>? cartelas = await AddCardDialog.show(context);
     if (cartelas == null || !mounted) {
       return;
     }
-    final List<BingoCard> library = await _ensureLibrary();
-    int added = 0;
-    int? invalidCartela;
-    for (final int cartela in cartelas) {
-      if (await _addCardFromPreGenerated(library, cartela)) {
-        added++;
-      } else {
-        invalidCartela ??= cartela;
-      }
-    }
+
+    final AddCardsResult result = await _controller.addCartelas(cartelas);
     if (!mounted) {
       return;
     }
-    if (invalidCartela != null && added == 0) {
-      _showCallerSnack('Error parsing card $invalidCartela');
-    } else if (invalidCartela != null) {
-      _showCallerSnack(
-        'Added $added; error parsing card $invalidCartela',
-      );
-    } else {
-      _showCallerSnack('Added $added card${added == 1 ? '' : 's'}');
-    }
-  }
 
-  Future<bool> _addCardFromPreGenerated(
-    List<BingoCard> library,
-    int cartelaNo,
-  ) async {
-    if (_cards.any((BingoCard card) => card.cartelaNo == cartelaNo)) {
-      return true;
+    if (result.firstInvalidCartela != null && result.addedCount == 0) {
+      _showSnack('Error parsing card ${result.firstInvalidCartela}');
+      return;
     }
-    for (final BingoCard candidate in library) {
-      if (candidate.cartelaNo == cartelaNo) {
-        if (!mounted) {
-          return false;
-        }
-        setState(() {
-          _cards.add(candidate);
-          _marks[cartelaNo] = <int>{BingoCard.freeCellIndex};
-          _applyExistingMarksToCard(candidate);
-          _recheckWin(candidate, silent: true);
-        });
-        await _saveAppState();
-        return true;
-      }
-    }
-    return false;
-  }
 
-  /// Re-attaches previously saved marks for a re-added cartela number.
-  void _applyExistingMarksToCard(BingoCard card) {
-    _marks.putIfAbsent(
-      card.cartelaNo,
-      () => <int>{BingoCard.freeCellIndex},
-    );
+    final List<String> parts = <String>[
+      if (result.addedCount > 0)
+        'Added ${result.addedCount} cartela${result.addedCount == 1 ? '' : 's'}',
+      if (result.alreadyActiveCount > 0)
+        '${result.alreadyActiveCount} already active',
+      if (result.firstInvalidCartela != null)
+        'missing #${result.firstInvalidCartela}',
+    ];
+    if (parts.isNotEmpty) {
+      _showSnack(parts.join(' · '));
+    }
   }
 
   Future<void> _confirmDeleteCard(BingoCard card) async {
-    if (await showConfirmDeleteCard(context, card)) {
-      _deleteCard(card);
+    if (await showConfirmDeleteCard(context, card) && mounted) {
+      await _controller.deleteCard(card);
+      if (mounted) {
+        _showSnack('Removed Cartela #${card.cartelaNo}');
+      }
     }
-  }
-
-  void _deleteCard(BingoCard card) {
-    setState(() {
-      _cards.remove(card);
-      _marks.remove(card.cartelaNo);
-      _winningCells.remove(card.cartelaNo);
-      _announcedWinCartelas.remove(card.cartelaNo);
-    });
-    _saveAppState();
-    _showCallerSnack('Card deleted');
   }
 
   Future<void> _confirmDeleteAll() async {
-    if (!mounted) {
+    if (_controller.cards.isEmpty) {
+      _showSnack('No cards to delete');
       return;
     }
-    if (await showConfirmDeleteAll(context)) {
-      _deleteAllCards();
-    }
-  }
-
-  void _deleteAllCards() {
-    setState(() {
-      _cards.clear();
-      _marks.clear();
-      _winningCells.clear();
-      _announcedWinCartelas.clear();
-    });
-    _saveAppState();
-    _showCallerSnack('All cards deleted');
-  }
-
-  // ------------------------------ Marking --------------------------------
-
-  void _toggleMark(BingoCard card, int index) {
-    setState(() {
-      final Set<int> marks = _marks[card.cartelaNo] ??
-          (_marks[card.cartelaNo] = <int>{BingoCard.freeCellIndex});
-      marks.contains(index) ? marks.remove(index) : marks.add(index);
-    });
-    _recheckWin(card);
-    _saveAppState();
-  }
-
-  /// Mark one number across every card: toggling mirrors the original
-  /// behaviour (if the number is marked anywhere, unmark it everywhere).
-  void _toggleNumberAcrossAllCards(int value) {
-    final bool anyMarked = _isNumberMarkedOnAnyCard(value);
-    for (final BingoCard card in _cards) {
-      final Set<int> marks = _marks[card.cartelaNo] ??
-          (_marks[card.cartelaNo] = <int>{BingoCard.freeCellIndex});
-      for (int index = 0; index < BingoCard.cellCount; index++) {
-        if (index == BingoCard.freeCellIndex) {
-          continue;
-        }
-        if (card.numbers[index] == value) {
-          anyMarked ? marks.remove(index) : marks.add(index);
-        }
+    if (await showConfirmDeleteAll(context) && mounted) {
+      await _controller.deleteAllCards();
+      if (mounted) {
+        _showSnack('All cards deleted');
       }
     }
-    setState(() {});
-    _recomputeAllWins();
-    _saveAppState();
   }
 
-  /// True when at least one card has [value] marked.
-  bool _isNumberMarkedOnAnyCard(int value) {
-    for (final BingoCard card in _cards) {
-      final Set<int>? marks = _marks[card.cartelaNo];
-      if (marks == null) {
-        continue;
-      }
-      for (final int index in marks) {
-        if (index != BingoCard.freeCellIndex &&
-            card.numbers[index] == value) {
-          return true;
-        }
-      }
-    }
-    return false;
-  }
-
-  int _markedCount(BingoCard card) {
-    final Set<int>? marks = _marks[card.cartelaNo];
-    if (marks == null) {
-      return 0;
-    }
-    return marks.contains(BingoCard.freeCellIndex)
-        ? marks.length - 1
-        : marks.length;
-  }
-
-  /// Numbers of [card] that were already called by the drawer.
-  int _calledLinkCount(BingoCard card) {
-    int count = 0;
-    for (int index = 0; index < BingoCard.cellCount; index++) {
-      if (index == BingoCard.freeCellIndex) {
-        continue;
-      }
-      if (_calledNumbers.contains(card.numbers[index])) {
-        count++;
-      }
-    }
-    return count;
-  }
-
-  String _cardCellNumber(BingoCard card, int index) =>
-      index == BingoCard.freeCellIndex
-          ? 'FREE'
-          : '${card.numbers[index]}';
-
-  String _cardStatText(BingoCard card) {
-    final int marked = _markedCount(card);
-    return _winningCells.containsKey(card.cartelaNo)
-        ? 'Bingo! ($marked/24)'
-        : '$marked/24 marked';
-  }
-
-  // ------------------------------ Win checks -----------------------------
-
-  void _recheckWin(BingoCard card, {bool silent = false}) {
-    if (_selectedModeIndex < 0) {
-      _winningCells.remove(card.cartelaNo);
-      _announcedWinCartelas.remove(card.cartelaNo);
+  Future<void> _confirmResetRound() async {
+    if (!_controller.hasRoundProgress) {
       return;
     }
-    final GameMode mode = GameMode.values[_selectedModeIndex];
-    final Set<int> marks =
-        _marks[card.cartelaNo] ?? const <int>{};
-    final List<bool> marked = List<bool>.generate(
-      BingoCard.cellCount,
-      (int index) => marks.contains(index),
-    );
-    final WinCheckResult result = GameEngine.check(mode, marked: marked);
-    if (result.hasWin) {
-      _winningCells[card.cartelaNo] = result.winningCells;
-      final bool newlyAnnounced = _announcedWinCartelas.add(card.cartelaNo);
-      if (newlyAnnounced && !silent) {
-        _showCallerSnack(
-          'Bingo! Cartela No. ${card.cartelaNo} (${result.kindLabel})',
-        );
+    if (await showConfirmNewRound(context) && mounted) {
+      await _controller.resetRound();
+      if (mounted) {
+        _showSnack('New round — marks reset');
       }
+    }
+  }
+
+  // ---------------------------- Marking & Wins ----------------------------
+
+  void _onCellTap(BingoCard card, int cellIndex) {
+    final ToggleNumberResult? result = _controller.toggleCell(card, cellIndex);
+    if (result != null) {
+      _announceWins(result.newWins);
+    }
+  }
+
+  void _announceWins(List<CardWinAnnouncement> wins) {
+    if (wins.isEmpty || !mounted) {
+      return;
+    }
+    if (wins.length == 1) {
+      final CardWinAnnouncement win = wins.first;
+      _showSnack(
+        'BINGO! Cartela #${win.card.cartelaNo} (${win.result.kindLabel})',
+      );
     } else {
-      _winningCells.remove(card.cartelaNo);
-      _announcedWinCartelas.remove(card.cartelaNo);
+      final String numbers =
+          wins.map((CardWinAnnouncement w) => '#${w.card.cartelaNo}').join(', ');
+      _showSnack('BINGO on ${wins.length} cartelas: $numbers');
     }
   }
 
-  void _recomputeAllWins({bool silent = true}) {
-    for (final BingoCard card in _cards) {
-      _recheckWin(card, silent: silent);
+  // ---------------------------- Caller actions ----------------------------
+
+  Future<void> _toggleCallerMode() async {
+    final bool next = !_controller.callerModeEnabled;
+    await _controller.setCallerModeEnabled(next);
+    if (mounted) {
+      _showSnack(
+        next ? 'Caller Mode enabled' : 'Player Mode enabled',
+      );
     }
   }
-
-  // ------------------------------- Caller --------------------------------
 
   void _callNext() {
-    if (_selectedModeIndex < 0) {
-      _showCallerSnack('No game selected');
+    final CallBallResult result = _controller.callNext();
+    if (result.exhausted) {
+      _showSnack('All 75 numbers have been called');
+    } else if (result.noGameSelected) {
+      _showSnack('Called ${result.ball!.displayLabel} (no win pattern set)');
     }
-    final BingoBall? ball = _drawer.drawNext();
-    if (ball == null) {
-      _showCallerSnack('All 75 numbers have been called');
-      return;
-    }
-    setState(() {
-      _currentBall = ball;
-      _calledNumbers.add(ball.number);
-      _updateRecentCallerBalls(<BingoBall>[ball]);
-    });
-    _recomputeAllWins(silent: false);
-    _saveAppState();
   }
 
   void _undoCall() {
-    final BingoBall? ball = _drawer.undoLast();
-    if (ball == null) {
-      _showCallerSnack('No call to undo');
+    final BingoBall? undone = _controller.undoCall();
+    if (undone == null) {
+      _showSnack('No call to undo');
+    }
+  }
+
+  // ---------------------------- Sheets & Pickers --------------------------
+
+  Future<void> _showGameTypeSheet() async {
+    final int? result = await showGameModeSelector(
+      context,
+      currentIndex: _controller.selectedModeIndex,
+    );
+    if (result == null || !mounted) {
       return;
     }
-    setState(() {
-      _calledNumbers.remove(ball.number);
-      _recentBalls.remove(ball);
-      _currentBall = _recentBalls.isEmpty ? null : _recentBalls.first;
-    });
-    _recomputeAllWins();
-    _saveAppState();
-  }
-
-  /// Newest-first window of the caller history for the recent row.
-  void _updateRecentCallerBalls(List<BingoBall> balls) {
-    _recentBalls.clear();
-    for (final BingoBall ball in balls.reversed) {
-      _recentBalls.add(ball);
-      if (_recentBalls.length >= _maxRecentBalls) {
-        break;
-      }
+    await _controller.setGameMode(result);
+    if (mounted && result < 0) {
+      _showSnack('No game pattern');
     }
   }
 
-  /// New session: fresh drawer, cleared marks, cleared call history.
-  void _resetMarks() {
-    setState(() {
-      for (final Set<int> marks in _marks.values) {
-        marks
-          ..clear()
-          ..add(BingoCard.freeCellIndex);
-      }
-      _winningCells.clear();
-      _announcedWinCartelas.clear();
-      _drawer = BingoDrawer.standard();
-      _recentBalls.clear();
-      _calledNumbers.clear();
-      _currentBall = null;
-    });
-    _recomputeAllWins();
-    _saveAppState();
-    _showCallerSnack('New game - marks reset');
-  }
-
-  Widget _callerBall(
-    BingoBall ball, {
-    double size = 56,
-    bool showLetter = true,
-  }) {
-    return BingoBallWidget(
-      ball: ball,
-      size: size,
-      showLetter: showLetter,
-    );
-  }
-
-  Widget _numberBallRow() {
-    if (_recentBalls.isEmpty) {
-      return Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          'No balls called yet',
-          style: Theme.of(context)
-              .textTheme
-              .bodySmall
-              ?.copyWith(color: Theme.of(context).colorScheme.outline),
-        ),
-      );
-    }
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      reverse: true,
-      child: Row(
-        children: <Widget>[
-          for (final BingoBall ball in _recentBalls)
-            Padding(
-              padding: const EdgeInsets.only(left: 6),
-              child: _callerBall(ball, size: 34, showLetter: false),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _bottomBingoCallerBar() {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    return Material(
-      elevation: 8,
-      color: scheme.surfaceContainerHighest,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Row(
-                children: <Widget>[
-                  _currentBall != null
-                      ? _callerBall(_currentBall!, size: 64)
-                      : const BingoBallPlaceholder(size: 64),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        Row(
-                          children: <Widget>[
-                            Text(
-                              'Called ${_calledNumbers.length} / 75',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelMedium
-                                  ?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        SizedBox(
-                          height: 36,
-                          child: _numberBallRow(),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.restart_alt, size: 18),
-                      label: const Text('New game'),
-                      onPressed: _resetMarks,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      icon: const Icon(Icons.undo, size: 18),
-                      label: const Text('Undo'),
-                      onPressed: _undoCall,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: FilledButton.icon(
-                      icon: const Icon(Icons.casino, size: 18),
-                      label: const Text('Call'),
-                      onPressed: _callNext,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  // --------------------------- Letter bottom sheet -----------------------
-
-  List<int> _numbersForBingoLetter(BingoLetter letter) =>
-      <int>[for (int i = 0; i < 15; i++) poolLow(letter) + i];
-
-  Color _bingoLetterColor(BingoLetter letter) => ballColor(letter);
-
-  void _showBingoLetterNumbersModal(BingoLetter letter) {
-    final Color letterColor = _bingoLetterColor(letter);
-    showModalBottomSheet<void>(
+  Future<void> _showSortingModeDialog() async {
+    final Set<SortCondition> working = <SortCondition>{
+      ..._controller.sortConditions,
+    };
+    final Set<SortCondition>? selected =
+        await showModalBottomSheet<Set<SortCondition>>(
       context: context,
-      showDragHandle: true,
-      builder: (BuildContext context) {
-        return StatefulBuilder(
-          builder: (BuildContext context,
-              void Function(VoidCallback) setSheetState) {
-            final List<int> numbers = _numbersForBingoLetter(letter);
-            final int calledCount =
-                numbers.where(_calledNumbers.contains).length;
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Row(
-                      children: <Widget>[
-                        CircleAvatar(
-                          radius: 14,
-                          backgroundColor: letterColor,
-                          child: Text(
-                            letter.label,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          '${letter.label} numbers - called $calledCount / 15',
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: <Widget>[
-                        for (final int value in numbers)
-                          _letterNumberChip(letter, value, setSheetState),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Tap a number to mark or unmark it across every card.',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.outline,
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _letterNumberChip(
-    BingoLetter letter,
-    int value,
-    void Function(VoidCallback) refreshSheet,
-  ) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    final bool called = _calledNumbers.contains(value);
-    final bool markedOnAny = _isNumberMarkedOnAnyCard(value);
-    return FilterChip(
-      label: Text('$value'),
-      selected: markedOnAny,
-      backgroundColor: called
-          ? Color.alphaBlend(
-              _bingoLetterColor(letter).withValues(alpha: 0.35),
-              scheme.surface,
-            )
-          : null,
-      selectedColor: _markingColor.withValues(alpha: 0.85),
-      checkmarkColor: Colors.white,
-      onSelected: (bool _) {
-        _toggleNumberAcrossAllCards(value);
-        refreshSheet(() {});
-      },
-    );
-  }
-
-  // ------------------------------ Sheets ---------------------------------
-
-  void _showSortingModeDialog() {
-    final Set<SortCondition> working = <SortCondition>{..._sortConditions};
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
       builder: (BuildContext context) {
         return StatefulBuilder(
           builder: (
@@ -742,7 +211,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ) {
             return SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -750,17 +219,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     Text(
                       'Sorting Mode',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w800,
                           ),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Combine several conditions; they apply in tap order.',
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(
-                            color: Theme.of(context).colorScheme.outline,
+                      'Combine multiple conditions; applied in selection order.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                     ),
                     const SizedBox(height: 12),
@@ -772,18 +238,18 @@ class _HomeScreenState extends State<HomeScreen> {
                             in SortCondition.values)
                           FilterChip(
                             label: Text(
-                              '${_shortCodeForCondition(condition)} · ${condition.label}',
+                              '${condition.shortCode} · ${condition.label}',
                             ),
                             selected: working.contains(condition),
-                            onSelected: (bool selected) => setSheetState(
-                              () => selected
+                            onSelected: (bool isSelected) => setSheetState(
+                              () => isSelected
                                   ? working.add(condition)
                                   : working.remove(condition),
                             ),
                           ),
                       ],
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 14),
                     Row(
                       children: <Widget>[
                         Expanded(
@@ -809,171 +275,101 @@ class _HomeScreenState extends State<HomeScreen> {
           },
         );
       },
-    ).then((Object? result) {
-      if (result is Set<SortCondition>) {
-        _onSortingConditionsApplied(result);
-      }
-    });
-  }
-
-  void _onSortingConditionsApplied(Set<SortCondition> conditions) {
-    setState(() => _sortConditions = conditions);
-    _applyCombinedSort();
-    CardStorage.saveSortConditions(
-      <String>[for (final SortCondition condition in conditions) condition.name],
     );
-    if (conditions.isNotEmpty) {
-      _showCallerSnack(
-        'Sorted by ${conditions.map(_shortCodeForCondition).join(' + ')}',
-      );
-    }
-  }
 
-  void _applyCombinedSort() {
-    if (_sortConditions.isEmpty) {
+    if (selected == null || !mounted) {
       return;
     }
-    final List<SortCondition> conditions = _sortConditions.toList();
-    _cards.sort((BingoCard a, BingoCard b) {
-      for (final SortCondition condition in conditions) {
-        final int comparison = switch (condition) {
-          SortCondition.cartelaNo => a.cartelaNo.compareTo(b.cartelaNo),
-          SortCondition.mostMarked =>
-            _markedCount(b).compareTo(_markedCount(a)),
-          SortCondition.leastMarked =>
-            _markedCount(a).compareTo(_markedCount(b)),
-          SortCondition.mostLinked =>
-            _calledLinkCount(b).compareTo(_calledLinkCount(a)),
-        };
-        if (comparison != 0) {
-          return comparison;
-        }
-      }
-      return a.cartelaNo.compareTo(b.cartelaNo);
-    });
-  }
-
-  String _shortCodeForCondition(SortCondition condition) =>
-      condition.shortCode;
-
-  /// Matches a persisted condition name back to its enum value.
-  SortCondition? _sortConditionByName(String name) {
-    for (final SortCondition condition in SortCondition.values) {
-      if (condition.name == name) {
-        return condition;
-      }
+    await _controller.applySortConditions(selected);
+    if (mounted && selected.isNotEmpty) {
+      _showSnack(
+        'Sorted by ${selected.map((SortCondition c) => c.shortCode).join(' + ')}',
+      );
     }
-    return null;
   }
 
   void _showFontSizeDrawer() {
     showModalBottomSheet<void>(
       context: context,
-      showDragHandle: true,
-      builder: (BuildContext context) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(
-                  'Card Number Font Size',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
+      builder: (BuildContext sheetContext) {
+        return ListenableBuilder(
+          listenable: _controller,
+          builder: (BuildContext context, _) {
+            return SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Text(
+                      'Card Number Font Size',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                    ),
+                    const SizedBox(height: 8),
+                    ListTile(
+                      leading: const Icon(Icons.text_decrease_rounded),
+                      title: const Text('Decrease'),
+                      trailing: Text(
+                        '${_controller.cardNumberFontSize.toStringAsFixed(0)} px',
+                      ),
+                      onTap: () => _controller.setCardNumberFontSize(
+                        _controller.cardNumberFontSize - 2,
+                      ),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.text_increase_rounded),
+                      title: const Text('Increase'),
+                      trailing: Text(
+                        '${_controller.cardNumberFontSize.toStringAsFixed(0)} px',
+                      ),
+                      onTap: () => _controller.setCardNumberFontSize(
+                        _controller.cardNumberFontSize + 2,
+                      ),
+                    ),
+                    ListTile(
+                      leading: const Icon(Icons.restart_alt_rounded),
+                      title: const Text('Reset to default'),
+                      trailing: const Text('18 px'),
+                      onTap: () => _controller.setCardNumberFontSize(
+                        CardStorage.defaultCardNumberFontSize,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              _fontSizeDrawerTile(
-                Icons.text_decrease_rounded,
-                'Decrease',
-                _decreaseCardNumberFontSize,
-              ),
-              _fontSizeDrawerTile(
-                Icons.text_increase_rounded,
-                'Increase',
-                _increaseCardNumberFontSize,
-              ),
-              _fontSizeDrawerTile(
-                Icons.restart_alt_rounded,
-                'Reset to default',
-                () => _saveCardNumberFontSize(
-                  CardStorage.defaultCardNumberFontSize,
-                ),
-              ),
-              _fontSizeDrawerTile(
-                Icons.close_rounded,
-                'Close',
-                _closeDrawer,
-              ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
   }
 
-  Widget _fontSizeDrawerTile(IconData icon, String label, VoidCallback onTap) {
-    return ListTile(
-      leading: Icon(icon),
-      title: Text(label),
-      trailing: Text(
-        '${_cardNumberFontSize.toStringAsFixed(0)} px',
-        style: Theme.of(context)
-            .textTheme
-            .labelMedium
-            ?.copyWith(color: Theme.of(context).colorScheme.outline),
-      ),
-      onTap: onTap,
-    );
-  }
-
-  void _decreaseCardNumberFontSize() {
-    final double next = (_cardNumberFontSize - 2)
-        .clamp(_minCardFontSize, _maxCardFontSize)
-        .toDouble();
-    _saveCardNumberFontSize(next);
-  }
-
-  void _increaseCardNumberFontSize() {
-    final double next = (_cardNumberFontSize + 2)
-        .clamp(_minCardFontSize, _maxCardFontSize)
-        .toDouble();
-    _saveCardNumberFontSize(next);
-  }
-
-  void _saveCardNumberFontSize(double size) {
-    setState(() => _cardNumberFontSize = size);
-    CardStorage.saveCardNumberFontSize(size);
-  }
-
   void _showMarkingColorDialog() {
     showModalBottomSheet<void>(
       context: context,
-      showDragHandle: true,
-      builder: (BuildContext context) {
+      builder: (BuildContext sheetContext) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
                   'Marking Color',
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleMedium
-                      ?.copyWith(fontWeight: FontWeight.bold),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                 ),
                 const SizedBox(height: 12),
                 Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
+                  spacing: 12,
+                  runSpacing: 12,
                   children: <Widget>[
-                    for (final int value in _markingColorValues)
-                      _markingColorSwatch(value),
+                    for (final int value in BingoController.markingColorValues)
+                      _markingColorSwatch(sheetContext, value),
                   ],
                 ),
               ],
@@ -984,122 +380,69 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _markingColorSwatch(int value) {
+  Widget _markingColorSwatch(BuildContext sheetContext, int value) {
     final Color color = Color(value);
-    final bool selected = _markingColor.toARGB32() == value;
-    return GestureDetector(
+    final bool selected = _controller.markingColor.toARGB32() == value;
+    final Color checkColor = AppTheme.contrastOnColor(color);
+    return InkWell(
       onTap: () {
-        setState(() => _markingColor = color);
-        CardStorage.saveMarkingColor(value);
-        _closeDrawer();
+        _controller.setMarkingColor(color);
+        Navigator.of(sheetContext).pop();
       },
+      customBorder: const CircleBorder(),
       child: Container(
-        width: 46,
-        height: 46,
+        width: 48,
+        height: 48,
         decoration: BoxDecoration(
           color: color,
           shape: BoxShape.circle,
           border: selected
               ? Border.all(
-                  color: Theme.of(context).colorScheme.primary,
+                  color: Theme.of(context).colorScheme.onSurface,
                   width: 3,
                 )
               : null,
         ),
         alignment: Alignment.center,
-        child: selected
-            ? const Icon(Icons.check_rounded, color: Colors.white)
-            : null,
+        child: selected ? Icon(Icons.check_rounded, color: checkColor) : null,
       ),
     );
   }
 
-  void _closeDrawer() {
-    if (Navigator.of(context).canPop()) {
-      Navigator.of(context).pop();
-    }
-  }
-
-  // ------------------------------- QR / lock -----------------------------
-
-  /// AppBar text / feedback copy for the currently selected game type.
-  String _gameTypeMessage() => _selectedModeIndex < 0
-      ? 'No game'
-      : GameMode.values[_selectedModeIndex].label;
-
-  Future<void> _onLockTap() async {
-    if (_qrUnlocked) {
-      await _showQrDialog();
+  Future<void> _onQrPressed() async {
+    if (_controller.qrUnlocked) {
+      await _openQrSheet();
       return;
     }
-    await _showPasswordDialog();
-  }
-
-  Future<void> _showPasswordDialog() async {
     final bool unlocked = await showPasswordDialog(context);
     if (!unlocked || !mounted) {
       return;
     }
-    _setUnlockState(true);
-    await _showQrDialog();
-  }
-
-  void _setUnlockState(bool unlocked) {
-    setState(() => _qrUnlocked = unlocked);
-    CardStorage.saveQrUnlocked(unlocked);
-    if (unlocked) {
-      _showCallerSnack('Unlocked! QR feature enabled.');
+    await _controller.setQrUnlocked(true);
+    if (mounted) {
+      _showSnack('Unlocked! QR feature enabled.');
+      await _openQrSheet();
     }
   }
 
-  Future<void> _showQrDialog() async {
+  Future<void> _openQrSheet() async {
     if (!mounted) {
       return;
     }
-    if (_cards.isEmpty) {
-      _showCallerSnack('Add bingo cards first');
+    if (_controller.cards.isEmpty) {
+      _showSnack('Add bingo cards first');
       return;
     }
-    await showQrDialog(context, _cards);
+    await showQrDialog(context, _controller.cards);
   }
 
-  // ------------------------------ Game type ------------------------------
-
-  void _showGameTypeSheet() {
-    showGameModeSelector(
-      context,
-      currentIndex: _selectedModeIndex,
-    ).then((int? result) {
-      if (result == null) {
-        return;
-      }
-      _setGameMode(result);
-    });
-  }
-
-  void _setGameMode(int index) {
-    setState(() => _selectedModeIndex = index);
-    if (index < 0) {
-      CardStorage.clearSelectedGameMode();
-      _showCallerSnack(_gameTypeMessage());
-    } else {
-      CardStorage.saveSelectedGameMode(index);
-    }
-    _winningCells.clear();
-    _announcedWinCartelas.clear();
-    _recomputeAllWins();
-  }
-
-  // ------------------------------- Snack ---------------------------------
-
-  void _showCallerSnack(String message) {
+  void _showSnack(String message) {
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
       ..showSnackBar(
         SnackBar(
           behavior: SnackBarBehavior.floating,
-          margin: const EdgeInsets.fromLTRB(40, 8, 40, 96),
-          backgroundColor: Colors.black87,
+          margin: const EdgeInsets.fromLTRB(24, 8, 24, 16),
           duration: const Duration(milliseconds: 2200),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -1107,146 +450,436 @@ class _HomeScreenState extends State<HomeScreen> {
           content: Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w600,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
       );
   }
 
-  // -------------------------------- Build --------------------------------
+  // -------------------------------- Build ---------------------------------
 
   @override
   Widget build(BuildContext context) {
-    final ColorScheme scheme = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Hareg Bingo'),
-        actions: <Widget>[
-          IconButton(
-            tooltip: 'Sorting Mode',
-            icon: const Icon(Icons.sort_rounded),
-            onPressed: _showSortingModeDialog,
-          ),
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 170),
-            child: TextButton(
-              onPressed: _showGameTypeSheet,
-              child: Text(
-                _gameTypeMessage(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: _selectedModeIndex < 0
-                      ? scheme.outline
-                      : scheme.primary,
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (BuildContext context, _) {
+        final ColorScheme scheme = Theme.of(context).colorScheme;
+        final List<BingoCard> cards = _controller.cards;
+        final bool hasSort = _controller.sortConditions.isNotEmpty;
+
+        return Scaffold(
+          appBar: AppBar(
+            titleSpacing: 14,
+            title: Row(
+              children: <Widget>[
+                Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: scheme.primary,
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.grid_view_rounded,
+                    size: 18,
+                    color: scheme.onPrimary,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      const Text(
+                        'Hareg Bingo',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 18,
+                        ),
+                      ),
+                      if (cards.isNotEmpty)
+                        Text(
+                          '${cards.length} cartela${cards.length == 1 ? '' : 's'}'
+                          '${_controller.winningCardsCount > 0 ? ' · ${_controller.winningCardsCount} BINGO' : ''}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                color: _controller.winningCardsCount > 0
+                                    ? AppTheme.winAccent
+                                    : scheme.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            actions: <Widget>[
+              IconButton(
+                tooltip: _controller.callerModeEnabled
+                    ? 'Switch to Player Mode'
+                    : 'Enable Caller Mode',
+                isSelected: _controller.callerModeEnabled,
+                icon: Icon(
+                  _controller.callerModeEnabled
+                      ? Icons.campaign_rounded
+                      : Icons.campaign_outlined,
+                ),
+                style: _controller.callerModeEnabled
+                    ? IconButton.styleFrom(
+                        backgroundColor: scheme.primaryContainer,
+                        foregroundColor: scheme.onPrimaryContainer,
+                      )
+                    : null,
+                onPressed: _toggleCallerMode,
+              ),
+              IconButton(
+                tooltip: 'Sorting Mode',
+                onPressed: _showSortingModeDialog,
+                icon: Badge(
+                  isLabelVisible: hasSort,
+                  label: Text('${_controller.sortConditions.length}'),
+                  child: const Icon(Icons.sort_rounded),
                 ),
               ),
-            ),
-          ),
-          IconButton(
-            tooltip: _qrUnlocked ? 'Card Numbers QR' : 'Unlock QR feature',
-            icon: Icon(
-              _qrUnlocked
-                  ? Icons.lock_open_outlined
-                  : Icons.lock_outline_rounded,
-            ),
-            onPressed: _onLockTap,
-          ),
-          PopupMenuButton<_MenuAction>(
-            icon: const Icon(Icons.more_vert),
-            onSelected: (_MenuAction action) {
-              switch (action) {
-                case _MenuAction.fontSize:
-                  _showFontSizeDrawer();
-                case _MenuAction.markingColor:
-                  _showMarkingColorDialog();
-                case _MenuAction.deleteAll:
-                  _confirmDeleteAll();
-              }
-            },
-            itemBuilder: (BuildContext context) =>
-                const <PopupMenuEntry<_MenuAction>>[
-              PopupMenuItem<_MenuAction>(
-                value: _MenuAction.fontSize,
-                child: Text('Card number font size'),
-              ),
-              PopupMenuItem<_MenuAction>(
-                value: _MenuAction.markingColor,
-                child: Text('Marking color'),
-              ),
-              PopupMenuItem<_MenuAction>(
-                value: _MenuAction.deleteAll,
-                child: Text('Delete all cards'),
+              PopupMenuButton<_MenuAction>(
+                tooltip: 'More options',
+                icon: const Icon(Icons.more_vert_rounded),
+                onSelected: (_MenuAction action) {
+                  switch (action) {
+                    case _MenuAction.addCards:
+                      _showAddCardModal();
+                    case _MenuAction.quickMark:
+                      if (cards.isEmpty) {
+                        _showSnack('Add bingo cards first');
+                      } else {
+                        showQuickNumberBoardSheet(
+                          context,
+                          controller: _controller,
+                          onNumberToggled: (ToggleNumberResult r) =>
+                              _announceWins(r.newWins),
+                        );
+                      }
+                    case _MenuAction.qrCode:
+                      _onQrPressed();
+                    case _MenuAction.fontSize:
+                      _showFontSizeDrawer();
+                    case _MenuAction.markingColor:
+                      _showMarkingColorDialog();
+                    case _MenuAction.deleteAll:
+                      _confirmDeleteAll();
+                  }
+                },
+                itemBuilder: (BuildContext context) =>
+                    <PopupMenuEntry<_MenuAction>>[
+                  const PopupMenuItem<_MenuAction>(
+                    value: _MenuAction.addCards,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.add_card_outlined),
+                      title: Text('Add bingo card(s)'),
+                    ),
+                  ),
+                  const PopupMenuItem<_MenuAction>(
+                    value: _MenuAction.quickMark,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.dialpad_rounded),
+                      title: Text('Quick mark (1–75)'),
+                    ),
+                  ),
+                  PopupMenuItem<_MenuAction>(
+                    value: _MenuAction.qrCode,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        _controller.qrUnlocked
+                            ? Icons.qr_code_2_rounded
+                            : Icons.lock_outline_rounded,
+                      ),
+                      title: const Text('Card numbers QR'),
+                    ),
+                  ),
+                  const PopupMenuDivider(),
+                  const PopupMenuItem<_MenuAction>(
+                    value: _MenuAction.fontSize,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.format_size_rounded),
+                      title: Text('Card number font size'),
+                    ),
+                  ),
+                  const PopupMenuItem<_MenuAction>(
+                    value: _MenuAction.markingColor,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.palette_outlined),
+                      title: Text('Marking color'),
+                    ),
+                  ),
+                  const PopupMenuItem<_MenuAction>(
+                    value: _MenuAction.deleteAll,
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.delete_sweep_outlined),
+                      title: Text('Delete all cards'),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
-      ),
-      body: _buildBody(),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _showAddCardModal,
-        icon: const Icon(Icons.add),
-        label: const Text('Add Bingo Card(s)'),
-      ),
-      bottomNavigationBar: _bottomBingoCallerBar(),
+          body: Column(
+            children: <Widget>[
+              _buildStatusStrip(context, scheme),
+              if (_controller.isLoadingLibrary)
+                const LinearProgressIndicator(minHeight: 2),
+              Expanded(child: _buildBody(context, cards)),
+            ],
+          ),
+          bottomNavigationBar: PlayerBottomBar(
+            callerModeEnabled: _controller.callerModeEnabled,
+            hasCards: cards.isNotEmpty,
+            hasRoundProgress: _controller.hasRoundProgress,
+            currentBall: _controller.currentBall,
+            recentBalls: _controller.recentBalls,
+            calledCount: _controller.calledCount,
+            onAddCards: _showAddCardModal,
+            onQuickMark: () => showQuickNumberBoardSheet(
+              context,
+              controller: _controller,
+              onNumberToggled: (ToggleNumberResult r) =>
+                  _announceWins(r.newWins),
+            ),
+            onResetRound: _confirmResetRound,
+            onCallNext: _callNext,
+            onUndoCall: _undoCall,
+          ),
+        );
+      },
     );
   }
 
-  Widget _buildBody() {
-    if (_cards.isEmpty) {
-      final ColorScheme scheme = Theme.of(context).colorScheme;
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Icon(
-              Icons.style_outlined,
-              size: 72,
-              color: scheme.outline.withValues(alpha: 0.6),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Add bingo cards first',
-              style: Theme.of(context)
-                  .textTheme
-                  .headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Tap + to add bingo cards',
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: scheme.onSurfaceVariant),
-            ),
-          ],
+  Widget _buildStatusStrip(BuildContext context, ColorScheme scheme) {
+    final bool hasMode = _controller.selectedMode != null;
+    final bool hasWins = _controller.winningCardsCount > 0;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+      decoration: BoxDecoration(
+        color: Theme.of(context).appBarTheme.backgroundColor,
+        border: Border(
+          bottom: BorderSide(
+            color: scheme.outlineVariant.withValues(alpha: 0.45),
+          ),
         ),
-      );
+      ),
+      child: Row(
+        children: <Widget>[
+          Flexible(
+            child: ActionChip(
+              avatar: Icon(
+                hasMode
+                    ? Icons.emoji_events_outlined
+                    : Icons.tune_rounded,
+                size: 16,
+                color: hasMode ? scheme.primary : scheme.onSurfaceVariant,
+              ),
+              label: Text(
+                hasMode ? _controller.gameTypeLabel : 'Select win pattern',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: hasMode ? scheme.primary : scheme.onSurfaceVariant,
+                ),
+              ),
+              visualDensity: VisualDensity.compact,
+              onPressed: _showGameTypeSheet,
+            ),
+          ),
+          const SizedBox(width: 8),
+          if (hasWins)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppTheme.winGoldBorder.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: AppTheme.winGoldBorder.withValues(alpha: 0.8),
+                ),
+              ),
+              child: Text(
+                '${_controller.winningCardsCount} Winning',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w800,
+                  color: AppTheme.winAccent,
+                ),
+              ),
+            )
+          else if (_controller.cards.isNotEmpty)
+            Flexible(
+              child: Text(
+                'Synced tap across cards',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, List<BingoCard> cards) {
+    if (cards.isEmpty) {
+      return _buildEmptyState(context);
     }
-    return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
-      itemCount: _cards.length,
-      itemBuilder: (BuildContext context, int index) {
-        final BingoCard card = _cards[index];
-        return BingoCardWidget(
-          card: card,
-          marked: _marks[card.cartelaNo] ?? const <int>{},
-          numberFontSize: _cardNumberFontSize,
-          markingColor: _markingColor,
-          winningCells: _winningCells[card.cartelaNo] ?? const <int>[],
-          statText: _cardStatText(card),
-          cellLabel: _cardCellNumber,
-          onCellTap: (int cellIndex) => _toggleMark(card, cellIndex),
-          onDelete: () => _confirmDeleteCard(card),
-          onLetterTap: _showBingoLetterNumbersModal,
+
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints constraints) {
+        final double width = constraints.maxWidth;
+        final int crossAxisCount = _columnsForWidth(width);
+        final bool compact = crossAxisCount >= 2 && width < 820;
+        final double horizontalPadding = width >= 900 ? 20 : 10;
+        final double spacing = width >= 900 ? 14 : 10;
+
+        final double totalHorizontalSpace =
+            horizontalPadding * 2 + spacing * (crossAxisCount - 1);
+        final double cardWidth = (width - totalHorizontalSpace) / crossAxisCount;
+        // Deterministic height matching BingoCardWidget internals:
+        // square 5x5 grid + fixed header (30) + letter strip + gaps + border.
+        final double mainAxisExtent = cardWidth + (compact ? 65 : 73);
+
+        return GridView.builder(
+          padding: EdgeInsets.fromLTRB(
+            horizontalPadding,
+            12,
+            horizontalPadding,
+            20,
+          ),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            crossAxisSpacing: spacing,
+            mainAxisSpacing: spacing,
+            mainAxisExtent: mainAxisExtent,
+          ),
+          itemCount: cards.length,
+          itemBuilder: (BuildContext context, int index) {
+            final BingoCard card = cards[index];
+            return BingoCardWidget(
+              key: ValueKey<int>(card.cartelaNo),
+              card: card,
+              marked: _controller.marksFor(card.cartelaNo),
+              numberFontSize: _controller.cardNumberFontSize,
+              markingColor: _controller.markingColor,
+              winningCells: _controller.winningCellsFor(card.cartelaNo),
+              statText: _controller.cardStatText(card),
+              compact: compact,
+              onCellTap: (int cellIndex) => _onCellTap(card, cellIndex),
+              onDelete: () => _confirmDeleteCard(card),
+              onLetterTap: (BingoLetter letter) => showLetterNumbersSheet(
+                context,
+                controller: _controller,
+                letter: letter,
+                onNumberToggled: (ToggleNumberResult r) =>
+                    _announceWins(r.newWins),
+              ),
+            );
+          },
         );
       },
+    );
+  }
+
+  int _columnsForWidth(double width) {
+    if (width >= 1200) {
+      return 5;
+    }
+    if (width >= 900) {
+      return 4;
+    }
+    if (width >= 600) {
+      return 3;
+    }
+    // Always display at least 2 cartelas side-by-side on mobile displays.
+    return 2;
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Container(
+                    width: 68,
+                    height: 68,
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.style_rounded,
+                      size: 34,
+                      color: scheme.onPrimaryContainer,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Select Your Cartelas',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Add one or more cartela numbers (1–20000). Marking a number on any cartela automatically marks it across all your active cartelas.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                          height: 1.45,
+                        ),
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _showAddCardModal,
+                      icon: const Icon(Icons.add_rounded),
+                      label: const Text('Add Bingo Card(s)'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

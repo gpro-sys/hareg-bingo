@@ -60,3 +60,27 @@ Future<bool> showConfirmDeleteAll(BuildContext context) async {
   );
   return confirmed ?? false;
 }
+
+/// Confirmation before clearing all marked cells and called balls.
+Future<bool> showConfirmNewRound(BuildContext context) async {
+  final bool? confirmed = await showDialog<bool>(
+    context: context,
+    builder: (BuildContext context) => AlertDialog(
+      title: const Text('Start New Round?'),
+      content: const Text(
+        'This clears all marked numbers and resets the caller history while keeping your cartelas.',
+      ),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: const Text('Reset Marks'),
+        ),
+      ],
+    ),
+  );
+  return confirmed ?? false;
+}

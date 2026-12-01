@@ -56,7 +56,7 @@ def make_card(cartela_no: int, rng: random.Random) -> dict:
         # Only column 2 (letter "N") loses a cell, and that cell is exactly the
         # centre of the 5x5 layout. Every other letter keeps five picks.
         filled = COLUMN_INDEXES[letter]
-        cells = [cell for i, cell in enumerate(filled) if i != CENTER]
+        cells = [cell for cell in filled if cell != CENTER]
         for cell, value in zip(cells, picks):
             grid[cell] = value
 

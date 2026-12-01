@@ -7,6 +7,7 @@ import 'package:hareg_bingo/models/bingo_ball.dart';
 import 'package:hareg_bingo/models/bingo_call.dart';
 import 'package:hareg_bingo/models/bingo_card.dart';
 import 'package:hareg_bingo/services/card_storage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('CardLibraryLoader', () {
@@ -77,9 +78,34 @@ void main() {
       expect(parseCartelaInput('5 5'), <int>[5]); // de-duplicated
       expect(parseCartelaInput(''), isNull);
       expect(parseCartelaInput('abc'), isNull);
+      expect(parseCartelaInput('12, abc'), isNull);
       expect(parseCartelaInput('0'), isNull);
       expect(parseCartelaInput('20001'), isNull);
       expect(parseCartelaInput('9-3'), isNull);
+    });
+  });
+
+  group('CardStorage hardening', () {
+    test('handles malformed payloads and callerModeEnabled persistence',
+        () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        CardStorage.kActiveCards: '{not-valid-json',
+        CardStorage.kCardMarks: '{"bad": [1], "5": [0, 12, 99, -1], "0": [2]}',
+        CardStorage.kCalledBalls: '[["bad"], [0, 7]]',
+      });
+      await CardStorage.setup();
+
+      expect(CardStorage.loadActiveCardsRaw(), isEmpty);
+      expect(CardStorage.loadCardMarks(), <int, Set<int>>{
+        5: <int>{0, 12},
+      });
+      expect(CardStorage.loadCalledBalls(), <List<int>>[
+        <int>[0, 7],
+      ]);
+      expect(CardStorage.loadCallerModeEnabled(), isFalse);
+
+      await CardStorage.saveCallerModeEnabled(true);
+      expect(CardStorage.loadCallerModeEnabled(), isTrue);
     });
   });
 

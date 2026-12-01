@@ -58,30 +58,25 @@ class _StandardBingoDrawer extends BingoDrawer {
 
   @override
   BingoBall? drawNext() {
-    final BingoLetter letter =
-        BingoLetter.values[_rng.nextInt(BingoLetter.values.length)];
-    final List<int> bag = _bags[letter]!;
-    if (bag.isEmpty) {
-      // Pick any letter that still has values, preferring natural flow.
-      for (final BingoLetter other in BingoLetter.values) {
-        if (_bags[other]!.isNotEmpty) {
-          return _drawFrom(other);
-        }
+    int totalRemaining = 0;
+    for (final BingoLetter letter in BingoLetter.values) {
+      totalRemaining += _bags[letter]!.length;
+    }
+    if (totalRemaining == 0) {
+      return null;
+    }
+    int pickIndex = _rng.nextInt(totalRemaining);
+    for (final BingoLetter letter in BingoLetter.values) {
+      final List<int> bag = _bags[letter]!;
+      if (pickIndex < bag.length) {
+        final int pick = bag.removeAt(pickIndex);
+        final BingoBall ball = BingoBall(letter: letter, number: pick);
+        _history.add(ball);
+        return ball;
       }
-      return null;
+      pickIndex -= bag.length;
     }
-    return _drawFrom(letter);
-  }
-
-  BingoBall? _drawFrom(BingoLetter letter) {
-    final List<int> bag = _bags[letter]!;
-    if (bag.isEmpty) {
-      return null;
-    }
-    final int pick = bag.removeAt(_rng.nextInt(bag.length));
-    final BingoBall ball = BingoBall(letter: letter, number: pick);
-    _history.add(ball);
-    return ball;
+    return null;
   }
 
   @override

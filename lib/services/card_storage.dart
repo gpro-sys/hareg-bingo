@@ -3,6 +3,7 @@ library;
 
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show compute;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -12,17 +13,18 @@ import '../models/bingo_card.dart';
 /// Path of the pre-generated card asset shipped inside the APK.
 const String kPregeneratedAssetPath = 'assets/data/bingo_cards.json';
 
-/// Decodes the shipped `.hidden_cards/bingo_cards.json` asset.
+/// Decodes the shipped `assets/data/bingo_cards.json` asset.
 ///
 /// Each entry is `{"id":1,"cartela_no":1,"bingo_numbers":[24 values]}` where
 /// the values are the flat row-major grid with the FREE centre omitted.
 class CardLibraryLoader {
   const CardLibraryLoader._();
 
-  /// Loads and decodes the whole pre-generated library (20,000 cards).
+  /// Loads and decodes the whole pre-generated library (20,000 cards)
+  /// off the main UI isolate when supported by the platform.
   static Future<List<BingoCard>> loadPregenerated() async {
     final String raw = await rootBundle.loadString(kPregeneratedAssetPath);
-    return parsePregenerated(raw);
+    return compute(parsePregenerated, raw);
   }
 
   /// Deserialises the asset payload; kept static to allow reuse in tests.
@@ -57,6 +59,7 @@ class CardStorage {
   static const String kQrUnlocked = 'qr_unlocked';
   static const String kCalledBalls = 'called_balls';
   static const String kSortConditions = 'sort_conditions';
+  static const String kCallerModeEnabled = 'caller_mode_enabled';
 
   /// Default card-number font size used when nothing was saved.
   static const double defaultCardNumberFontSize = 18.0;
@@ -76,21 +79,28 @@ class CardStorage {
     _prefs = await SharedPreferences.getInstance();
   }
 
+  static Object? _tryDecodeJson(String? raw) {
+    if (raw == null || raw.isEmpty) {
+      return null;
+    }
+    try {
+      return jsonDecode(raw);
+    } on FormatException {
+      return null;
+    }
+  }
+
   // ----------------------------- Active cards -----------------------------
 
   /// Saved cards as asset-layout map entries (24-value arrays).
   static List<Map<String, dynamic>> loadActiveCardsRaw() {
-    final String? raw = _prefs.getString(kActiveCards);
-    if (raw == null) {
-      return const <Map<String, dynamic>>[];
-    }
-    final Object? decoded = jsonDecode(raw);
+    final Object? decoded = _tryDecodeJson(_prefs.getString(kActiveCards));
     if (decoded is! List<dynamic>) {
       return const <Map<String, dynamic>>[];
     }
     return <Map<String, dynamic>>[
       for (final dynamic entry in decoded)
-        Map<String, dynamic>.from(entry as Map<dynamic, dynamic>),
+        if (entry is Map<dynamic, dynamic>) Map<String, dynamic>.from(entry),
     ];
   }
 
@@ -111,22 +121,28 @@ class CardStorage {
 
   /// Cartela number -> set of marked cell indexes.
   static Map<int, Set<int>> loadCardMarks() {
-    final String? raw = _prefs.getString(kCardMarks);
-    if (raw == null) {
-      return const <int, Set<int>>{};
-    }
-    final Object? decoded = jsonDecode(raw);
+    final Object? decoded = _tryDecodeJson(_prefs.getString(kCardMarks));
     if (decoded is! Map<dynamic, dynamic>) {
       return const <int, Set<int>>{};
     }
-    return <int, Set<int>>{
-      for (final MapEntry<dynamic, dynamic> entry in decoded.entries)
-        int.tryParse(entry.key! as String) ?? 0:
-            <int>{
-          for (final dynamic cell in entry.value as List<dynamic>)
-            cell as int,
-        },
-    };
+    final Map<int, Set<int>> result = <int, Set<int>>{};
+    for (final MapEntry<dynamic, dynamic> entry in decoded.entries) {
+      final int? cartelaNo = int.tryParse('${entry.key}');
+      if (cartelaNo == null || cartelaNo <= 0 || entry.value is! List<dynamic>) {
+        continue;
+      }
+      final Set<int> cells = <int>{};
+      for (final dynamic cell in entry.value as List<dynamic>) {
+        if (cell is num) {
+          final int index = cell.toInt();
+          if (index >= 0 && index < BingoCard.cellCount) {
+            cells.add(index);
+          }
+        }
+      }
+      result[cartelaNo] = cells;
+    }
+    return result;
   }
 
   static Future<void> saveCardMarks(Map<int, Set<int>> marks) async {
@@ -176,6 +192,13 @@ class CardStorage {
     await _prefs.setBool(kQrUnlocked, unlocked);
   }
 
+  static bool loadCallerModeEnabled() =>
+      _prefs.getBool(kCallerModeEnabled) ?? false;
+
+  static Future<void> saveCallerModeEnabled(bool enabled) async {
+    await _prefs.setBool(kCallerModeEnabled, enabled);
+  }
+
   static List<String> loadSortConditions() =>
       _prefs.getStringList(kSortConditions) ?? const <String>[];
 
@@ -189,19 +212,14 @@ class CardStorage {
 
   /// Draw history as `[letterIndex, number]` pairs.
   static List<List<int>> loadCalledBalls() {
-    final String? raw = _prefs.getString(kCalledBalls);
-    if (raw == null) {
-      return const <List<int>>[];
-    }
-    final Object? decoded = jsonDecode(raw);
+    final Object? decoded = _tryDecodeJson(_prefs.getString(kCalledBalls));
     if (decoded is! List<dynamic>) {
       return const <List<int>>[];
     }
     return <List<int>>[
       for (final dynamic pair in decoded)
-        <int>[
-          for (final dynamic v in pair as List<dynamic>) v as int,
-        ],
+        if (pair is List<dynamic> && pair.length == 2 && pair[0] is num && pair[1] is num)
+          <int>[(pair[0] as num).toInt(), (pair[1] as num).toInt()],
     ];
   }
 

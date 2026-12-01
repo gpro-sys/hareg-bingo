@@ -57,9 +57,9 @@ class BingoCard {
     <int>[4, 9, 14, 19, 24],
   ];
 
-  /// 1-based numbers on the letter's pool. Column 2 spans 31..45 but the
-  /// centre is FREE, so only 4 numbers may sit there.
-  static int columnRangeStart(int column) => column * 15;
+  /// 1-based inclusive range for [column]. Column 2 spans 31..45, and its
+  /// centre cell is FREE so only 4 numbers sit there.
+  static int columnRangeStart(int column) => column * 15 + 1;
   static int columnRangeEnd(int column) => column * 15 + 15;
 
   bool isFreeCell(int index) => index == freeCellIndex;
