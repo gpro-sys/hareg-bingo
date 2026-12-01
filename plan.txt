@@ -1,3 +1,0 @@
-1.Make this the client(player) perspective - which includes - when user marks a number on one of the selected cartelas it should mark on the resto of the selected cartelas if the number exists on them
-2.The grid system should show at least 2 cartelas side by side depending the size of the device screen
-3.Make the UI attractive and professional for shipment.
