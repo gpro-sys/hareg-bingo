@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hareg_bingo/controllers/bingo_controller.dart';
 import 'package:hareg_bingo/main.dart';
-import 'package:hareg_bingo/models/bingo_call.dart';
 import 'package:hareg_bingo/models/bingo_card.dart';
 import 'package:hareg_bingo/services/card_storage.dart';
-import 'package:hareg_bingo/widgets/ball_widget.dart';
 import 'package:hareg_bingo/widgets/bingo_card_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -40,11 +38,10 @@ void main() {
   BingoController buildController() {
     return BingoController(
       libraryLoader: () async => sampleLibrary,
-      drawerFactory: () => BingoDrawer.standard(seed: 7),
     );
   }
 
-  testWidgets('starts in player mode with empty onboarding and no caller dock',
+  testWidgets('starts with empty onboarding showing player controls',
       (WidgetTester tester) async {
     final BingoController controller = buildController();
     await tester.pumpWidget(HaregBingoApp(controller: controller));
@@ -52,9 +49,7 @@ void main() {
 
     expect(find.text('Select Your Cartelas'), findsOneWidget);
     expect(find.text('Add Cards'), findsOneWidget);
-    expect(find.text('Mark #'), findsOneWidget);
     expect(find.text('New Round'), findsOneWidget);
-    expect(find.text('Call'), findsNothing);
   });
 
   testWidgets(
@@ -122,76 +117,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('0/24'), findsNWidgets(2));
-  });
-
-  testWidgets('caller mode toggle preserves recent balls and undo history',
-      (WidgetTester tester) async {
-    final BingoController controller = buildController();
-    await controller.loadState();
-    await controller.addCartelas(<int>[20000, 2]);
-
-    tester.view.physicalSize = const Size(412, 892);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(HaregBingoApp(controller: controller));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byTooltip('Enable Caller Mode'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Call'), findsOneWidget);
-    expect(find.text('Undo'), findsOneWidget);
-
-    await tester.tap(find.text('Call'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Call'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Called 2 / 75'), findsOneWidget);
-    // 1 current ball + 2 recent ball chips = 3 BingoBallWidgets.
-    expect(find.byType(BingoBallWidget), findsNWidgets(3));
-
-    await tester.tap(find.text('Undo'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Called 1 / 75'), findsOneWidget);
-    expect(find.byType(BingoBallWidget), findsNWidgets(2));
-    expect(find.byType(BingoBallPlaceholder), findsNothing);
-  });
-
-  testWidgets('quick mark 1-75 sheet updates all matching cards without overflow on 360px screen',
-      (WidgetTester tester) async {
-    final BingoController controller = buildController();
-    await controller.loadState();
-    await controller.addCartelas(<int>[20000, 2]);
-
-    tester.view.physicalSize = const Size(360, 640);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-
-    await tester.pumpWidget(
-      MediaQuery(
-        data: const MediaQueryData(
-          size: Size(360, 640),
-          textScaler: TextScaler.linear(1.25),
-        ),
-        child: HaregBingoApp(controller: controller),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Mark #'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Quick Mark (1–75)'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilterChip, '7'));
-    await tester.pumpAndSettle();
-
-    expect(controller.marksFor(20000), contains(0));
-    expect(controller.marksFor(2), contains(5));
   });
 
   testWidgets('renders cleanly in dark mode with win highlight and zero overflow',

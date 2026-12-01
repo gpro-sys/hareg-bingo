@@ -86,12 +86,10 @@ void main() {
   });
 
   group('CardStorage hardening', () {
-    test('handles malformed payloads and callerModeEnabled persistence',
-        () async {
+    test('handles malformed payloads', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{
         CardStorage.kActiveCards: '{not-valid-json',
         CardStorage.kCardMarks: '{"bad": [1], "5": [0, 12, 99, -1], "0": [2]}',
-        CardStorage.kCalledBalls: '[["bad"], [0, 7]]',
       });
       await CardStorage.setup();
 
@@ -99,13 +97,6 @@ void main() {
       expect(CardStorage.loadCardMarks(), <int, Set<int>>{
         5: <int>{0, 12},
       });
-      expect(CardStorage.loadCalledBalls(), <List<int>>[
-        <int>[0, 7],
-      ]);
-      expect(CardStorage.loadCallerModeEnabled(), isFalse);
-
-      await CardStorage.saveCallerModeEnabled(true);
-      expect(CardStorage.loadCallerModeEnabled(), isTrue);
     });
   });
 

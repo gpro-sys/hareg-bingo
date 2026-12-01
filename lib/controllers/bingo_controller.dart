@@ -4,28 +4,24 @@ library;
 import 'package:flutter/material.dart';
 
 import '../logic/game_engine.dart';
-import '../models/bingo_ball.dart';
-import '../models/bingo_call.dart';
 import '../models/bingo_card.dart';
 import '../services/card_storage.dart';
 
 /// Sorting conditions selectable in the Sorting Mode sheet; several may be
 /// combined (applied in selection order).
-enum SortCondition { cartelaNo, mostMarked, leastMarked, mostLinked }
+enum SortCondition { cartelaNo, mostMarked, leastMarked }
 
 extension SortConditionX on SortCondition {
   String get label => switch (this) {
         SortCondition.cartelaNo => 'Cartela No',
         SortCondition.mostMarked => 'Most Marked',
         SortCondition.leastMarked => 'Least Marked',
-        SortCondition.mostLinked => 'Most Called',
       };
 
   String get shortCode => switch (this) {
         SortCondition.cartelaNo => 'CART',
         SortCondition.mostMarked => 'MARK',
         SortCondition.leastMarked => 'LMRK',
-        SortCondition.mostLinked => 'LNKS',
       };
 }
 
@@ -68,28 +64,11 @@ class ToggleNumberResult {
   final List<CardWinAnnouncement> newWins;
 }
 
-/// Result of drawing the next ball in Caller Mode.
-class CallBallResult {
-  const CallBallResult({
-    this.ball,
-    required this.noGameSelected,
-    required this.exhausted,
-  });
-
-  final BingoBall? ball;
-  final bool noGameSelected;
-  final bool exhausted;
-}
-
-/// Holds active cards, cross-card marks, win states, caller history, and preferences.
+/// Holds active cards, cross-card marks, win states, and preferences.
 class BingoController extends ChangeNotifier {
   BingoController({
     Future<List<BingoCard>> Function()? libraryLoader,
-    BingoDrawer Function()? drawerFactory,
-  })  : _libraryLoader = libraryLoader ?? CardLibraryLoader.loadPregenerated,
-        _drawerFactory = drawerFactory ?? BingoDrawer.standard {
-    _drawer = _drawerFactory();
-  }
+  })  : _libraryLoader = libraryLoader ?? CardLibraryLoader.loadPregenerated;
 
   static const int maxRecentBalls = 12;
   static const double minCardFontSize = 12.0;
@@ -108,7 +87,6 @@ class BingoController extends ChangeNotifier {
   ];
 
   final Future<List<BingoCard>> Function() _libraryLoader;
-  final BingoDrawer Function() _drawerFactory;
 
   Map<int, BingoCard>? _libraryByCartela;
   bool _isLoadingLibrary = false;
@@ -123,24 +101,14 @@ class BingoController extends ChangeNotifier {
   /// Cards whose current win was already announced.
   final Set<int> _announcedWinCartelas = <int>{};
 
-  final Set<int> _calledNumbers = <int>{};
-  final List<BingoBall> _recentBalls = <BingoBall>[];
-  BingoBall? _currentBall;
-  late BingoDrawer _drawer;
-
   int _selectedModeIndex = CardStorage.noGameModeIndex;
   Set<SortCondition> _sortConditions = <SortCondition>{};
   double _cardNumberFontSize = CardStorage.defaultCardNumberFontSize;
   Color _markingColor = const Color(CardStorage.defaultMarkingColorValue);
   bool _qrUnlocked = false;
-  bool _callerModeEnabled = false;
 
   List<BingoCard> get cards => List<BingoCard>.unmodifiable(_cards);
   bool get isLoadingLibrary => _isLoadingLibrary;
-  Set<int> get calledNumbers => Set<int>.unmodifiable(_calledNumbers);
-  List<BingoBall> get recentBalls => List<BingoBall>.unmodifiable(_recentBalls);
-  BingoBall? get currentBall => _currentBall;
-  int get calledCount => _drawer.calledCount;
   int get selectedModeIndex => _selectedModeIndex;
   GameMode? get selectedMode =>
       _selectedModeIndex >= 0 && _selectedModeIndex < GameMode.values.length
@@ -151,12 +119,10 @@ class BingoController extends ChangeNotifier {
   double get cardNumberFontSize => _cardNumberFontSize;
   Color get markingColor => _markingColor;
   bool get qrUnlocked => _qrUnlocked;
-  bool get callerModeEnabled => _callerModeEnabled;
 
   int get winningCardsCount => _winningCells.length;
 
   bool get hasRoundProgress =>
-      _drawer.calledCount > 0 ||
       _cards.any((BingoCard card) => markedCount(card) > 0);
 
   Set<int> marksFor(int cartelaNo) =>
@@ -188,19 +154,7 @@ class BingoController extends ChangeNotifier {
         .toDouble();
     final Color markingColor = Color(CardStorage.loadMarkingColor());
     final bool qrUnlocked = CardStorage.loadQrUnlocked();
-    final bool callerModeEnabled = CardStorage.loadCallerModeEnabled();
     final List<String> sortNames = CardStorage.loadSortConditions();
-
-    final List<BingoBall> history = <BingoBall>[
-      for (final List<int> pair in CardStorage.loadCalledBalls())
-        if (pair.length == 2 &&
-            pair[0] >= 0 &&
-            pair[0] < BingoLetter.values.length &&
-            pair[1] >= 1 &&
-            pair[1] <= 75)
-          BingoBall(letter: BingoLetter.values[pair[0]], number: pair[1]),
-    ];
-    final BingoDrawer restoredDrawer = _drawerFactory()..preloadHistory(history);
 
     final Set<SortCondition> restoredSort = <SortCondition>{
       for (final String name in sortNames)
@@ -217,17 +171,10 @@ class BingoController extends ChangeNotifier {
       cardMarks.add(BingoCard.freeCellIndex);
     }
 
-    _drawer = restoredDrawer;
-    _calledNumbers
-      ..clear()
-      ..addAll(<int>[for (final BingoBall ball in restoredDrawer.history) ball.number]);
-    _syncCallerHistoryView();
-
     _selectedModeIndex = modeIndex;
     _cardNumberFontSize = fontSize;
     _markingColor = markingColor;
     _qrUnlocked = qrUnlocked;
-    _callerModeEnabled = callerModeEnabled;
     _sortConditions = restoredSort;
 
     _winningCells.clear();
@@ -295,7 +242,6 @@ class BingoController extends ChangeNotifier {
   Future<void> _saveSessionState() async {
     await CardStorage.saveActiveCards(_cards);
     await CardStorage.saveCardMarks(_marks);
-    await CardStorage.saveCalledBalls(_drawer.history);
   }
 
   // ------------------------------- Cards ----------------------------------
@@ -459,19 +405,6 @@ class BingoController extends ChangeNotifier {
         : marks.length;
   }
 
-  int calledLinkCount(BingoCard card) {
-    int count = 0;
-    for (int index = 0; index < BingoCard.cellCount; index++) {
-      if (index == BingoCard.freeCellIndex) {
-        continue;
-      }
-      if (_calledNumbers.contains(card.numbers[index])) {
-        count++;
-      }
-    }
-    return count;
-  }
-
   String cardStatText(BingoCard card) {
     final int marked = markedCount(card);
     return _winningCells.containsKey(card.cartelaNo)
@@ -520,52 +453,6 @@ class BingoController extends ChangeNotifier {
     return announcements;
   }
 
-  // ------------------------------- Caller ---------------------------------
-
-  CallBallResult callNext() {
-    final bool noGame = _selectedModeIndex < 0;
-    final BingoBall? ball = _drawer.drawNext();
-    if (ball == null) {
-      return CallBallResult(
-        ball: null,
-        noGameSelected: noGame,
-        exhausted: true,
-      );
-    }
-
-    _calledNumbers.add(ball.number);
-    _syncCallerHistoryView();
-    notifyListeners();
-    _saveSessionState();
-
-    return CallBallResult(
-      ball: ball,
-      noGameSelected: noGame,
-      exhausted: false,
-    );
-  }
-
-  BingoBall? undoCall() {
-    final BingoBall? undone = _drawer.undoLast();
-    if (undone == null) {
-      return null;
-    }
-
-    _calledNumbers.remove(undone.number);
-    _syncCallerHistoryView();
-    notifyListeners();
-    _saveSessionState();
-    return undone;
-  }
-
-  void _syncCallerHistoryView() {
-    final List<BingoBall> history = _drawer.history;
-    _currentBall = history.isEmpty ? null : history.last;
-    _recentBalls
-      ..clear()
-      ..addAll(history.reversed.take(maxRecentBalls));
-  }
-
   Future<void> resetRound() async {
     for (final Set<int> marks in _marks.values) {
       marks
@@ -574,25 +461,12 @@ class BingoController extends ChangeNotifier {
     }
     _winningCells.clear();
     _announcedWinCartelas.clear();
-    _drawer = _drawerFactory();
-    _recentBalls.clear();
-    _calledNumbers.clear();
-    _currentBall = null;
     _recomputeAllWins(silent: true);
     notifyListeners();
     await _saveSessionState();
   }
 
   // --------------------------- Settings & Sort ----------------------------
-
-  Future<void> setCallerModeEnabled(bool enabled) async {
-    if (_callerModeEnabled == enabled) {
-      return;
-    }
-    _callerModeEnabled = enabled;
-    notifyListeners();
-    await CardStorage.saveCallerModeEnabled(enabled);
-  }
 
   Future<void> setGameMode(int index) async {
     final int normalized =
@@ -634,8 +508,6 @@ class BingoController extends ChangeNotifier {
             markedCount(b).compareTo(markedCount(a)),
           SortCondition.leastMarked =>
             markedCount(a).compareTo(markedCount(b)),
-          SortCondition.mostLinked =>
-            calledLinkCount(b).compareTo(calledLinkCount(a)),
         };
         if (comparison != 0) {
           return comparison;

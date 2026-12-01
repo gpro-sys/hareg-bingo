@@ -59,7 +59,6 @@ class CardStorage {
   static const String kQrUnlocked = 'qr_unlocked';
   static const String kCalledBalls = 'called_balls';
   static const String kSortConditions = 'sort_conditions';
-  static const String kCallerModeEnabled = 'caller_mode_enabled';
 
   /// Default card-number font size used when nothing was saved.
   static const double defaultCardNumberFontSize = 18.0;
@@ -190,13 +189,6 @@ class CardStorage {
 
   static Future<void> saveQrUnlocked(bool unlocked) async {
     await _prefs.setBool(kQrUnlocked, unlocked);
-  }
-
-  static bool loadCallerModeEnabled() =>
-      _prefs.getBool(kCallerModeEnabled) ?? false;
-
-  static Future<void> saveCallerModeEnabled(bool enabled) async {
-    await _prefs.setBool(kCallerModeEnabled, enabled);
   }
 
   static List<String> loadSortConditions() =>

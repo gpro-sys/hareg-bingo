@@ -23,7 +23,6 @@ class BingoCardWidget extends StatelessWidget {
     this.winningCells = const <int>[],
     this.statText,
     this.cellLabel,
-    this.onLetterTap,
     this.compact = false,
   });
 
@@ -51,9 +50,6 @@ class BingoCardWidget extends StatelessWidget {
 
   /// Optional label builder (defaults to `FREE`/number).
   final String Function(BingoCard card, int index)? cellLabel;
-
-  /// Letter tap opens the letter-number bottom sheet.
-  final void Function(BingoLetter letter)? onLetterTap;
 
   /// Uses tighter padding/chroming when multiple cards share a row.
   final bool compact;
@@ -233,30 +229,21 @@ class BingoCardWidget extends StatelessWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 1.5),
-              child: Material(
-                color: ballColor(letter).withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(6),
-                child: InkWell(
-                  onTap: onLetterTap == null ? null : () => onLetterTap!(letter),
+              child: Container(
+                height: compact ? 22 : 26,
+                decoration: BoxDecoration(
+                  color: ballColor(letter).withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(6),
-                  child: Semantics(
-                    button: onLetterTap != null,
-                    label: 'Column ${letter.label} numbers',
-                    child: SizedBox(
-                      height: compact ? 22 : 26,
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            letter.label,
-                            style: TextStyle(
-                              color: ballColor(letter),
-                              fontWeight: FontWeight.w900,
-                              fontSize: compact ? 13 : 15,
-                            ),
-                          ),
-                        ),
-                      ),
+                ),
+                alignment: Alignment.center,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    letter.label,
+                    style: TextStyle(
+                      color: ballColor(letter),
+                      fontWeight: FontWeight.w900,
+                      fontSize: compact ? 13 : 15,
                     ),
                   ),
                 ),

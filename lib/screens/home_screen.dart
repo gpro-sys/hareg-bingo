@@ -8,17 +8,14 @@ import '../dialogs/add_card_dialog.dart';
 import '../dialogs/confirm_dialogs.dart';
 import '../dialogs/game_mode_selector.dart';
 import '../dialogs/qr_dialog.dart';
-import '../models/bingo_ball.dart';
 import '../models/bingo_card.dart';
 import '../services/card_storage.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bingo_card_widget.dart';
 import '../widgets/caller_console.dart';
-import '../widgets/number_pad_sheet.dart';
 
 enum _MenuAction {
   addCards,
-  quickMark,
   qrCode,
   fontSize,
   markingColor,
@@ -149,34 +146,6 @@ class _HomeScreenState extends State<HomeScreen> {
       final String numbers =
           wins.map((CardWinAnnouncement w) => '#${w.card.cartelaNo}').join(', ');
       _showSnack('BINGO on ${wins.length} cartelas: $numbers');
-    }
-  }
-
-  // ---------------------------- Caller actions ----------------------------
-
-  Future<void> _toggleCallerMode() async {
-    final bool next = !_controller.callerModeEnabled;
-    await _controller.setCallerModeEnabled(next);
-    if (mounted) {
-      _showSnack(
-        next ? 'Caller Mode enabled' : 'Player Mode enabled',
-      );
-    }
-  }
-
-  void _callNext() {
-    final CallBallResult result = _controller.callNext();
-    if (result.exhausted) {
-      _showSnack('All 75 numbers have been called');
-    } else if (result.noGameSelected) {
-      _showSnack('Called ${result.ball!.displayLabel} (no win pattern set)');
-    }
-  }
-
-  void _undoCall() {
-    final BingoBall? undone = _controller.undoCall();
-    if (undone == null) {
-      _showSnack('No call to undo');
     }
   }
 
@@ -521,24 +490,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             actions: <Widget>[
               IconButton(
-                tooltip: _controller.callerModeEnabled
-                    ? 'Switch to Player Mode'
-                    : 'Enable Caller Mode',
-                isSelected: _controller.callerModeEnabled,
-                icon: Icon(
-                  _controller.callerModeEnabled
-                      ? Icons.campaign_rounded
-                      : Icons.campaign_outlined,
-                ),
-                style: _controller.callerModeEnabled
-                    ? IconButton.styleFrom(
-                        backgroundColor: scheme.primaryContainer,
-                        foregroundColor: scheme.onPrimaryContainer,
-                      )
-                    : null,
-                onPressed: _toggleCallerMode,
-              ),
-              IconButton(
                 tooltip: 'Sorting Mode',
                 onPressed: _showSortingModeDialog,
                 icon: Badge(
@@ -554,17 +505,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   switch (action) {
                     case _MenuAction.addCards:
                       _showAddCardModal();
-                    case _MenuAction.quickMark:
-                      if (cards.isEmpty) {
-                        _showSnack('Add bingo cards first');
-                      } else {
-                        showQuickNumberBoardSheet(
-                          context,
-                          controller: _controller,
-                          onNumberToggled: (ToggleNumberResult r) =>
-                              _announceWins(r.newWins),
-                        );
-                      }
                     case _MenuAction.qrCode:
                       _onQrPressed();
                     case _MenuAction.fontSize:
@@ -584,15 +524,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(Icons.add_card_outlined),
                       title: Text('Add bingo card(s)'),
-                    ),
-                  ),
-                  const PopupMenuItem<_MenuAction>(
-                    value: _MenuAction.quickMark,
-                    child: ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.dialpad_rounded),
-                      title: Text('Quick mark (1–75)'),
                     ),
                   ),
                   PopupMenuItem<_MenuAction>(
@@ -649,22 +580,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           bottomNavigationBar: PlayerBottomBar(
-            callerModeEnabled: _controller.callerModeEnabled,
             hasCards: cards.isNotEmpty,
             hasRoundProgress: _controller.hasRoundProgress,
-            currentBall: _controller.currentBall,
-            recentBalls: _controller.recentBalls,
-            calledCount: _controller.calledCount,
             onAddCards: _showAddCardModal,
-            onQuickMark: () => showQuickNumberBoardSheet(
-              context,
-              controller: _controller,
-              onNumberToggled: (ToggleNumberResult r) =>
-                  _announceWins(r.newWins),
-            ),
             onResetRound: _confirmResetRound,
-            onCallNext: _callNext,
-            onUndoCall: _undoCall,
           ),
         );
       },
@@ -793,13 +712,6 @@ class _HomeScreenState extends State<HomeScreen> {
               compact: compact,
               onCellTap: (int cellIndex) => _onCellTap(card, cellIndex),
               onDelete: () => _confirmDeleteCard(card),
-              onLetterTap: (BingoLetter letter) => showLetterNumbersSheet(
-                context,
-                controller: _controller,
-                letter: letter,
-                onNumberToggled: (ToggleNumberResult r) =>
-                    _announceWins(r.newWins),
-              ),
             );
           },
         );

@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hareg_bingo/controllers/bingo_controller.dart';
 import 'package:hareg_bingo/logic/game_engine.dart';
-import 'package:hareg_bingo/models/bingo_ball.dart';
-import 'package:hareg_bingo/models/bingo_call.dart';
 import 'package:hareg_bingo/models/bingo_card.dart';
 import 'package:hareg_bingo/services/card_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -96,34 +94,6 @@ void main() {
       expect(controller.winningCardsCount, 2);
     });
 
-    test('callNext and undoCall preserve recentBalls history cleanly', () async {
-      final BingoController controller = BingoController(
-        libraryLoader: () async => library,
-        drawerFactory: () => BingoDrawer.standard(seed: 123),
-      );
-      await controller.loadState();
-
-      final List<BingoBall> drawn = <BingoBall>[];
-      for (int i = 0; i < 14; i++) {
-        final CallBallResult res = controller.callNext();
-        expect(res.exhausted, isFalse);
-        drawn.add(res.ball!);
-      }
-
-      expect(controller.calledCount, 14);
-      expect(controller.currentBall, drawn.last);
-      expect(controller.recentBalls.length, BingoController.maxRecentBalls);
-      expect(controller.recentBalls.first, drawn[13]);
-      expect(controller.recentBalls.last, drawn[2]);
-
-      final BingoBall? undone = controller.undoCall();
-      expect(undone, drawn[13]);
-      expect(controller.calledCount, 13);
-      expect(controller.currentBall, drawn[12]);
-      expect(controller.recentBalls.first, drawn[12]);
-      expect(controller.recentBalls.length, BingoController.maxRecentBalls);
-    });
-
     test('addCartelas handles duplicates and out-of-range persisted game mode',
         () async {
       SharedPreferences.setMockInitialValues(<String, Object>{
@@ -145,6 +115,30 @@ void main() {
       expect(second.addedCount, 1);
       expect(second.alreadyActiveCount, 1);
       expect(second.firstInvalidCartela, 9999);
+    });
+
+    test('resetRound clears marks and win state', () async {
+      final BingoController controller = BingoController(
+        libraryLoader: () async => library,
+      );
+      await controller.loadState();
+      await controller.setGameMode(GameMode.horizontalAny.index);
+      await controller.addCartelas(<int>[1, 2]);
+
+      controller.toggleCell(library[0], 0);
+      controller.toggleCell(library[0], 1);
+      controller.toggleCell(library[0], 2);
+      controller.toggleCell(library[0], 3);
+      controller.toggleCell(library[0], 4);
+
+      expect(controller.markedCount(library[0]), 5);
+      expect(controller.winningCardsCount, 1);
+
+      await controller.resetRound();
+
+      expect(controller.markedCount(library[0]), 0);
+      expect(controller.winningCardsCount, 0);
+      expect(controller.hasRoundProgress, isFalse);
     });
   });
 }
