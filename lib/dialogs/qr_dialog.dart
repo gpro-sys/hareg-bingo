@@ -10,6 +10,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../l10n/l10n.dart';
 import '../models/bingo_card.dart';
 
 /// sha256 digest of the password accepted by the QR feature.
@@ -61,9 +62,10 @@ class _PasswordDialogState extends State<_PasswordDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final ColorScheme scheme = Theme.of(context).colorScheme;
     return AlertDialog(
-      title: const Text('Enter Password'),
+      title: Text(l10n.enterPassword),
       content: TextField(
         controller: _controller,
         obscureText: true,
@@ -76,23 +78,21 @@ class _PasswordDialogState extends State<_PasswordDialog> {
         },
         onSubmitted: (_) => _submit(),
         decoration: InputDecoration(
-          hintText: 'Password',
+          hintText: l10n.password,
           prefixIcon: const Icon(Icons.lock_outline_rounded),
-          errorText: _incorrect ? 'Incorrect password' : null,
+          errorText: _incorrect ? l10n.incorrectPassword : null,
         ),
       ),
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton.icon(
           icon: const Icon(Icons.key_rounded, size: 18),
-          style: FilledButton.styleFrom(
-            backgroundColor: scheme.primary,
-          ),
+          style: FilledButton.styleFrom(backgroundColor: scheme.primary),
           onPressed: _submit,
-          label: const Text('Unlock'),
+          label: Text(l10n.unlock),
         ),
       ],
     );
@@ -126,6 +126,7 @@ class _QrSheetState extends State<_QrSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final double maxHeight = MediaQuery.sizeOf(context).height * 0.82;
 
@@ -136,16 +137,18 @@ class _QrSheetState extends State<_QrSheet> {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
           child: LayoutBuilder(
             builder: (BuildContext context, BoxConstraints constraints) {
-              final double qrSize =
-                  (constraints.maxWidth - 40).clamp(160.0, 250.0);
+              final double qrSize = (constraints.maxWidth - 40).clamp(
+                160.0,
+                250.0,
+              );
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   Text(
-                    'Card Numbers QR (${_card.cartelaNo})',
+                    l10n.qrTitle(_card.cartelaNo),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 14),
                   if (widget.cards.length > 1) ...<Widget>[
@@ -156,7 +159,9 @@ class _QrSheetState extends State<_QrSheet> {
                         for (int i = 0; i < widget.cards.length; i++)
                           DropdownMenuEntry<int>(
                             value: i,
-                            label: 'Cartela No. ${widget.cards[i].cartelaNo}',
+                            label: l10n.cartelaNoLabel(
+                              widget.cards[i].cartelaNo,
+                            ),
                           ),
                       ],
                       onSelected: (int? value) =>
@@ -187,13 +192,11 @@ class _QrSheetState extends State<_QrSheet> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Scanning decodes the asset-layout JSON of this card '
-                    '(id, cartela_no, bingo_numbers).',
+                    l10n.qrHelp,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context)
-                        .textTheme
-                        .bodySmall
-                        ?.copyWith(color: scheme.onSurfaceVariant),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               );

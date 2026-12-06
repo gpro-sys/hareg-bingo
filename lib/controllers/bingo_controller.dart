@@ -12,17 +12,11 @@ import '../services/card_storage.dart';
 enum SortCondition { cartelaNo, closestToGame, leastMarked }
 
 extension SortConditionX on SortCondition {
-  String get label => switch (this) {
-        SortCondition.cartelaNo => 'Cartela No',
-        SortCondition.closestToGame => 'Closest to Game',
-        SortCondition.leastMarked => 'Least Marked',
-      };
-
   String get shortCode => switch (this) {
-        SortCondition.cartelaNo => 'CART',
-        SortCondition.closestToGame => 'GAME',
-        SortCondition.leastMarked => 'LMRK',
-      };
+    SortCondition.cartelaNo => 'CART',
+    SortCondition.closestToGame => 'GAME',
+    SortCondition.leastMarked => 'LMRK',
+  };
 }
 
 /// Summary of a batch cartela addition.
@@ -40,10 +34,7 @@ class AddCardsResult {
 
 /// Newly announced win for a single card.
 class CardWinAnnouncement {
-  const CardWinAnnouncement({
-    required this.card,
-    required this.result,
-  });
+  const CardWinAnnouncement({required this.card, required this.result});
 
   final BingoCard card;
   final WinCheckResult result;
@@ -66,9 +57,8 @@ class ToggleNumberResult {
 
 /// Holds active cards, cross-card marks, win states, and preferences.
 class BingoController extends ChangeNotifier {
-  BingoController({
-    Future<List<BingoCard>> Function()? libraryLoader,
-  })  : _libraryLoader = libraryLoader ?? CardLibraryLoader.loadPregenerated;
+  BingoController({Future<List<BingoCard>> Function()? libraryLoader})
+    : _libraryLoader = libraryLoader ?? CardLibraryLoader.loadPregenerated;
 
   static const int maxRecentBalls = 12;
   static const double minCardFontSize = 12.0;
@@ -106,19 +96,21 @@ class BingoController extends ChangeNotifier {
   double _cardNumberFontSize = CardStorage.defaultCardNumberFontSize;
   Color _markingColor = const Color(CardStorage.defaultMarkingColorValue);
   bool _qrUnlocked = false;
+  String _languageCode = CardStorage.defaultLanguageCode;
 
   List<BingoCard> get cards => List<BingoCard>.unmodifiable(_cards);
   bool get isLoadingLibrary => _isLoadingLibrary;
   int get selectedModeIndex => _selectedModeIndex;
   GameMode? get selectedMode =>
       _selectedModeIndex >= 0 && _selectedModeIndex < GameMode.values.length
-          ? GameMode.values[_selectedModeIndex]
-          : null;
+      ? GameMode.values[_selectedModeIndex]
+      : null;
   Set<SortCondition> get sortConditions =>
       Set<SortCondition>.unmodifiable(_sortConditions);
   double get cardNumberFontSize => _cardNumberFontSize;
   Color get markingColor => _markingColor;
   bool get qrUnlocked => _qrUnlocked;
+  String get languageCode => _languageCode;
 
   int get winningCardsCount => _winningCells.length;
 
@@ -131,14 +123,11 @@ class BingoController extends ChangeNotifier {
   List<int> winningCellsFor(int cartelaNo) =>
       _winningCells[cartelaNo] ?? const <int>[];
 
-  String get gameTypeLabel =>
-      selectedMode?.label ?? 'No game';
-
   // ------------------------------ Load / Save -----------------------------
 
   /// Restores persisted cards, marks, caller history, and user preferences.
-  /// Returns an error message if any persisted card failed validation.
-  Future<String?> loadState() async {
+  /// Returns the first persisted cartela that failed validation, if any.
+  Future<int?> loadState() async {
     final ({List<BingoCard> cards, int? firstBrokenCartela}) parsed =
         _parseSavedCards(CardStorage.loadActiveCardsRaw());
     final Map<int, Set<int>> savedMarks = CardStorage.loadCardMarks();
@@ -155,6 +144,11 @@ class BingoController extends ChangeNotifier {
     final Color markingColor = Color(CardStorage.loadMarkingColor());
     final bool qrUnlocked = CardStorage.loadQrUnlocked();
     final List<String> sortNames = CardStorage.loadSortConditions();
+    final String savedLanguage = CardStorage.loadLanguageCode();
+    final String languageCode =
+        CardStorage.supportedLanguageCodes.contains(savedLanguage)
+        ? savedLanguage
+        : CardStorage.defaultLanguageCode;
 
     final Set<SortCondition> restoredSort = <SortCondition>{
       for (final String name in sortNames)
@@ -166,8 +160,10 @@ class BingoController extends ChangeNotifier {
       ..clear()
       ..addAll(savedMarks);
     for (final BingoCard card in _cards) {
-      final Set<int> cardMarks =
-          _marks.putIfAbsent(card.cartelaNo, () => <int>{});
+      final Set<int> cardMarks = _marks.putIfAbsent(
+        card.cartelaNo,
+        () => <int>{},
+      );
       cardMarks.add(BingoCard.freeCellIndex);
     }
 
@@ -176,6 +172,7 @@ class BingoController extends ChangeNotifier {
     _markingColor = markingColor;
     _qrUnlocked = qrUnlocked;
     _sortConditions = restoredSort;
+    _languageCode = languageCode;
 
     _winningCells.clear();
     _announcedWinCartelas.clear();
@@ -184,7 +181,7 @@ class BingoController extends ChangeNotifier {
     notifyListeners();
 
     if (parsed.firstBrokenCartela != null) {
-      return 'Error parsing card ${parsed.firstBrokenCartela}';
+      return parsed.firstBrokenCartela;
     }
     return null;
   }
@@ -354,8 +351,9 @@ class BingoController extends ChangeNotifier {
           continue;
         }
         if (card.numbers[index] == value) {
-          final bool changed =
-              unmarkAll ? marks.remove(index) : marks.add(index);
+          final bool changed = unmarkAll
+              ? marks.remove(index)
+              : marks.add(index);
           if (changed) {
             touchedCard = true;
           }
@@ -366,8 +364,7 @@ class BingoController extends ChangeNotifier {
       }
     }
 
-    final List<CardWinAnnouncement> newWins =
-        _recomputeAllWins(silent: false);
+    final List<CardWinAnnouncement> newWins = _recomputeAllWins(silent: false);
     // Keep mark/game-based sorting (Closest to Game, Least Marked) accurate.
     _applyCombinedSort();
     notifyListeners();
@@ -388,8 +385,7 @@ class BingoController extends ChangeNotifier {
         continue;
       }
       for (final int index in marks) {
-        if (index != BingoCard.freeCellIndex &&
-            card.numbers[index] == value) {
+        if (index != BingoCard.freeCellIndex && card.numbers[index] == value) {
           return true;
         }
       }
@@ -418,17 +414,9 @@ class BingoController extends ChangeNotifier {
     final Set<int> marks = _marks[card.cartelaNo] ?? const <int>{};
     final List<bool> grid = List<bool>.generate(
       BingoCard.cellCount,
-      (int index) =>
-          index == BingoCard.freeCellIndex || marks.contains(index),
+      (int index) => index == BingoCard.freeCellIndex || marks.contains(index),
     );
     return GameEngine.remainingToWin(mode, marked: grid);
-  }
-
-  String cardStatText(BingoCard card) {
-    final int marked = markedCount(card);
-    return _winningCells.containsKey(card.cartelaNo)
-        ? 'BINGO'
-        : '$marked/24';
   }
 
   // ----------------------------- Win checks -------------------------------
@@ -490,10 +478,9 @@ class BingoController extends ChangeNotifier {
   // --------------------------- Settings & Sort ----------------------------
 
   Future<void> setGameMode(int index) async {
-    final int normalized =
-        index >= 0 && index < GameMode.values.length
-            ? index
-            : CardStorage.noGameModeIndex;
+    final int normalized = index >= 0 && index < GameMode.values.length
+        ? index
+        : CardStorage.noGameModeIndex;
     _selectedModeIndex = normalized;
     _winningCells.clear();
     _announcedWinCartelas.clear();
@@ -513,9 +500,9 @@ class BingoController extends ChangeNotifier {
     _sortConditions = <SortCondition>{...conditions};
     _applyCombinedSort();
     notifyListeners();
-    await CardStorage.saveSortConditions(
-      <String>[for (final SortCondition c in _sortConditions) c.name],
-    );
+    await CardStorage.saveSortConditions(<String>[
+      for (final SortCondition c in _sortConditions) c.name,
+    ]);
   }
 
   void _applyCombinedSort() {
@@ -527,10 +514,10 @@ class BingoController extends ChangeNotifier {
       for (final SortCondition condition in conditions) {
         final int comparison = switch (condition) {
           SortCondition.cartelaNo => a.cartelaNo.compareTo(b.cartelaNo),
-          SortCondition.closestToGame =>
-            distanceToGame(a).compareTo(distanceToGame(b)),
-          SortCondition.leastMarked =>
-            markedCount(a).compareTo(markedCount(b)),
+          SortCondition.closestToGame => distanceToGame(
+            a,
+          ).compareTo(distanceToGame(b)),
+          SortCondition.leastMarked => markedCount(a).compareTo(markedCount(b)),
         };
         if (comparison != 0) {
           return comparison;
@@ -554,8 +541,9 @@ class BingoController extends ChangeNotifier {
   }
 
   Future<void> setCardNumberFontSize(double size) async {
-    final double clamped =
-        size.clamp(minCardFontSize, maxCardFontSize).toDouble();
+    final double clamped = size
+        .clamp(minCardFontSize, maxCardFontSize)
+        .toDouble();
     _cardNumberFontSize = clamped;
     notifyListeners();
     await CardStorage.saveCardNumberFontSize(clamped);
@@ -571,5 +559,17 @@ class BingoController extends ChangeNotifier {
     _qrUnlocked = unlocked;
     notifyListeners();
     await CardStorage.saveQrUnlocked(unlocked);
+  }
+
+  Future<void> setLanguageCode(String code) async {
+    final String normalized = CardStorage.supportedLanguageCodes.contains(code)
+        ? code
+        : CardStorage.defaultLanguageCode;
+    if (normalized == _languageCode) {
+      return;
+    }
+    _languageCode = normalized;
+    notifyListeners();
+    await CardStorage.saveLanguageCode(normalized);
   }
 }

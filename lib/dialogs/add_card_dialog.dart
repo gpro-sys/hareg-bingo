@@ -3,6 +3,8 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+
 /// Parses free-form cartela input: single numbers, comma/plain lists and
 /// inclusive ranges (`5`, `3-9`, `12, 15, 20-24`).
 ///
@@ -30,9 +32,7 @@ List<int>? parseCartelaInput(String input) {
         continue;
       }
       if (low <= high) {
-        values.addAll(
-          <int>[for (int n = low; n <= high; n++) n],
-        );
+        values.addAll(<int>[for (int n = low; n <= high; n++) n]);
       } else {
         sawBadPart = true;
       }
@@ -90,9 +90,7 @@ class _AddCardDialogState extends State<AddCardDialog> {
     setState(() => _errorText = null);
     final List<int>? values = parseCartelaInput(_controller.text);
     if (values == null || values.isEmpty) {
-      setState(
-        () => _errorText = 'Enter valid cartela numbers or ranges (1–20000)',
-      );
+      setState(() => _errorText = AppLocalizations.of(context).addCardError);
       return;
     }
     Navigator.of(context).pop(values);
@@ -100,9 +98,10 @@ class _AddCardDialogState extends State<AddCardDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final ColorScheme scheme = Theme.of(context).colorScheme;
     return AlertDialog(
-      title: const Text('Add Bingo Card(s)'),
+      title: Text(l10n.addCardTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -111,8 +110,8 @@ class _AddCardDialogState extends State<AddCardDialog> {
             autofocus: true,
             keyboardType: TextInputType.text,
             decoration: InputDecoration(
-              hintText: 'e.g. 12 or 40-68',
-              labelText: 'Cartela number(s)',
+              hintText: l10n.addCardHint,
+              labelText: l10n.addCardLabel,
               errorText: _errorText,
               prefixIcon: const Icon(Icons.library_add_outlined),
             ),
@@ -125,24 +124,19 @@ class _AddCardDialogState extends State<AddCardDialog> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Any cartela from 1 to 20000 can be listed, separated by spaces, '
-            'commas or ranges.',
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: scheme.onSurfaceVariant),
+            l10n.addCardHelp,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
           ),
         ],
       ),
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
-        FilledButton(
-          onPressed: _add,
-          child: const Text('Add'),
-        ),
+        FilledButton(onPressed: _add, child: Text(l10n.add)),
       ],
     );
   }

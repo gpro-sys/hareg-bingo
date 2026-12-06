@@ -8,6 +8,8 @@ import '../dialogs/add_card_dialog.dart';
 import '../dialogs/confirm_dialogs.dart';
 import '../dialogs/game_mode_selector.dart';
 import '../dialogs/qr_dialog.dart';
+import '../l10n/l10n.dart';
+import '../logic/game_engine.dart';
 import '../models/bingo_card.dart';
 import '../services/card_storage.dart';
 import '../theme/app_theme.dart';
@@ -19,6 +21,7 @@ enum _MenuAction {
   qrCode,
   fontSize,
   markingColor,
+  language,
   deleteAll,
 }
 
@@ -41,7 +44,9 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _ownsController = widget.controller == null;
     _controller = widget.controller ?? BingoController();
-    _initSession();
+    // Restore the session after the first frame: loadState() notifies listeners
+    // synchronously, and the root app listens for language changes.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _initSession());
   }
 
   @override
@@ -53,9 +58,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _initSession() async {
-    final String? error = await _controller.loadState();
-    if (error != null && mounted) {
-      _showSnack(error);
+    final int? brokenCartela = await _controller.loadState();
+    if (brokenCartela != null && mounted) {
+      _showSnack(AppLocalizations.of(context).errorParsingCard(brokenCartela));
     }
   }
 
@@ -71,19 +76,19 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) {
       return;
     }
+    final AppLocalizations l10n = AppLocalizations.of(context);
 
     if (result.firstInvalidCartela != null && result.addedCount == 0) {
-      _showSnack('Error parsing card ${result.firstInvalidCartela}');
+      _showSnack(l10n.errorParsingCard(result.firstInvalidCartela!));
       return;
     }
 
     final List<String> parts = <String>[
-      if (result.addedCount > 0)
-        'Added ${result.addedCount} cartela${result.addedCount == 1 ? '' : 's'}',
+      if (result.addedCount > 0) l10n.addedCount(result.addedCount),
       if (result.alreadyActiveCount > 0)
-        '${result.alreadyActiveCount} already active',
+        l10n.alreadyActive(result.alreadyActiveCount),
       if (result.firstInvalidCartela != null)
-        'missing #${result.firstInvalidCartela}',
+        l10n.missingCartela(result.firstInvalidCartela!),
     ];
     if (parts.isNotEmpty) {
       _showSnack(parts.join(' · '));
@@ -94,20 +99,20 @@ class _HomeScreenState extends State<HomeScreen> {
     if (await showConfirmDeleteCard(context, card) && mounted) {
       await _controller.deleteCard(card);
       if (mounted) {
-        _showSnack('Removed Cartela #${card.cartelaNo}');
+        _showSnack(AppLocalizations.of(context).removedCartela(card.cartelaNo));
       }
     }
   }
 
   Future<void> _confirmDeleteAll() async {
     if (_controller.cards.isEmpty) {
-      _showSnack('No cards to delete');
+      _showSnack(AppLocalizations.of(context).noCardsToDelete);
       return;
     }
     if (await showConfirmDeleteAll(context) && mounted) {
       await _controller.deleteAllCards();
       if (mounted) {
-        _showSnack('All cards deleted');
+        _showSnack(AppLocalizations.of(context).allCardsDeleted);
       }
     }
   }
@@ -119,7 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (await showConfirmNewRound(context) && mounted) {
       await _controller.resetRound();
       if (mounted) {
-        _showSnack('New round — marks reset');
+        _showSnack(AppLocalizations.of(context).newRoundReset);
       }
     }
   }
@@ -137,15 +142,20 @@ class _HomeScreenState extends State<HomeScreen> {
     if (wins.isEmpty || !mounted) {
       return;
     }
+    final AppLocalizations l10n = AppLocalizations.of(context);
     if (wins.length == 1) {
       final CardWinAnnouncement win = wins.first;
       _showSnack(
-        'BINGO! Cartela #${win.card.cartelaNo} (${win.result.kindLabel})',
+        l10n.bingoAnnounce(
+          win.card.cartelaNo,
+          win.result.mode.localizedLabel(l10n),
+        ),
       );
     } else {
-      final String numbers =
-          wins.map((CardWinAnnouncement w) => '#${w.card.cartelaNo}').join(', ');
-      _showSnack('BINGO on ${wins.length} cartelas: $numbers');
+      final String numbers = wins
+          .map((CardWinAnnouncement w) => '#${w.card.cartelaNo}')
+          .join(', ');
+      _showSnack(l10n.bingoMulti(wins.length, numbers));
     }
   }
 
@@ -161,7 +171,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     await _controller.setGameMode(result);
     if (mounted && result < 0) {
-      _showSnack('No game pattern');
+      _showSnack(AppLocalizations.of(context).noGamePattern);
     }
   }
 
@@ -171,82 +181,87 @@ class _HomeScreenState extends State<HomeScreen> {
     };
     final Set<SortCondition>? selected =
         await showModalBottomSheet<Set<SortCondition>>(
-      context: context,
-      builder: (BuildContext context) {
-        return StatefulBuilder(
-          builder: (
-            BuildContext context,
-            void Function(VoidCallback) setSheetState,
-          ) {
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(
-                      'Sorting Mode',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Combine multiple conditions; applied in selection order.\n'
-                      'Closest to Game uses the selected game mode (falls back '
-                      'to most marked when no game is selected).',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: <Widget>[
-                        for (final SortCondition condition
-                            in SortCondition.values)
-                          FilterChip(
-                            label: Text(
-                              '${condition.shortCode} · ${condition.label}',
+          context: context,
+          builder: (BuildContext context) {
+            return StatefulBuilder(
+              builder:
+                  (
+                    BuildContext context,
+                    void Function(VoidCallback) setSheetState,
+                  ) {
+                    final AppLocalizations l10n = AppLocalizations.of(context);
+                    return SafeArea(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
+                            Text(
+                              l10n.sortingModeTitle,
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w800),
                             ),
-                            selected: working.contains(condition),
-                            onSelected: (bool isSelected) => setSheetState(
-                              () => isSelected
-                                  ? working.add(condition)
-                                  : working.remove(condition),
+                            const SizedBox(height: 4),
+                            Text(
+                              l10n.sortingModeHint,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
                             ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      children: <Widget>[
-                        Expanded(
-                          child: OutlinedButton(
-                            onPressed: () => Navigator.of(context).pop(),
-                            child: const Text('Cancel'),
-                          ),
+                            const SizedBox(height: 12),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: <Widget>[
+                                for (final SortCondition condition
+                                    in SortCondition.values)
+                                  FilterChip(
+                                    label: Text(
+                                      '${condition.shortCode} · '
+                                      '${condition.localizedLabel(l10n)}',
+                                    ),
+                                    selected: working.contains(condition),
+                                    onSelected: (bool isSelected) =>
+                                        setSheetState(
+                                          () => isSelected
+                                              ? working.add(condition)
+                                              : working.remove(condition),
+                                        ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            Row(
+                              children: <Widget>[
+                                Expanded(
+                                  child: OutlinedButton(
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(),
+                                    child: Text(l10n.cancel),
+                                  ),
+                                ),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: FilledButton(
+                                    onPressed: () =>
+                                        Navigator.of(context).pop(working),
+                                    child: Text(l10n.apply),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: () =>
-                                Navigator.of(context).pop(working),
-                            child: const Text('Apply'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
+                      ),
+                    );
+                  },
             );
           },
         );
-      },
-    );
 
     if (selected == null || !mounted) {
       return;
@@ -254,7 +269,9 @@ class _HomeScreenState extends State<HomeScreen> {
     await _controller.applySortConditions(selected);
     if (mounted && selected.isNotEmpty) {
       _showSnack(
-        'Sorted by ${selected.map((SortCondition c) => c.shortCode).join(' + ')}',
+        AppLocalizations.of(
+          context,
+        ).sortedBy(selected.map((SortCondition c) => c.shortCode).join(' + ')),
       );
     }
   }
@@ -266,6 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
         return ListenableBuilder(
           listenable: _controller,
           builder: (BuildContext context, _) {
+            final AppLocalizations l10n = AppLocalizations.of(context);
             return SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
@@ -273,17 +291,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     Text(
-                      'Card Number Font Size',
+                      l10n.cardNumberFontSizeTitle,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     ListTile(
                       leading: const Icon(Icons.text_decrease_rounded),
-                      title: const Text('Decrease'),
+                      title: Text(l10n.decrease),
                       trailing: Text(
-                        '${_controller.cardNumberFontSize.toStringAsFixed(0)} px',
+                        l10n.pxValue(
+                          _controller.cardNumberFontSize.toStringAsFixed(0),
+                        ),
                       ),
                       onTap: () => _controller.setCardNumberFontSize(
                         _controller.cardNumberFontSize - 2,
@@ -291,9 +311,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     ListTile(
                       leading: const Icon(Icons.text_increase_rounded),
-                      title: const Text('Increase'),
+                      title: Text(l10n.increase),
                       trailing: Text(
-                        '${_controller.cardNumberFontSize.toStringAsFixed(0)} px',
+                        l10n.pxValue(
+                          _controller.cardNumberFontSize.toStringAsFixed(0),
+                        ),
                       ),
                       onTap: () => _controller.setCardNumberFontSize(
                         _controller.cardNumberFontSize + 2,
@@ -301,8 +323,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     ListTile(
                       leading: const Icon(Icons.restart_alt_rounded),
-                      title: const Text('Reset to default'),
-                      trailing: const Text('18 px'),
+                      title: Text(l10n.resetToDefault),
+                      trailing: Text(
+                        l10n.pxValue(
+                          CardStorage.defaultCardNumberFontSize.toStringAsFixed(
+                            0,
+                          ),
+                        ),
+                      ),
                       onTap: () => _controller.setCardNumberFontSize(
                         CardStorage.defaultCardNumberFontSize,
                       ),
@@ -329,10 +357,10 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
                 Text(
-                  'Marking Color',
+                  AppLocalizations.of(context).markingColorTitle,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Wrap(
@@ -380,6 +408,56 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  Future<void> _showLanguageDialog() async {
+    final String? selected = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext context) {
+        final AppLocalizations l10n = AppLocalizations.of(context);
+        final ColorScheme scheme = Theme.of(context).colorScheme;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    l10n.languageTitle,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final String code in appLanguageCodes)
+                  ListTile(
+                    leading: Icon(
+                      Icons.translate_rounded,
+                      color: _controller.languageCode == code
+                          ? scheme.primary
+                          : scheme.outline,
+                    ),
+                    title: Text(languageName(l10n, code)),
+                    trailing: _controller.languageCode == code
+                        ? Icon(Icons.check_rounded, color: scheme.primary)
+                        : null,
+                    selected: _controller.languageCode == code,
+                    onTap: () => Navigator.of(context).pop(code),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (selected != null) {
+      await _controller.setLanguageCode(selected);
+    }
+  }
+
   Future<void> _onQrPressed() async {
     if (_controller.qrUnlocked) {
       await _openQrSheet();
@@ -391,7 +469,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
     await _controller.setQrUnlocked(true);
     if (mounted) {
-      _showSnack('Unlocked! QR feature enabled.');
+      _showSnack(AppLocalizations.of(context).unlockedQr);
       await _openQrSheet();
     }
   }
@@ -401,7 +479,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     if (_controller.cards.isEmpty) {
-      _showSnack('Add bingo cards first');
+      _showSnack(AppLocalizations.of(context).addCardsFirst);
       return;
     }
     await showQrDialog(context, _controller.cards);
@@ -434,6 +512,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return ListenableBuilder(
       listenable: _controller,
       builder: (BuildContext context, _) {
+        final AppLocalizations l10n = AppLocalizations.of(context);
         final ColorScheme scheme = Theme.of(context).colorScheme;
         final List<BingoCard> cards = _controller.cards;
         final bool hasSort = _controller.sortConditions.isNotEmpty;
@@ -463,22 +542,23 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      const Text(
-                        'Hareg Bingo',
+                      Text(
+                        l10n.appTitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: const TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 18,
                         ),
                       ),
                       if (cards.isNotEmpty)
                         Text(
-                          '${cards.length} cartela${cards.length == 1 ? '' : 's'}'
-                          '${_controller.winningCardsCount > 0 ? ' · ${_controller.winningCardsCount} BINGO' : ''}',
+                          '${l10n.cartelaCount(cards.length)}'
+                          '${_controller.winningCardsCount > 0 ? ' · ${l10n.bingoCount(_controller.winningCardsCount)}' : ''}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
                                 color: _controller.winningCardsCount > 0
                                     ? AppTheme.winAccent
                                     : scheme.onSurfaceVariant,
@@ -492,7 +572,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             actions: <Widget>[
               IconButton(
-                tooltip: 'Sorting Mode',
+                tooltip: l10n.tooltipSortingMode,
                 onPressed: _showSortingModeDialog,
                 icon: Badge(
                   isLabelVisible: hasSort,
@@ -501,7 +581,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               PopupMenuButton<_MenuAction>(
-                tooltip: 'More options',
+                tooltip: l10n.tooltipMoreOptions,
                 icon: const Icon(Icons.more_vert_rounded),
                 onSelected: (_MenuAction action) {
                   switch (action) {
@@ -513,63 +593,74 @@ class _HomeScreenState extends State<HomeScreen> {
                       _showFontSizeDrawer();
                     case _MenuAction.markingColor:
                       _showMarkingColorDialog();
+                    case _MenuAction.language:
+                      _showLanguageDialog();
                     case _MenuAction.deleteAll:
                       _confirmDeleteAll();
                   }
                 },
                 itemBuilder: (BuildContext context) =>
                     <PopupMenuEntry<_MenuAction>>[
-                  const PopupMenuItem<_MenuAction>(
-                    value: _MenuAction.addCards,
-                    child: ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.add_card_outlined),
-                      title: Text('Add bingo card(s)'),
-                    ),
-                  ),
-                  PopupMenuItem<_MenuAction>(
-                    value: _MenuAction.qrCode,
-                    child: ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(
-                        _controller.qrUnlocked
-                            ? Icons.qr_code_2_rounded
-                            : Icons.lock_outline_rounded,
+                      PopupMenuItem<_MenuAction>(
+                        value: _MenuAction.addCards,
+                        child: ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.add_card_outlined),
+                          title: Text(l10n.menuAddCards),
+                        ),
                       ),
-                      title: const Text('Card numbers QR'),
-                    ),
-                  ),
-                  const PopupMenuDivider(),
-                  const PopupMenuItem<_MenuAction>(
-                    value: _MenuAction.fontSize,
-                    child: ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.format_size_rounded),
-                      title: Text('Card number font size'),
-                    ),
-                  ),
-                  const PopupMenuItem<_MenuAction>(
-                    value: _MenuAction.markingColor,
-                    child: ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.palette_outlined),
-                      title: Text('Marking color'),
-                    ),
-                  ),
-                  const PopupMenuItem<_MenuAction>(
-                    value: _MenuAction.deleteAll,
-                    child: ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.delete_sweep_outlined),
-                      title: Text('Delete all cards'),
-                    ),
-                  ),
-                ],
+                      PopupMenuItem<_MenuAction>(
+                        value: _MenuAction.qrCode,
+                        child: ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: Icon(
+                            _controller.qrUnlocked
+                                ? Icons.qr_code_2_rounded
+                                : Icons.lock_outline_rounded,
+                          ),
+                          title: Text(l10n.menuQr),
+                        ),
+                      ),
+                      const PopupMenuDivider(),
+                      PopupMenuItem<_MenuAction>(
+                        value: _MenuAction.fontSize,
+                        child: ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.format_size_rounded),
+                          title: Text(l10n.menuFontSize),
+                        ),
+                      ),
+                      PopupMenuItem<_MenuAction>(
+                        value: _MenuAction.markingColor,
+                        child: ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.palette_outlined),
+                          title: Text(l10n.menuMarkingColor),
+                        ),
+                      ),
+                      PopupMenuItem<_MenuAction>(
+                        value: _MenuAction.language,
+                        child: ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.translate_rounded),
+                          title: Text(l10n.menuLanguage),
+                        ),
+                      ),
+                      PopupMenuItem<_MenuAction>(
+                        value: _MenuAction.deleteAll,
+                        child: ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.delete_sweep_outlined),
+                          title: Text(l10n.menuDeleteAll),
+                        ),
+                      ),
+                    ],
               ),
             ],
           ),
@@ -593,7 +684,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildStatusStrip(BuildContext context, ColorScheme scheme) {
-    final bool hasMode = _controller.selectedMode != null;
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final GameMode? mode = _controller.selectedMode;
+    final bool hasMode = mode != null;
     final bool hasWins = _controller.winningCardsCount > 0;
     return Container(
       width: double.infinity,
@@ -611,14 +704,12 @@ class _HomeScreenState extends State<HomeScreen> {
           Flexible(
             child: ActionChip(
               avatar: Icon(
-                hasMode
-                    ? Icons.emoji_events_outlined
-                    : Icons.tune_rounded,
+                hasMode ? Icons.emoji_events_outlined : Icons.tune_rounded,
                 size: 16,
                 color: hasMode ? scheme.primary : scheme.onSurfaceVariant,
               ),
               label: Text(
-                hasMode ? _controller.gameTypeLabel : 'Select win pattern',
+                hasMode ? mode.localizedLabel(l10n) : l10n.selectWinPattern,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -643,7 +734,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               child: Text(
-                '${_controller.winningCardsCount} Winning',
+                l10n.winningCount(_controller.winningCardsCount),
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w800,
@@ -654,12 +745,12 @@ class _HomeScreenState extends State<HomeScreen> {
           else if (_controller.cards.isNotEmpty)
             Flexible(
               child: Text(
-                'Synced tap across cards',
+                l10n.syncedTap,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                  color: scheme.onSurfaceVariant,
+                ),
               ),
             ),
         ],
@@ -682,7 +773,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
         final double totalHorizontalSpace =
             horizontalPadding * 2 + spacing * (crossAxisCount - 1);
-        final double cardWidth = (width - totalHorizontalSpace) / crossAxisCount;
+        final double cardWidth =
+            (width - totalHorizontalSpace) / crossAxisCount;
         // Deterministic height matching BingoCardWidget internals:
         // square 5x5 grid + fixed header (30) + letter strip + gaps + border.
         final double mainAxisExtent = cardWidth + (compact ? 65 : 73);
@@ -722,6 +814,10 @@ class _HomeScreenState extends State<HomeScreen> {
           itemCount: cards.length,
           itemBuilder: (BuildContext context, int index) {
             final BingoCard card = cards[index];
+            final AppLocalizations l10n = AppLocalizations.of(context);
+            final bool hasWin = _controller
+                .winningCellsFor(card.cartelaNo)
+                .isNotEmpty;
             return BingoCardWidget(
               key: ValueKey<int>(card.cartelaNo),
               card: card,
@@ -729,7 +825,9 @@ class _HomeScreenState extends State<HomeScreen> {
               numberFontSize: _controller.cardNumberFontSize,
               markingColor: _controller.markingColor,
               winningCells: _controller.winningCellsFor(card.cartelaNo),
-              statText: _controller.cardStatText(card),
+              statText: hasWin
+                  ? l10n.bingo
+                  : '${_controller.markedCount(card)}/24',
               compact: compact,
               onCellTap: (int cellIndex) => _onCellTap(card, cellIndex),
               onDelete: () => _confirmDeleteCard(card),
@@ -755,6 +853,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildEmptyState(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final ColorScheme scheme = Theme.of(context).colorScheme;
     return Center(
       child: SingleChildScrollView(
@@ -783,20 +882,20 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Select Your Cartelas',
+                    l10n.emptyTitle,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800,
-                        ),
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Add one or more cartela numbers (1–20000). Marking a number on any cartela automatically marks it across all your active cartelas.',
+                    l10n.emptyBody,
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                          height: 1.45,
-                        ),
+                      color: scheme.onSurfaceVariant,
+                      height: 1.45,
+                    ),
                   ),
                   const SizedBox(height: 20),
                   SizedBox(
@@ -804,7 +903,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: FilledButton.icon(
                       onPressed: _showAddCardModal,
                       icon: const Icon(Icons.add_rounded),
-                      label: const Text('Add Bingo Card(s)'),
+                      label: Text(l10n.addCardsButton),
                     ),
                   ),
                 ],

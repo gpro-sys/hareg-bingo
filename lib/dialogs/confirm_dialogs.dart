@@ -3,31 +3,28 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/bingo_card.dart';
 
 /// "Delete Card?" confirmation for one cartela.
-Future<bool> showConfirmDeleteCard(
-  BuildContext context,
-  BingoCard card,
-) async {
+Future<bool> showConfirmDeleteCard(BuildContext context, BingoCard card) async {
+  final AppLocalizations l10n = AppLocalizations.of(context);
   final bool? confirmed = await showDialog<bool>(
     context: context,
     builder: (BuildContext context) => AlertDialog(
-      title: const Text('Delete Card?'),
-      content: Text(
-        'Cartela No. ${card.cartelaNo} will be removed from this game.',
-      ),
+      title: Text(l10n.deleteCardTitle),
+      content: Text(l10n.deleteCardBody(card.cartelaNo)),
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Delete'),
+          child: Text(l10n.delete),
         ),
       ],
     ),
@@ -37,23 +34,23 @@ Future<bool> showConfirmDeleteCard(
 
 /// "Delete All?" confirmation; uses the original app's exact copy.
 Future<bool> showConfirmDeleteAll(BuildContext context) async {
+  final AppLocalizations l10n = AppLocalizations.of(context);
   final bool? confirmed = await showDialog<bool>(
     context: context,
     builder: (BuildContext context) => AlertDialog(
-      title: const Text('Delete All Cards?'),
-      content:
-          const Text('This will permanently remove every bingo card.'),
+      title: Text(l10n.deleteAllTitle),
+      content: Text(l10n.deleteAllBody),
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           style: FilledButton.styleFrom(
             backgroundColor: Theme.of(context).colorScheme.error,
           ),
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Delete all'),
+          child: Text(l10n.deleteAll),
         ),
       ],
     ),
@@ -63,21 +60,20 @@ Future<bool> showConfirmDeleteAll(BuildContext context) async {
 
 /// Confirmation before clearing all marked cells and called balls.
 Future<bool> showConfirmNewRound(BuildContext context) async {
+  final AppLocalizations l10n = AppLocalizations.of(context);
   final bool? confirmed = await showDialog<bool>(
     context: context,
     builder: (BuildContext context) => AlertDialog(
-      title: const Text('Start New Round?'),
-      content: const Text(
-        'This clears all marked numbers and resets the caller history while keeping your cartelas.',
-      ),
+      title: Text(l10n.newRoundTitle),
+      content: Text(l10n.newRoundBody),
       actions: <Widget>[
         TextButton(
           onPressed: () => Navigator.of(context).pop(false),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.of(context).pop(true),
-          child: const Text('Reset Marks'),
+          child: Text(l10n.resetMarks),
         ),
       ],
     ),

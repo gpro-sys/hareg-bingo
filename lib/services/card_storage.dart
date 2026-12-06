@@ -59,6 +59,7 @@ class CardStorage {
   static const String kQrUnlocked = 'qr_unlocked';
   static const String kCalledBalls = 'called_balls';
   static const String kSortConditions = 'sort_conditions';
+  static const String kLanguageCode = 'language_code';
 
   /// Default card-number font size used when nothing was saved.
   static const double defaultCardNumberFontSize = 18.0;
@@ -68,6 +69,12 @@ class CardStorage {
 
   /// Marker,-1 for the game-type selector meaning `No game`.
   static const int noGameModeIndex = -1;
+
+  /// Language codes offered by the picker, in display order.
+  static const List<String> supportedLanguageCodes = <String>['en', 'ti', 'am'];
+
+  /// Fallback language code when nothing (or an unknown code) was persisted.
+  static const String defaultLanguageCode = 'en';
 
   static SharedPreferences _uninitialized() {
     throw StateError('CardStorage.setup() has not completed yet');
@@ -127,7 +134,9 @@ class CardStorage {
     final Map<int, Set<int>> result = <int, Set<int>>{};
     for (final MapEntry<dynamic, dynamic> entry in decoded.entries) {
       final int? cartelaNo = int.tryParse('${entry.key}');
-      if (cartelaNo == null || cartelaNo <= 0 || entry.value is! List<dynamic>) {
+      if (cartelaNo == null ||
+          cartelaNo <= 0 ||
+          entry.value is! List<dynamic>) {
         continue;
       }
       final Set<int> cells = <int>{};
@@ -202,6 +211,15 @@ class CardStorage {
     await _prefs.setStringList(kSortConditions, conditions);
   }
 
+  // ------------------------------ Language --------------------------------
+
+  static String loadLanguageCode() =>
+      _prefs.getString(kLanguageCode) ?? defaultLanguageCode;
+
+  static Future<void> saveLanguageCode(String code) async {
+    await _prefs.setString(kLanguageCode, code);
+  }
+
   /// Draw history as `[letterIndex, number]` pairs.
   static List<List<int>> loadCalledBalls() {
     final Object? decoded = _tryDecodeJson(_prefs.getString(kCalledBalls));
@@ -210,7 +228,10 @@ class CardStorage {
     }
     return <List<int>>[
       for (final dynamic pair in decoded)
-        if (pair is List<dynamic> && pair.length == 2 && pair[0] is num && pair[1] is num)
+        if (pair is List<dynamic> &&
+            pair.length == 2 &&
+            pair[0] is num &&
+            pair[1] is num)
           <int>[(pair[0] as num).toInt(), (pair[1] as num).toInt()],
     ];
   }

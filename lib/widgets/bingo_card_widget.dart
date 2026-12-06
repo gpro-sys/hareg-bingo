@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
 import '../models/bingo_ball.dart';
 import '../models/bingo_card.dart';
 import '../theme/app_theme.dart';
@@ -54,9 +55,9 @@ class BingoCardWidget extends StatelessWidget {
   /// Uses tighter padding/chroming when multiple cards share a row.
   final bool compact;
 
-  String _defaultLabel(BingoCard card, int index) {
+  String _defaultLabel(BingoCard card, int index, AppLocalizations l10n) {
     if (index == BingoCard.freeCellIndex) {
-      return 'FREE';
+      return l10n.freeCell;
     }
     return '${card.numbers[index]}';
   }
@@ -126,11 +127,8 @@ class BingoCardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(
-    BuildContext context,
-    ColorScheme scheme,
-    bool hasWin,
-  ) {
+  Widget _buildHeader(BuildContext context, ColorScheme scheme, bool hasWin) {
+    final AppLocalizations l10n = AppLocalizations.of(context);
     return SizedBox(
       height: 30,
       child: Row(
@@ -142,12 +140,14 @@ class BingoCardWidget extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  compact ? '#${card.cartelaNo}' : 'Cartela #${card.cartelaNo}',
+                  compact
+                      ? '#${card.cartelaNo}'
+                      : l10n.cartelaHeader('${card.cartelaNo}'),
                   maxLines: 1,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.2,
-                      ),
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
+                  ),
                 ),
               ),
             ),
@@ -159,8 +159,10 @@ class BingoCardWidget extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: hasWin
                         ? AppTheme.winGoldBorder.withValues(alpha: 0.22)
@@ -168,7 +170,9 @@ class BingoCardWidget extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                     border: hasWin
                         ? Border.all(
-                            color: AppTheme.winGoldBorder.withValues(alpha: 0.8),
+                            color: AppTheme.winGoldBorder.withValues(
+                              alpha: 0.8,
+                            ),
                           )
                         : null,
                   ),
@@ -187,12 +191,12 @@ class BingoCardWidget extends StatelessWidget {
                         statText!,
                         maxLines: 1,
                         style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                              fontSize: compact ? 10 : 11,
-                              fontWeight: FontWeight.w700,
-                              color: hasWin
-                                  ? AppTheme.winAccent
-                                  : scheme.onSurfaceVariant,
-                            ),
+                          fontSize: compact ? 10 : 11,
+                          fontWeight: FontWeight.w700,
+                          color: hasWin
+                              ? AppTheme.winAccent
+                              : scheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -202,15 +206,12 @@ class BingoCardWidget extends StatelessWidget {
           ],
           if (onDelete != null)
             IconButton(
-              tooltip: 'Remove cartela ${card.cartelaNo}',
+              tooltip: l10n.removeCartelaTooltip(card.cartelaNo),
               icon: const Icon(Icons.close_rounded),
               iconSize: 18,
               color: scheme.onSurfaceVariant,
               padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(
-                minWidth: 28,
-                minHeight: 28,
-              ),
+              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
               style: IconButton.styleFrom(
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
@@ -264,19 +265,18 @@ class BingoCardWidget extends StatelessWidget {
     final bool isFree = index == BingoCard.freeCellIndex;
     final bool isMarked = marked.contains(index);
     final bool isWinner = winningCells.contains(index);
+    final AppLocalizations l10n = AppLocalizations.of(context);
     final String label =
-        cellLabel?.call(card, index) ?? _defaultLabel(card, index);
+        cellLabel?.call(card, index) ?? _defaultLabel(card, index, l10n);
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final Color cellFill = isMarked
         ? (isFree ? scheme.primary.withValues(alpha: 0.16) : markingColor)
-        : (isDark
-            ? const Color(0xFF1E2D33)
-            : const Color(0xFFF3F6F4));
+        : (isDark ? const Color(0xFF1E2D33) : const Color(0xFFF3F6F4));
     final Color textColor = isFree
         ? scheme.primary
         : isMarked
-            ? AppTheme.contrastOnColor(markingColor)
-            : scheme.onSurface;
+        ? AppTheme.contrastOnColor(markingColor)
+        : scheme.onSurface;
     final BingoLetter letter = BingoLetter.values[column];
 
     return Padding(
@@ -285,12 +285,17 @@ class BingoCardWidget extends StatelessWidget {
         button: !isFree && onCellTap != null,
         selected: isMarked,
         label: isFree
-            ? 'Cartela ${card.cartelaNo}, Free space'
-            : 'Cartela ${card.cartelaNo}, ${letter.label} $label, '
-                '${isMarked ? 'marked' : 'unmarked'}',
+            ? l10n.cellSemanticsFree(card.cartelaNo)
+            : l10n.cellSemantics(
+                card.cartelaNo,
+                letter.label,
+                label,
+                isMarked ? l10n.marked : l10n.unmarked,
+              ),
         child: AnimatedContainer(
-          duration:
-              reduceMotion ? Duration.zero : const Duration(milliseconds: 140),
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 140),
           curve: Curves.easeOutCubic,
           decoration: BoxDecoration(
             color: cellFill,
@@ -299,10 +304,10 @@ class BingoCardWidget extends StatelessWidget {
               color: isWinner
                   ? AppTheme.winGoldBorder
                   : isFree
-                      ? scheme.primary.withValues(alpha: 0.45)
-                      : isMarked
-                          ? markingColor.withValues(alpha: 0.9)
-                          : scheme.outlineVariant.withValues(alpha: 0.55),
+                  ? scheme.primary.withValues(alpha: 0.45)
+                  : isMarked
+                  ? markingColor.withValues(alpha: 0.9)
+                  : scheme.outlineVariant.withValues(alpha: 0.55),
               width: isWinner ? 2.2 : 1,
             ),
           ),
@@ -310,7 +315,9 @@ class BingoCardWidget extends StatelessWidget {
             color: Colors.transparent,
             borderRadius: BorderRadius.circular(compact ? 6 : 8),
             child: InkWell(
-              onTap: isFree || onCellTap == null ? null : () => onCellTap!(index),
+              onTap: isFree || onCellTap == null
+                  ? null
+                  : () => onCellTap!(index),
               borderRadius: BorderRadius.circular(compact ? 6 : 8),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 1),
@@ -343,8 +350,9 @@ class BingoCardWidget extends StatelessWidget {
                             maxLines: 1,
                             style: TextStyle(
                               fontSize: numberFontSize,
-                              fontWeight:
-                                  isMarked ? FontWeight.w800 : FontWeight.w600,
+                              fontWeight: isMarked
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
                               color: textColor,
                             ),
                           ),

@@ -1,0 +1,231 @@
+{
+  "@@locale": "en",
+  "appTitle": "Hareg Bingo",
+  "cancel": "Cancel",
+  "apply": "Apply",
+  "delete": "Delete",
+  "add": "Add",
+  "deleteAll": "Delete all",
+  "resetMarks": "Reset Marks",
+  "unlock": "Unlock",
+
+  "sortingModeTitle": "Sorting Mode",
+  "sortingModeHint": "Combine multiple conditions; applied in selection order.\nClosest to Game uses the selected game mode (falls back to most marked when no game is selected).",
+  "sortedBy": "Sorted by {conditions}",
+  "@sortedBy": {
+    "placeholders": {
+      "conditions": { "type": "String" }
+    }
+  },
+  "sortCartelaNo": "Cartela No",
+  "sortClosestToGame": "Closest to Game",
+  "sortLeastMarked": "Least Marked",
+
+  "cardNumberFontSizeTitle": "Card Number Font Size",
+  "decrease": "Decrease",
+  "increase": "Increase",
+  "resetToDefault": "Reset to default",
+  "pxValue": "{value} px",
+  "@pxValue": {
+    "placeholders": {
+      "value": { "type": "String" }
+    }
+  },
+
+  "markingColorTitle": "Marking Color",
+  "languageTitle": "Language",
+  "languageEnglish": "English",
+  "languageTigrinya": "Tigrinya",
+  "languageAmharic": "Amharic",
+
+  "tooltipSortingMode": "Sorting Mode",
+  "tooltipMoreOptions": "More options",
+  "menuAddCards": "Add bingo card(s)",
+  "menuQr": "Card numbers QR",
+  "menuFontSize": "Card number font size",
+  "menuMarkingColor": "Marking color",
+  "menuDeleteAll": "Delete all cards",
+  "menuLanguage": "Language",
+
+  "selectWinPattern": "Select win pattern",
+  "gameModeSheetTitle": "Select Win Pattern",
+  "noGame": "No game",
+  "noGameDescription": "Disable win detection",
+  "noGamePattern": "No game pattern",
+  "winningCount": "{count} Winning",
+  "@winningCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "cartelaCount": "{count, plural, =1{1 cartela} other{{count} cartelas}}",
+  "@cartelaCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "bingoCount": "{count} BINGO",
+  "@bingoCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "syncedTap": "Synced tap across cards",
+
+  "emptyTitle": "Select Your Cartelas",
+  "emptyBody": "Add one or more cartela numbers (1–20000). Marking a number on any cartela automatically marks it across all your active cartelas.",
+  "addCardsButton": "Add Bingo Card(s)",
+  "addCardsShort": "Add Cards",
+  "newRoundShort": "New Round",
+
+  "addedCount": "{count, plural, =1{Added 1 cartela} other{Added {count} cartelas}}",
+  "@addedCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "alreadyActive": "{count, plural, =1{1 already active} other{{count} already active}}",
+  "@alreadyActive": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "missingCartela": "missing #{cartelaNo}",
+  "@missingCartela": {
+    "placeholders": {
+      "cartelaNo": { "type": "int" }
+    }
+  },
+  "removedCartela": "Removed Cartela #{cartelaNo}",
+  "@removedCartela": {
+    "placeholders": {
+      "cartelaNo": { "type": "int" }
+    }
+  },
+  "noCardsToDelete": "No cards to delete",
+  "allCardsDeleted": "All cards deleted",
+  "newRoundReset": "New round — marks reset",
+  "bingoAnnounce": "BINGO! Cartela #{cartelaNo} ({kind})",
+  "@bingoAnnounce": {
+    "placeholders": {
+      "cartelaNo": { "type": "int" },
+      "kind": { "type": "String" }
+    }
+  },
+  "bingoMulti": "BINGO on {count} cartelas: {numbers}",
+  "@bingoMulti": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "numbers": { "type": "String" }
+    }
+  },
+  "errorParsingCard": "Error parsing card {cartelaNo}",
+  "@errorParsingCard": {
+    "placeholders": {
+      "cartelaNo": { "type": "int" }
+    }
+  },
+  "unlockedQr": "Unlocked! QR feature enabled.",
+  "addCardsFirst": "Add bingo cards first",
+
+  "addCardTitle": "Add Bingo Card(s)",
+  "addCardHint": "e.g. 12 or 40-68",
+  "addCardLabel": "Cartela number(s)",
+  "addCardError": "Enter valid cartela numbers or ranges (1–20000)",
+  "addCardHelp": "Any cartela from 1 to 20000 can be listed, separated by spaces, commas or ranges.",
+
+  "deleteCardTitle": "Delete Card?",
+  "deleteCardBody": "Cartela No. {cartelaNo} will be removed from this game.",
+  "@deleteCardBody": {
+    "placeholders": {
+      "cartelaNo": { "type": "int" }
+    }
+  },
+  "deleteAllTitle": "Delete All Cards?",
+  "deleteAllBody": "This will permanently remove every bingo card.",
+  "newRoundTitle": "Start New Round?",
+  "newRoundBody": "This clears all marked numbers and resets the caller history while keeping your cartelas.",
+
+  "enterPassword": "Enter Password",
+  "password": "Password",
+  "incorrectPassword": "Incorrect password",
+  "qrTitle": "Card Numbers QR ({cartelaNo})",
+  "@qrTitle": {
+    "placeholders": {
+      "cartelaNo": { "type": "int" }
+    }
+  },
+  "cartelaNoLabel": "Cartela No. {cartelaNo}",
+  "@cartelaNoLabel": {
+    "placeholders": {
+      "cartelaNo": { "type": "int" }
+    }
+  },
+  "qrHelp": "Scanning decodes the asset-layout JSON of this card (id, cartela_no, bingo_numbers).",
+
+  "cartelaHeader": "Cartela #{cartelaNo}",
+  "@cartelaHeader": {
+    "placeholders": {
+      "cartelaNo": { "type": "String" }
+    }
+  },
+  "freeCell": "FREE",
+  "bingo": "BINGO",
+  "removeCartelaTooltip": "Remove cartela {cartelaNo}",
+  "@removeCartelaTooltip": {
+    "placeholders": {
+      "cartelaNo": { "type": "int" }
+    }
+  },
+  "cellSemanticsFree": "Cartela {cartelaNo}, Free space",
+  "@cellSemanticsFree": {
+    "placeholders": {
+      "cartelaNo": { "type": "int" }
+    }
+  },
+  "cellSemantics": "Cartela {cartelaNo}, {letter} {number}, {state}",
+  "@cellSemantics": {
+    "placeholders": {
+      "cartelaNo": { "type": "int" },
+      "letter": { "type": "String" },
+      "number": { "type": "String" },
+      "state": { "type": "String" }
+    }
+  },
+  "marked": "marked",
+  "unmarked": "unmarked",
+
+  "gameModeHorizontalAny": "Horizontal - Any",
+  "gameModeHorizontalTouchingFree": "Horizontal - Touching Free",
+  "gameModeHorizontalNotTouchingFree": "Horizontal - Not Touching Free",
+  "gameModeVerticalAny": "Vertical - Any",
+  "gameModeVerticalTouchingFree": "Vertical - Touching Free",
+  "gameModeVerticalNotTouchingFree": "Vertical - Not Touching Free",
+  "gameModeSquaresAny": "Squares - Any",
+  "gameModeSquaresTouchingFree": "Squares - Touching Free",
+  "gameModeSquaresNotTouchingFree": "Squares - Not Touching Free",
+  "gameModeRectanglesAny": "Rectangles - Any",
+  "gameModeRectanglesTouchingFree": "Rectangles - Touching Free",
+  "gameModeRectanglesNotTouchingFree": "Rectangles - Not Touching Free",
+  "gameModeDiagonal": "Diagonal",
+  "gameModeFourCorners": "Four Corners",
+  "gameModeAllLines": "All Lines",
+  "gameModeFullHouse": "Full House",
+
+  "gameModeHorizontalAnyDesc": "Any complete 5-cell row",
+  "gameModeHorizontalTouchingFreeDesc": "Middle row through the FREE centre",
+  "gameModeHorizontalNotTouchingFreeDesc": "Any row except the middle row",
+  "gameModeVerticalAnyDesc": "Any complete 5-cell column",
+  "gameModeVerticalTouchingFreeDesc": "N column through the FREE centre",
+  "gameModeVerticalNotTouchingFreeDesc": "Any column except the N column",
+  "gameModeSquaresAnyDesc": "Any 2×2 block of 4 cells",
+  "gameModeSquaresTouchingFreeDesc": "2×2 block including the FREE centre",
+  "gameModeSquaresNotTouchingFreeDesc": "2×2 block without the FREE centre",
+  "gameModeRectanglesAnyDesc": "Any 3×2 or 2×3 block of 6 cells",
+  "gameModeRectanglesTouchingFreeDesc": "3×2 or 2×3 block including FREE",
+  "gameModeRectanglesNotTouchingFreeDesc": "3×2 or 2×3 block without FREE",
+  "gameModeDiagonalDesc": "Either corner-to-corner diagonal",
+  "gameModeFourCornersDesc": "All 4 outer corner cells",
+  "gameModeAllLinesDesc": "Every row and column marked",
+  "gameModeFullHouseDesc": "All 25 cells on the cartela marked"
+}
