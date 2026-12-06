@@ -95,6 +95,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get menuAddCards => 'የቢንጎ ካርቴላ(ዎች) አክል';
 
   @override
+  String get menuQuickMark => 'ፈጣን ምልክት (1–75)';
+
+  @override
   String get menuQr => 'የካርድ ቁጥሮች QR';
 
   @override
@@ -163,6 +166,19 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get newRoundShort => 'አዲስ ዙር';
+
+  @override
+  String get markNumberShort => 'ምልክት #';
+
+  @override
+  String get done => 'ጨርስ';
+
+  @override
+  String get quickMarkTitle => 'ፈጣን ምልክት (1–75)';
+
+  @override
+  String get quickMarkHint =>
+      'በሁሉም የተመረጡ ካርቴላዎች ላይ ምልክት ለማድረግ ወይም ለማንሳት ማንኛውንም ቁጥር ይንኩ።';
 
   @override
   String addedCount(int count) {

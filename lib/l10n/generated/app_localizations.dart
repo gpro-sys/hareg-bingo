@@ -262,6 +262,12 @@ abstract class AppLocalizations {
   /// **'Add bingo card(s)'**
   String get menuAddCards;
 
+  /// No description provided for @menuQuickMark.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick mark (1–75)'**
+  String get menuQuickMark;
+
   /// No description provided for @menuQr.
   ///
   /// In en, this message translates to:
@@ -375,6 +381,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New Round'**
   String get newRoundShort;
+
+  /// No description provided for @markNumberShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark #'**
+  String get markNumberShort;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @quickMarkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Mark (1–75)'**
+  String get quickMarkTitle;
+
+  /// No description provided for @quickMarkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap any number to mark or unmark it across all selected cartelas.'**
+  String get quickMarkHint;
 
   /// No description provided for @addedCount.
   ///

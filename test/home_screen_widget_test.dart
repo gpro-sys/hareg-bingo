@@ -154,4 +154,53 @@ void main() {
     expect(find.text('BINGO'), findsOneWidget);
     expect(controller.winningCardsCount, 1);
   });
+
+  testWidgets('Quick Mark toggles a number across all active cartelas',
+      (WidgetTester tester) async {
+    final BingoController controller = buildController();
+    await controller.loadState();
+    await controller.addCartelas(<int>[20000, 2]);
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    // Both sample cards contain the number 7.
+    await tester.tap(find.text('Mark #'));
+    await tester.pumpAndSettle();
+    expect(find.text('Quick Mark (1–75)'), findsOneWidget);
+
+    final Finder sevenChip = find.widgetWithText(FilterChip, '7');
+    expect(sevenChip, findsOneWidget);
+
+    await tester.tap(sevenChip);
+    await tester.pumpAndSettle();
+
+    expect(controller.isNumberMarkedOnAnyCard(7), isTrue);
+    expect(controller.marksFor(20000), contains(0));
+    expect(controller.marksFor(2), contains(5));
+
+    await tester.tap(sevenChip);
+    await tester.pumpAndSettle();
+
+    expect(controller.isNumberMarkedOnAnyCard(7), isFalse);
+    expect(controller.marksFor(20000), isNot(contains(0)));
+    expect(controller.marksFor(2), isNot(contains(5)));
+  });
+
+  testWidgets('Quick Mark prompts to add cards when none are active',
+      (WidgetTester tester) async {
+    final BingoController controller = buildController();
+    await controller.loadState();
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Quick mark (1–75)'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add bingo cards first'), findsOneWidget);
+    expect(find.text('Quick Mark (1–75)'), findsNothing);
+  });
 }

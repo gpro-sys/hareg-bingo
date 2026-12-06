@@ -41,6 +41,7 @@
   "tooltipSortingMode": "Sorting Mode",
   "tooltipMoreOptions": "More options",
   "menuAddCards": "Add bingo card(s)",
+  "menuQuickMark": "Quick mark (1–75)",
   "menuQr": "Card numbers QR",
   "menuFontSize": "Card number font size",
   "menuMarkingColor": "Marking color",
@@ -77,6 +78,10 @@
   "addCardsButton": "Add Bingo Card(s)",
   "addCardsShort": "Add Cards",
   "newRoundShort": "New Round",
+  "markNumberShort": "Mark #",
+  "done": "Done",
+  "quickMarkTitle": "Quick Mark (1–75)",
+  "quickMarkHint": "Tap any number to mark or unmark it across all selected cartelas.",
 
   "addedCount": "{count, plural, =1{Added 1 cartela} other{Added {count} cartelas}}",
   "@addedCount": {

@@ -15,9 +15,11 @@ import '../services/card_storage.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bingo_card_widget.dart';
 import '../widgets/caller_console.dart';
+import '../widgets/number_pad_sheet.dart';
 
 enum _MenuAction {
   addCards,
+  quickMark,
   qrCode,
   fontSize,
   markingColor,
@@ -157,6 +159,21 @@ class _HomeScreenState extends State<HomeScreen> {
           .join(', ');
       _showSnack(l10n.bingoMulti(wins.length, numbers));
     }
+  }
+
+  // ---------------------------- Quick Mark --------------------------------
+
+  Future<void> _showQuickMarkSheet() async {
+    if (_controller.cards.isEmpty) {
+      _showSnack(AppLocalizations.of(context).addCardsFirst);
+      return;
+    }
+    await showQuickNumberBoardSheet(
+      context,
+      controller: _controller,
+      onNumberToggled: (ToggleNumberResult result) =>
+          _announceWins(result.newWins),
+    );
   }
 
   // ---------------------------- Sheets & Pickers --------------------------
@@ -587,6 +604,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   switch (action) {
                     case _MenuAction.addCards:
                       _showAddCardModal();
+                    case _MenuAction.quickMark:
+                      _showQuickMarkSheet();
                     case _MenuAction.qrCode:
                       _onQrPressed();
                     case _MenuAction.fontSize:
@@ -608,6 +627,15 @@ class _HomeScreenState extends State<HomeScreen> {
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.add_card_outlined),
                           title: Text(l10n.menuAddCards),
+                        ),
+                      ),
+                      PopupMenuItem<_MenuAction>(
+                        value: _MenuAction.quickMark,
+                        child: ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.dialpad_rounded),
+                          title: Text(l10n.menuQuickMark),
                         ),
                       ),
                       PopupMenuItem<_MenuAction>(
@@ -676,6 +704,7 @@ class _HomeScreenState extends State<HomeScreen> {
             hasCards: cards.isNotEmpty,
             hasRoundProgress: _controller.hasRoundProgress,
             onAddCards: _showAddCardModal,
+            onQuickMark: _showQuickMarkSheet,
             onResetRound: _confirmResetRound,
           ),
         );

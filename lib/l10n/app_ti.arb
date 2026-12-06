@@ -31,6 +31,7 @@
   "tooltipSortingMode": "ኣገባብ መስርዕ",
   "tooltipMoreOptions": "ተወሳኺ ኣማራጺታት",
   "menuAddCards": "ካርቴላ(ታት) ቢንጎ ወስኽ",
+  "menuQuickMark": "ቅልጡፍ ምልክት (1–75)",
   "menuQr": "QR ቁጽሪ ካርድ",
   "menuFontSize": "መጠን ፊደል ቁጽሪ ካርድ",
   "menuMarkingColor": "ሕብሪ ምልክት",
@@ -52,6 +53,10 @@
   "addCardsButton": "ካርቴላ(ታት) ቢንጎ ወስኽ",
   "addCardsShort": "ካርዳት ወስኽ",
   "newRoundShort": "ሓድሽ ዙር",
+  "markNumberShort": "ምልክት #",
+  "done": "ተወዲኡ",
+  "quickMarkTitle": "ቅልጡፍ ምልክት (1–75)",
+  "quickMarkHint": "ኣብ ኩሎም ዝተመርጹ ካርቴላታት ንምልክት ምግባር ወይ ንምእላይ ዝኾነ ቁጽሪ ተንክፍ።",
 
   "addedCount": "{count, plural, =1{1 ካርቴላ ተወሲኹ} other{{count} ካርቴላታት ተወሲኾም}}",
   "alreadyActive": "{count, plural, =1{1 ድሮ ንጡፍ እዩ} other{{count} ድሮ ንጡፋት እዮም}}",

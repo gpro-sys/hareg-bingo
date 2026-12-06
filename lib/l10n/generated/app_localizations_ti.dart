@@ -95,6 +95,9 @@ class AppLocalizationsTi extends AppLocalizations {
   String get menuAddCards => 'ካርቴላ(ታት) ቢንጎ ወስኽ';
 
   @override
+  String get menuQuickMark => 'ቅልጡፍ ምልክት (1–75)';
+
+  @override
   String get menuQr => 'QR ቁጽሪ ካርድ';
 
   @override
@@ -163,6 +166,19 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get newRoundShort => 'ሓድሽ ዙር';
+
+  @override
+  String get markNumberShort => 'ምልክት #';
+
+  @override
+  String get done => 'ተወዲኡ';
+
+  @override
+  String get quickMarkTitle => 'ቅልጡፍ ምልክት (1–75)';
+
+  @override
+  String get quickMarkHint =>
+      'ኣብ ኩሎም ዝተመርጹ ካርቴላታት ንምልክት ምግባር ወይ ንምእላይ ዝኾነ ቁጽሪ ተንክፍ።';
 
   @override
   String addedCount(int count) {

@@ -12,12 +12,14 @@ class PlayerBottomBar extends StatelessWidget {
     required this.hasCards,
     required this.hasRoundProgress,
     required this.onAddCards,
+    required this.onQuickMark,
     required this.onResetRound,
   });
 
   final bool hasCards;
   final bool hasRoundProgress;
   final VoidCallback onAddCards;
+  final VoidCallback onQuickMark;
   final VoidCallback onResetRound;
 
   @override
@@ -63,6 +65,17 @@ class PlayerBottomBar extends StatelessWidget {
             label: FittedBox(
               fit: BoxFit.scaleDown,
               child: Text(l10n.addCardsShort, maxLines: 1),
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: FilledButton.tonalIcon(
+            onPressed: hasCards ? onQuickMark : null,
+            icon: const Icon(Icons.dialpad_rounded, size: 18),
+            label: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(l10n.markNumberShort, maxLines: 1),
             ),
           ),
         ),

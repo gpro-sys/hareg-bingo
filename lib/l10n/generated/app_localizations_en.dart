@@ -95,6 +95,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuAddCards => 'Add bingo card(s)';
 
   @override
+  String get menuQuickMark => 'Quick mark (1–75)';
+
+  @override
   String get menuQr => 'Card numbers QR';
 
   @override
@@ -163,6 +166,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newRoundShort => 'New Round';
+
+  @override
+  String get markNumberShort => 'Mark #';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get quickMarkTitle => 'Quick Mark (1–75)';
+
+  @override
+  String get quickMarkHint =>
+      'Tap any number to mark or unmark it across all selected cartelas.';
 
   @override
   String addedCount(int count) {
