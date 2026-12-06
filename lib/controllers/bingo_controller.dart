@@ -9,18 +9,18 @@ import '../services/card_storage.dart';
 
 /// Sorting conditions selectable in the Sorting Mode sheet; several may be
 /// combined (applied in selection order).
-enum SortCondition { cartelaNo, mostMarked, leastMarked }
+enum SortCondition { cartelaNo, closestToGame, leastMarked }
 
 extension SortConditionX on SortCondition {
   String get label => switch (this) {
         SortCondition.cartelaNo => 'Cartela No',
-        SortCondition.mostMarked => 'Most Marked',
+        SortCondition.closestToGame => 'Closest to Game',
         SortCondition.leastMarked => 'Least Marked',
       };
 
   String get shortCode => switch (this) {
         SortCondition.cartelaNo => 'CART',
-        SortCondition.mostMarked => 'MARK',
+        SortCondition.closestToGame => 'GAME',
         SortCondition.leastMarked => 'LMRK',
       };
 }
@@ -368,7 +368,7 @@ class BingoController extends ChangeNotifier {
 
     final List<CardWinAnnouncement> newWins =
         _recomputeAllWins(silent: false);
-    // Keep mark-based sorting (Most/Least Marked) accurate as the player marks.
+    // Keep mark/game-based sorting (Closest to Game, Least Marked) accurate.
     _applyCombinedSort();
     notifyListeners();
     _saveSessionState();
@@ -405,6 +405,23 @@ class BingoController extends ChangeNotifier {
     return marks.contains(BingoCard.freeCellIndex)
         ? marks.length - 1
         : marks.length;
+  }
+
+  /// Fewest additional marks this cartela needs to complete any winning
+  /// pattern of the selected game mode. Returns `-markedCount` when no game
+  /// mode is selected, so the sort falls back to "most marked first".
+  int distanceToGame(BingoCard card) {
+    final GameMode? mode = selectedMode;
+    if (mode == null) {
+      return -markedCount(card);
+    }
+    final Set<int> marks = _marks[card.cartelaNo] ?? const <int>{};
+    final List<bool> grid = List<bool>.generate(
+      BingoCard.cellCount,
+      (int index) =>
+          index == BingoCard.freeCellIndex || marks.contains(index),
+    );
+    return GameEngine.remainingToWin(mode, marked: grid);
   }
 
   String cardStatText(BingoCard card) {
@@ -481,6 +498,8 @@ class BingoController extends ChangeNotifier {
     _winningCells.clear();
     _announcedWinCartelas.clear();
     _recomputeAllWins(silent: true);
+    // Closest to Game depends on the selected mode, so re-rank immediately.
+    _applyCombinedSort();
     notifyListeners();
 
     if (normalized < 0) {
@@ -508,8 +527,8 @@ class BingoController extends ChangeNotifier {
       for (final SortCondition condition in conditions) {
         final int comparison = switch (condition) {
           SortCondition.cartelaNo => a.cartelaNo.compareTo(b.cartelaNo),
-          SortCondition.mostMarked =>
-            markedCount(b).compareTo(markedCount(a)),
+          SortCondition.closestToGame =>
+            distanceToGame(a).compareTo(distanceToGame(b)),
           SortCondition.leastMarked =>
             markedCount(a).compareTo(markedCount(b)),
         };
@@ -522,6 +541,10 @@ class BingoController extends ChangeNotifier {
   }
 
   SortCondition? _sortConditionByName(String name) {
+    // Migrate the old "Most Marked" condition to its game-aware replacement.
+    if (name == 'mostMarked') {
+      return SortCondition.closestToGame;
+    }
     for (final SortCondition condition in SortCondition.values) {
       if (condition.name == name) {
         return condition;

@@ -270,6 +270,42 @@ class GameEngine {
     return false;
   }
 
+  /// Fewest additional marks needed to complete any winning pattern of
+  /// [mode] on the [marked] grid. Returns `0` when the card already wins.
+  ///
+  /// For [GameMode.allLines] and [GameMode.fullHouse] every non-free cell is
+  /// required, so the distance is the number of unmarked non-free cells.
+  static int remainingToWin(GameMode mode, {required List<bool> marked}) {
+    if (marked.length < BingoCard.cellCount) {
+      throw ArgumentError.value(marked, 'marked', 'length must be 25');
+    }
+    if (mode == GameMode.allLines || mode == GameMode.fullHouse) {
+      int missing = 0;
+      for (final int cell in GamePatternChecks.everyCell) {
+        if (cell != GamePatternChecks.freeCellIndex && !marked[cell]) {
+          missing++;
+        }
+      }
+      return missing;
+    }
+    int best = BingoCard.cellCount;
+    for (final List<int> pattern in _candidatesFor(mode)) {
+      int missing = 0;
+      for (final int cell in pattern) {
+        if (!marked[cell]) {
+          missing++;
+        }
+      }
+      if (missing < best) {
+        best = missing;
+      }
+      if (best == 0) {
+        break;
+      }
+    }
+    return best;
+  }
+
   /// Evaluate [mode] and describe the win (used to highlight winning cells).
   static WinCheckResult check(GameMode mode, {required List<bool> marked}) {
     if (mode == GameMode.allLines) {

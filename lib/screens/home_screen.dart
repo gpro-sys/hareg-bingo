@@ -193,7 +193,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Combine multiple conditions; applied in selection order.',
+                      'Combine multiple conditions; applied in selection order.\n'
+                      'Closest to Game uses the selected game mode (falls back '
+                      'to most marked when no game is selected).',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
