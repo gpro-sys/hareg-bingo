@@ -34,88 +34,112 @@ void main() {
       ];
     });
 
-    test('toggleCell marks and unmarks matching numbers across all active cards',
-        () async {
-      final BingoController controller = BingoController(
-        libraryLoader: () async => library,
-      );
-      await controller.loadState();
+    test(
+      'toggleCell marks and unmarks matching numbers across all active cards',
+      () async {
+        final BingoController controller = BingoController(
+          libraryLoader: () async => library,
+        );
+        await controller.loadState();
 
-      final AddCardsResult addResult =
-          await controller.addCartelas(<int>[1, 2, 3]);
-      expect(addResult.addedCount, 3);
-      expect(addResult.alreadyActiveCount, 0);
+        final AddCardsResult addResult = await controller.addCartelas(<int>[
+          1,
+          2,
+          3,
+        ]);
+        expect(addResult.addedCount, 3);
+        expect(addResult.alreadyActiveCount, 0);
 
-      // Number 7 is at index 0 on card 1 and index 5 on card 2, absent on card 3.
-      final ToggleNumberResult? firstTap = controller.toggleCell(library[0], 0);
-      expect(firstTap, isNotNull);
-      expect(firstTap!.isMarked, isTrue);
-      expect(firstTap.affectedCards, 2);
-      expect(controller.marksFor(1), containsAll(<int>[0, 12]));
-      expect(controller.marksFor(2), containsAll(<int>[5, 12]));
-      expect(controller.marksFor(3), <int>{12});
+        // Number 7 is at index 0 on card 1 and index 5 on card 2, absent on card 3.
+        final ToggleNumberResult? firstTap = controller.toggleCell(
+          library[0],
+          0,
+        );
+        expect(firstTap, isNotNull);
+        expect(firstTap!.isMarked, isTrue);
+        expect(firstTap.affectedCards, 2);
+        expect(controller.marksFor(1), containsAll(<int>[0, 12]));
+        expect(controller.marksFor(2), containsAll(<int>[5, 12]));
+        expect(controller.marksFor(3), <int>{12});
 
-      // Tapping index 5 on card 2 unmarks 7 across both cards.
-      final ToggleNumberResult? secondTap =
-          controller.toggleCell(library[1], 5);
-      expect(secondTap!.isMarked, isFalse);
-      expect(controller.marksFor(1), <int>{12});
-      expect(controller.marksFor(2), <int>{12});
-    });
+        // Tapping index 5 on card 2 unmarks 7 across both cards.
+        final ToggleNumberResult? secondTap = controller.toggleCell(
+          library[1],
+          5,
+        );
+        expect(secondTap!.isMarked, isFalse);
+        expect(controller.marksFor(1), <int>{12});
+        expect(controller.marksFor(2), <int>{12});
+      },
+    );
 
-    test('cross-card marking triggers win announcements for affected cards',
-        () async {
-      final BingoController controller = BingoController(
-        libraryLoader: () async => library,
-      );
-      await controller.loadState();
-      await controller.setGameMode(GameMode.horizontalAny.index);
-      await controller.addCartelas(<int>[1, 2]);
+    test(
+      'cross-card marking triggers win announcements for affected cards',
+      () async {
+        final BingoController controller = BingoController(
+          libraryLoader: () async => library,
+        );
+        await controller.loadState();
+        await controller.setGameMode(GameMode.horizontalAny.index);
+        await controller.addCartelas(<int>[1, 2]);
 
-      // Row 0 on card 1 is [7, 16, 31, 46, 61].
-      // Row 0 on card 2 is [12, 16, 31, 46, 61].
-      controller.toggleCell(library[0], 0); // 7 (card 1 col 0, card 2 col 0 row 1)
-      controller.toggleCell(library[0], 1); // 16 (shared)
-      controller.toggleCell(library[0], 2); // 31 (shared)
-      controller.toggleCell(library[0], 3); // 46 (shared)
-      final ToggleNumberResult? winTap =
-          controller.toggleCell(library[0], 4); // 61 completes row 0 on card 1
+        // Row 0 on card 1 is [7, 16, 31, 46, 61].
+        // Row 0 on card 2 is [12, 16, 31, 46, 61].
+        controller.toggleCell(
+          library[0],
+          0,
+        ); // 7 (card 1 col 0, card 2 col 0 row 1)
+        controller.toggleCell(library[0], 1); // 16 (shared)
+        controller.toggleCell(library[0], 2); // 31 (shared)
+        controller.toggleCell(library[0], 3); // 46 (shared)
+        final ToggleNumberResult? winTap = controller.toggleCell(
+          library[0],
+          4,
+        ); // 61 completes row 0 on card 1
 
-      expect(winTap!.newWins, hasLength(1));
-      expect(winTap.newWins.first.card.cartelaNo, 1);
-      expect(controller.winningCardsCount, 1);
-      expect(controller.winningCellsFor(1), <int>[0, 1, 2, 3, 4]);
+        expect(winTap!.newWins, hasLength(1));
+        expect(winTap.newWins.first.card.cartelaNo, 1);
+        expect(controller.winningCardsCount, 1);
+        expect(controller.winningCellsFor(1), <int>[0, 1, 2, 3, 4]);
 
-      // Now tapping 12 on card 2 completes row 0 on card 2 as well.
-      final ToggleNumberResult? card2Win =
-          controller.toggleCell(library[1], 0);
-      expect(card2Win!.newWins, hasLength(1));
-      expect(card2Win.newWins.first.card.cartelaNo, 2);
-      expect(controller.winningCardsCount, 2);
-    });
+        // Now tapping 12 on card 2 completes row 0 on card 2 as well.
+        final ToggleNumberResult? card2Win = controller.toggleCell(
+          library[1],
+          0,
+        );
+        expect(card2Win!.newWins, hasLength(1));
+        expect(card2Win.newWins.first.card.cartelaNo, 2);
+        expect(controller.winningCardsCount, 2);
+      },
+    );
 
-    test('addCartelas handles duplicates and out-of-range persisted game mode',
-        () async {
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        CardStorage.kSelectedGameMode: 999,
-      });
-      await CardStorage.setup();
+    test(
+      'addCartelas handles duplicates and out-of-range persisted game mode',
+      () async {
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          CardStorage.kSelectedGameMode: 999,
+        });
+        await CardStorage.setup();
 
-      final BingoController controller = BingoController(
-        libraryLoader: () async => library,
-      );
-      await controller.loadState();
-      expect(controller.selectedModeIndex, CardStorage.noGameModeIndex);
-      expect(controller.selectedMode, isNull);
+        final BingoController controller = BingoController(
+          libraryLoader: () async => library,
+        );
+        await controller.loadState();
+        expect(controller.selectedModeIndex, CardStorage.noGameModeIndex);
+        expect(controller.selectedMode, isNull);
 
-      final AddCardsResult first = await controller.addCartelas(<int>[1, 2]);
-      expect(first.addedCount, 2);
-      final AddCardsResult second =
-          await controller.addCartelas(<int>[2, 3, 9999]);
-      expect(second.addedCount, 1);
-      expect(second.alreadyActiveCount, 1);
-      expect(second.firstInvalidCartela, 9999);
-    });
+        final AddCardsResult first = await controller.addCartelas(<int>[1, 2]);
+        expect(first.addedCount, 2);
+        final AddCardsResult second = await controller.addCartelas(<int>[
+          2,
+          3,
+          9999,
+        ]);
+        expect(second.addedCount, 1);
+        expect(second.alreadyActiveCount, 1);
+        expect(second.firstInvalidCartela, 9999);
+      },
+    );
 
     test('resetRound clears marks and win state', () async {
       final BingoController controller = BingoController(
@@ -140,5 +164,75 @@ void main() {
       expect(controller.winningCardsCount, 0);
       expect(controller.hasRoundProgress, isFalse);
     });
+
+    test('multiple win patterns are evaluated together', () async {
+      final BingoController controller = BingoController(
+        libraryLoader: () async => library,
+      );
+      await controller.loadState();
+      await controller.setGameModes(<int>{
+        GameMode.horizontalAny.index,
+        GameMode.verticalAny.index,
+      });
+      await controller.addCartelas(<int>[1]);
+
+      // Pre-mark row 0 and column 0 except the shared corner (index 0).
+      for (final int index in <int>[1, 2, 3, 4, 5, 10, 15, 20]) {
+        controller.toggleCell(library[0], index);
+      }
+      expect(controller.winningCardsCount, 0);
+
+      // The shared corner completes both patterns at once.
+      final ToggleNumberResult? winningTap = controller.toggleCell(
+        library[0],
+        0,
+      );
+      expect(winningTap, isNotNull);
+      expect(winningTap!.newWins, hasLength(1));
+      final CardWinAnnouncement announcement = winningTap.newWins.single;
+      expect(announcement.allResults, hasLength(2));
+      expect(
+        announcement.allResults.map((WinCheckResult r) => r.mode).toSet(),
+        <GameMode>{GameMode.horizontalAny, GameMode.verticalAny},
+      );
+      expect(
+        controller.winningCellsFor(1),
+        containsAll(<int>[0, 1, 2, 3, 4, 5, 10, 15, 20]),
+      );
+    });
+
+    test(
+      'selected win patterns persist and migrate from the legacy key',
+      () async {
+        final BingoController controller = BingoController(
+          libraryLoader: () async => library,
+        );
+        await controller.loadState();
+        await controller.setGameModes(<int>{
+          GameMode.horizontalAny.index,
+          GameMode.fourCorners.index,
+        });
+
+        final BingoController restored = BingoController(
+          libraryLoader: () async => library,
+        );
+        await restored.loadState();
+        expect(restored.selectedModeIndexes, <int>{
+          GameMode.horizontalAny.index,
+          GameMode.fourCorners.index,
+        });
+        expect(restored.selectedModes, hasLength(2));
+
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          CardStorage.kSelectedGameMode: GameMode.diagonal.index,
+        });
+        await CardStorage.setup();
+        final BingoController legacy = BingoController(
+          libraryLoader: () async => library,
+        );
+        await legacy.loadState();
+        expect(legacy.selectedModeIndexes, <int>{GameMode.diagonal.index});
+      },
+    );
   });
 }

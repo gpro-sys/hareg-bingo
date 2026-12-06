@@ -7,11 +7,9 @@ import '../controllers/bingo_controller.dart';
 import '../dialogs/add_card_dialog.dart';
 import '../dialogs/confirm_dialogs.dart';
 import '../dialogs/game_mode_selector.dart';
-import '../dialogs/qr_dialog.dart';
 import '../l10n/l10n.dart';
 import '../logic/game_engine.dart';
 import '../models/bingo_card.dart';
-import '../services/card_storage.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bingo_card_widget.dart';
 import '../widgets/caller_console.dart';
@@ -20,8 +18,7 @@ import '../widgets/number_pad_sheet.dart';
 enum _MenuAction {
   addCards,
   quickMark,
-  qrCode,
-  fontSize,
+  resetGame,
   markingColor,
   language,
   deleteAll,
@@ -131,6 +128,15 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _confirmResetGame() async {
+    if (await showConfirmResetGame(context) && mounted) {
+      await _controller.resetRound();
+      if (mounted) {
+        _showSnack(AppLocalizations.of(context).resetGameDone);
+      }
+    }
+  }
+
   // ---------------------------- Marking & Wins ----------------------------
 
   void _onCellTap(BingoCard card, int cellIndex) {
@@ -147,12 +153,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     if (wins.length == 1) {
       final CardWinAnnouncement win = wins.first;
-      _showSnack(
-        l10n.bingoAnnounce(
-          win.card.cartelaNo,
-          win.result.mode.localizedLabel(l10n),
-        ),
-      );
+      final String patterns = win.allResults
+          .map((WinCheckResult r) => r.mode.localizedLabel(l10n))
+          .toSet()
+          .join(', ');
+      _showSnack(l10n.bingoAnnounce(win.card.cartelaNo, patterns));
     } else {
       final String numbers = wins
           .map((CardWinAnnouncement w) => '#${w.card.cartelaNo}')
@@ -179,15 +184,15 @@ class _HomeScreenState extends State<HomeScreen> {
   // ---------------------------- Sheets & Pickers --------------------------
 
   Future<void> _showGameTypeSheet() async {
-    final int? result = await showGameModeSelector(
+    final Set<int>? result = await showGameModeSelector(
       context,
-      currentIndex: _controller.selectedModeIndex,
+      currentIndexes: _controller.selectedModeIndexes,
     );
     if (result == null || !mounted) {
       return;
     }
-    await _controller.setGameMode(result);
-    if (mounted && result < 0) {
+    await _controller.setGameModes(result);
+    if (mounted && result.isEmpty) {
       _showSnack(AppLocalizations.of(context).noGamePattern);
     }
   }
@@ -291,75 +296,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ).sortedBy(selected.map((SortCondition c) => c.shortCode).join(' + ')),
       );
     }
-  }
-
-  void _showFontSizeDrawer() {
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (BuildContext sheetContext) {
-        return ListenableBuilder(
-          listenable: _controller,
-          builder: (BuildContext context, _) {
-            final AppLocalizations l10n = AppLocalizations.of(context);
-            return SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Text(
-                      l10n.cardNumberFontSizeTitle,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    ListTile(
-                      leading: const Icon(Icons.text_decrease_rounded),
-                      title: Text(l10n.decrease),
-                      trailing: Text(
-                        l10n.pxValue(
-                          _controller.cardNumberFontSize.toStringAsFixed(0),
-                        ),
-                      ),
-                      onTap: () => _controller.setCardNumberFontSize(
-                        _controller.cardNumberFontSize - 2,
-                      ),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.text_increase_rounded),
-                      title: Text(l10n.increase),
-                      trailing: Text(
-                        l10n.pxValue(
-                          _controller.cardNumberFontSize.toStringAsFixed(0),
-                        ),
-                      ),
-                      onTap: () => _controller.setCardNumberFontSize(
-                        _controller.cardNumberFontSize + 2,
-                      ),
-                    ),
-                    ListTile(
-                      leading: const Icon(Icons.restart_alt_rounded),
-                      title: Text(l10n.resetToDefault),
-                      trailing: Text(
-                        l10n.pxValue(
-                          CardStorage.defaultCardNumberFontSize.toStringAsFixed(
-                            0,
-                          ),
-                        ),
-                      ),
-                      onTap: () => _controller.setCardNumberFontSize(
-                        CardStorage.defaultCardNumberFontSize,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
-    );
   }
 
   void _showMarkingColorDialog() {
@@ -475,33 +411,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _onQrPressed() async {
-    if (_controller.qrUnlocked) {
-      await _openQrSheet();
-      return;
-    }
-    final bool unlocked = await showPasswordDialog(context);
-    if (!unlocked || !mounted) {
-      return;
-    }
-    await _controller.setQrUnlocked(true);
-    if (mounted) {
-      _showSnack(AppLocalizations.of(context).unlockedQr);
-      await _openQrSheet();
-    }
-  }
-
-  Future<void> _openQrSheet() async {
-    if (!mounted) {
-      return;
-    }
-    if (_controller.cards.isEmpty) {
-      _showSnack(AppLocalizations.of(context).addCardsFirst);
-      return;
-    }
-    await showQrDialog(context, _controller.cards);
-  }
-
   void _showSnack(String message) {
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
@@ -606,10 +515,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       _showAddCardModal();
                     case _MenuAction.quickMark:
                       _showQuickMarkSheet();
-                    case _MenuAction.qrCode:
-                      _onQrPressed();
-                    case _MenuAction.fontSize:
-                      _showFontSizeDrawer();
+                    case _MenuAction.resetGame:
+                      _confirmResetGame();
                     case _MenuAction.markingColor:
                       _showMarkingColorDialog();
                     case _MenuAction.language:
@@ -639,28 +546,15 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                       PopupMenuItem<_MenuAction>(
-                        value: _MenuAction.qrCode,
+                        value: _MenuAction.resetGame,
                         child: ListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
-                          leading: Icon(
-                            _controller.qrUnlocked
-                                ? Icons.qr_code_2_rounded
-                                : Icons.lock_outline_rounded,
-                          ),
-                          title: Text(l10n.menuQr),
+                          leading: const Icon(Icons.restart_alt_rounded),
+                          title: Text(l10n.menuResetGame),
                         ),
                       ),
                       const PopupMenuDivider(),
-                      PopupMenuItem<_MenuAction>(
-                        value: _MenuAction.fontSize,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.format_size_rounded),
-                          title: Text(l10n.menuFontSize),
-                        ),
-                      ),
                       PopupMenuItem<_MenuAction>(
                         value: _MenuAction.markingColor,
                         child: ListTile(
@@ -714,8 +608,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildStatusStrip(BuildContext context, ColorScheme scheme) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final GameMode? mode = _controller.selectedMode;
-    final bool hasMode = mode != null;
+    final List<GameMode> modes = _controller.selectedModes;
+    final bool hasMode = modes.isNotEmpty;
+    final String modeText = !hasMode
+        ? l10n.selectWinPattern
+        : modes.length == 1
+        ? modes.first.localizedLabel(l10n)
+        : l10n.winPatternsCount(modes.length);
     final bool hasWins = _controller.winningCardsCount > 0;
     return Container(
       width: double.infinity,
@@ -738,7 +637,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: hasMode ? scheme.primary : scheme.onSurfaceVariant,
               ),
               label: Text(
-                hasMode ? mode.localizedLabel(l10n) : l10n.selectWinPattern,
+                modeText,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

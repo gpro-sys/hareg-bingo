@@ -54,6 +54,7 @@ class CardStorage {
   static const String kActiveCards = 'active_cards';
   static const String kCardMarks = 'card_marks';
   static const String kSelectedGameMode = 'selected_game_mode';
+  static const String kSelectedGameModes = 'selected_game_modes';
   static const String kCardNumberFontSize = 'card_number_font_size';
   static const String kMarkingColor = 'marking_color';
   static const String kQrUnlocked = 'qr_unlocked';
@@ -177,6 +178,32 @@ class CardStorage {
   }
 
   static Future<void> clearSelectedGameMode() async {
+    await _prefs.remove(kSelectedGameMode);
+  }
+
+  /// Win-pattern indexes currently active. Falls back to the legacy
+  /// single-pattern key so upgrades keep the previously selected pattern.
+  static Set<int> loadSelectedGameModes() {
+    final List<String>? stored = _prefs.getStringList(kSelectedGameModes);
+    if (stored != null) {
+      return <int>{
+        for (final String raw in stored)
+          if (int.tryParse(raw) case final int value) value,
+      };
+    }
+    final int legacy = loadSelectedGameMode();
+    return legacy == noGameModeIndex ? <int>{} : <int>{legacy};
+  }
+
+  static Future<void> saveSelectedGameModes(Iterable<int> indexes) async {
+    await _prefs.setStringList(kSelectedGameModes, <String>[
+      for (final int index in indexes) '$index',
+    ]);
+    await _prefs.remove(kSelectedGameMode);
+  }
+
+  static Future<void> clearSelectedGameModes() async {
+    await _prefs.remove(kSelectedGameModes);
     await _prefs.remove(kSelectedGameMode);
   }
 

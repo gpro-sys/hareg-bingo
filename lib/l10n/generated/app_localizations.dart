@@ -268,6 +268,12 @@ abstract class AppLocalizations {
   /// **'Quick mark (1–75)'**
   String get menuQuickMark;
 
+  /// No description provided for @menuResetGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset game'**
+  String get menuResetGame;
+
   /// No description provided for @menuQr.
   ///
   /// In en, this message translates to:
@@ -307,8 +313,14 @@ abstract class AppLocalizations {
   /// No description provided for @gameModeSheetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Select Win Pattern'**
+  /// **'Select Win Patterns'**
   String get gameModeSheetTitle;
+
+  /// No description provided for @gameModeMultiHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select one or more patterns. A cartela wins when any selected pattern is complete.'**
+  String get gameModeMultiHint;
 
   /// No description provided for @noGame.
   ///
@@ -333,6 +345,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} Winning'**
   String winningCount(int count);
+
+  /// No description provided for @winPatternsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 Win Pattern} other{{count} Win Patterns}}'**
+  String winPatternsCount(int count);
 
   /// No description provided for @cartelaCount.
   ///
@@ -543,6 +561,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This clears all marked numbers and resets the caller history while keeping your cartelas.'**
   String get newRoundBody;
+
+  /// No description provided for @resetGameTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Game?'**
+  String get resetGameTitle;
+
+  /// No description provided for @resetGameBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This clears all marked numbers and starts a fresh game with the same cartelas.'**
+  String get resetGameBody;
+
+  /// No description provided for @resetGameAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Game'**
+  String get resetGameAction;
+
+  /// No description provided for @resetGameDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Game reset — marks cleared'**
+  String get resetGameDone;
 
   /// No description provided for @enterPassword.
   ///

@@ -98,6 +98,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get menuQuickMark => 'ፈጣን ምልክት (1–75)';
 
   @override
+  String get menuResetGame => 'ጨዋታን ዳግም አስጀምር';
+
+  @override
   String get menuQr => 'የካርድ ቁጥሮች QR';
 
   @override
@@ -116,7 +119,11 @@ class AppLocalizationsAm extends AppLocalizations {
   String get selectWinPattern => 'የአሸናፊነት ንድፍ ምረጥ';
 
   @override
-  String get gameModeSheetTitle => 'የአሸናፊነት ንድፍ ምረጥ';
+  String get gameModeSheetTitle => 'የአሸናፊነት ንድፎችን ምረጥ';
+
+  @override
+  String get gameModeMultiHint =>
+      'አንድ ወይም ከዚያ በላይ ንድፎችን ይምረጡ። የተመረጠው ንድፍ ሲሞላ ካርቴላው ያሸንፋል።';
 
   @override
   String get noGame => 'ጨዋታ የለም';
@@ -130,6 +137,17 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String winningCount(int count) {
     return '$count አሸናፊ';
+  }
+
+  @override
+  String winPatternsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count የአሸናፊነት ንድፎች',
+      one: '1 የአሸናፊነት ንድፍ',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -278,6 +296,19 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get newRoundBody =>
       'ይህ ሁሉንም ምልክት የተደረገባቸውን ቁጥሮች ያጠፋል እና የጥሪ ታሪክን እንደገና ያስጀምራል፣ ካርቴላዎችዎን ግን ይይዛል።';
+
+  @override
+  String get resetGameTitle => 'ጨዋታውን ዳግም ላስጀምር?';
+
+  @override
+  String get resetGameBody =>
+      'ይህ ሁሉንም ምልክት የተደረገባቸውን ቁጥሮች ያጠፋል እና በተመሳሳዩ ካርቴላዎች አዲስ ጨዋታ ይጀምራል።';
+
+  @override
+  String get resetGameAction => 'ጨዋታ ጀምር';
+
+  @override
+  String get resetGameDone => 'ጨዋታ ተጀምሯል — ምልክቶች ተሰርዘዋል';
 
   @override
   String get enterPassword => 'የይለፍ ቃል ያስገቡ';

@@ -98,6 +98,9 @@ class AppLocalizationsTi extends AppLocalizations {
   String get menuQuickMark => 'ቅልጡፍ ምልክት (1–75)';
 
   @override
+  String get menuResetGame => 'ጸወታ ዳግማይ ጀምር';
+
+  @override
   String get menuQr => 'QR ቁጽሪ ካርድ';
 
   @override
@@ -116,7 +119,11 @@ class AppLocalizationsTi extends AppLocalizations {
   String get selectWinPattern => 'ንድፊ ዓወት ምረጽ';
 
   @override
-  String get gameModeSheetTitle => 'ንድፊ ዓወት ምረጽ';
+  String get gameModeSheetTitle => 'ናይ ዓወት ኣብነታት ምረጽ';
+
+  @override
+  String get gameModeMultiHint =>
+      'ሓደ ወይ ንምንጋር ዝበዝሑ ኣብነታት ምረጽ። ዝኾነ ዝተመርጸ ኣብነት ምስ ተፈጸመ ካርቴላ ትዕወት።';
 
   @override
   String get noGame => 'ጸወታ የለን';
@@ -130,6 +137,17 @@ class AppLocalizationsTi extends AppLocalizations {
   @override
   String winningCount(int count) {
     return '$count ተዓዋቲ';
+  }
+
+  @override
+  String winPatternsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ናይ ዓወት ኣብነታት',
+      one: '1 ናይ ዓወት ኣብነት',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -278,6 +296,19 @@ class AppLocalizationsTi extends AppLocalizations {
   @override
   String get newRoundBody =>
       'እዚ ኩሎም ምልክት ዝተገብረሎም ቁጽርታት የጽሪ እሞ ታሪኽ ጻዕዳ ዳግማይ ይጅምር፣ ካርቴላታትካ ግና ይሕዝ።';
+
+  @override
+  String get resetGameTitle => 'ጸወታ ዳግማይ ክጅምር?';
+
+  @override
+  String get resetGameBody =>
+      'እዚ ኩሎም ምልክት ዝተገብረሎም ቁጽርታት የጽሪ እሞ ብተመሳሳሊ ካርቴላታት ሓድሽ ጸወታ ይጅምር።';
+
+  @override
+  String get resetGameAction => 'ጸወታ ጀምር';
+
+  @override
+  String get resetGameDone => 'ጸወታ ተጀሚሩ — ምልክታት ተወጊዱ';
 
   @override
   String get enterPassword => 'መሕደሪ ቃል ኣእቱ';

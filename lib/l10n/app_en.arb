@@ -42,6 +42,7 @@
   "tooltipMoreOptions": "More options",
   "menuAddCards": "Add bingo card(s)",
   "menuQuickMark": "Quick mark (1–75)",
+  "menuResetGame": "Reset game",
   "menuQr": "Card numbers QR",
   "menuFontSize": "Card number font size",
   "menuMarkingColor": "Marking color",
@@ -49,12 +50,19 @@
   "menuLanguage": "Language",
 
   "selectWinPattern": "Select win pattern",
-  "gameModeSheetTitle": "Select Win Pattern",
+  "gameModeSheetTitle": "Select Win Patterns",
+  "gameModeMultiHint": "Select one or more patterns. A cartela wins when any selected pattern is complete.",
   "noGame": "No game",
   "noGameDescription": "Disable win detection",
   "noGamePattern": "No game pattern",
   "winningCount": "{count} Winning",
   "@winningCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "winPatternsCount": "{count, plural, =1{1 Win Pattern} other{{count} Win Patterns}}",
+  "@winPatternsCount": {
     "placeholders": {
       "count": { "type": "int" }
     }
@@ -150,6 +158,10 @@
   "deleteAllBody": "This will permanently remove every bingo card.",
   "newRoundTitle": "Start New Round?",
   "newRoundBody": "This clears all marked numbers and resets the caller history while keeping your cartelas.",
+  "resetGameTitle": "Reset Game?",
+  "resetGameBody": "This clears all marked numbers and starts a fresh game with the same cartelas.",
+  "resetGameAction": "Reset Game",
+  "resetGameDone": "Game reset — marks cleared",
 
   "enterPassword": "Enter Password",
   "password": "Password",

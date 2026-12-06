@@ -58,6 +58,29 @@ Future<bool> showConfirmDeleteAll(BuildContext context) async {
   return confirmed ?? false;
 }
 
+/// Confirmation before clearing all marked cells and starting fresh.
+Future<bool> showConfirmResetGame(BuildContext context) async {
+  final AppLocalizations l10n = AppLocalizations.of(context);
+  final bool? confirmed = await showDialog<bool>(
+    context: context,
+    builder: (BuildContext context) => AlertDialog(
+      title: Text(l10n.resetGameTitle),
+      content: Text(l10n.resetGameBody),
+      actions: <Widget>[
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.resetGameAction),
+        ),
+      ],
+    ),
+  );
+  return confirmed ?? false;
+}
+
 /// Confirmation before clearing all marked cells and called balls.
 Future<bool> showConfirmNewRound(BuildContext context) async {
   final AppLocalizations l10n = AppLocalizations.of(context);

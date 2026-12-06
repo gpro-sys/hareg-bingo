@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hareg_bingo/controllers/bingo_controller.dart';
+import 'package:hareg_bingo/logic/game_engine.dart';
 import 'package:hareg_bingo/main.dart';
 import 'package:hareg_bingo/models/bingo_card.dart';
 import 'package:hareg_bingo/services/card_storage.dart';
@@ -36,13 +37,12 @@ void main() {
   });
 
   BingoController buildController() {
-    return BingoController(
-      libraryLoader: () async => sampleLibrary,
-    );
+    return BingoController(libraryLoader: () async => sampleLibrary);
   }
 
-  testWidgets('starts with empty onboarding showing player controls',
-      (WidgetTester tester) async {
+  testWidgets('starts with empty onboarding showing player controls', (
+    WidgetTester tester,
+  ) async {
     final BingoController controller = buildController();
     await tester.pumpWidget(HaregBingoApp(controller: controller));
     await tester.pumpAndSettle();
@@ -53,110 +53,116 @@ void main() {
   });
 
   testWidgets(
-      'responsive grid places 2 cards side-by-side on phone and 4 on wide screen',
-      (WidgetTester tester) async {
-    final BingoController controller = buildController();
-    await controller.loadState();
-    await controller.addCartelas(<int>[20000, 2, 3, 4]);
+    'responsive grid places 2 cards side-by-side on phone and 4 on wide screen',
+    (WidgetTester tester) async {
+      final BingoController controller = buildController();
+      await controller.loadState();
+      await controller.addCartelas(<int>[20000, 2, 3, 4]);
 
-    // Phone portrait width (390x844) -> 2 columns.
-    tester.view.physicalSize = const Size(390, 844);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+      // Phone portrait width (390x844) -> 2 columns.
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(HaregBingoApp(controller: controller));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(HaregBingoApp(controller: controller));
+      await tester.pumpAndSettle();
 
-    final Finder cardFinder = find.byType(BingoCardWidget);
-    expect(cardFinder, findsNWidgets(4));
+      final Finder cardFinder = find.byType(BingoCardWidget);
+      expect(cardFinder, findsNWidgets(4));
 
-    final Offset card1Pos = tester.getTopLeft(cardFinder.at(0));
-    final Offset card2Pos = tester.getTopLeft(cardFinder.at(1));
-    final Offset card3Pos = tester.getTopLeft(cardFinder.at(2));
-    expect(card1Pos.dy, closeTo(card2Pos.dy, 0.1));
-    expect(card2Pos.dx, greaterThan(card1Pos.dx));
-    expect(card3Pos.dy, greaterThan(card1Pos.dy));
+      final Offset card1Pos = tester.getTopLeft(cardFinder.at(0));
+      final Offset card2Pos = tester.getTopLeft(cardFinder.at(1));
+      final Offset card3Pos = tester.getTopLeft(cardFinder.at(2));
+      expect(card1Pos.dy, closeTo(card2Pos.dy, 0.1));
+      expect(card2Pos.dx, greaterThan(card1Pos.dx));
+      expect(card3Pos.dy, greaterThan(card1Pos.dy));
 
-    // Tablet/desktop width (960x800) -> 4 columns on one row.
-    tester.view.physicalSize = const Size(960, 800);
-    await tester.pumpAndSettle();
+      // Tablet/desktop width (960x800) -> 4 columns on one row.
+      tester.view.physicalSize = const Size(960, 800);
+      await tester.pumpAndSettle();
 
-    final Offset wideCard1 = tester.getTopLeft(cardFinder.at(0));
-    final Offset wideCard4 = tester.getTopLeft(cardFinder.at(3));
-    expect(wideCard1.dy, closeTo(wideCard4.dy, 0.1));
-    expect(wideCard4.dx, greaterThan(wideCard1.dx));
-  });
+      final Offset wideCard1 = tester.getTopLeft(cardFinder.at(0));
+      final Offset wideCard4 = tester.getTopLeft(cardFinder.at(3));
+      expect(wideCard1.dy, closeTo(wideCard4.dy, 0.1));
+      expect(wideCard4.dx, greaterThan(wideCard1.dx));
+    },
+  );
 
-  testWidgets('tapping a number on one card marks it across all matching cards',
-      (WidgetTester tester) async {
-    final BingoController controller = buildController();
-    await controller.loadState();
-    await controller.addCartelas(<int>[20000, 2]);
+  testWidgets(
+    'tapping a number on one card marks it across all matching cards',
+    (WidgetTester tester) async {
+      final BingoController controller = buildController();
+      await controller.loadState();
+      await controller.addCartelas(<int>[20000, 2]);
 
-    tester.view.physicalSize = const Size(412, 892);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.physicalSize = const Size(412, 892);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(HaregBingoApp(controller: controller));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(HaregBingoApp(controller: controller));
+      await tester.pumpAndSettle();
 
-    expect(find.text('0/24'), findsNWidgets(2));
+      expect(find.text('0/24'), findsNWidgets(2));
 
-    // Number 7 appears on both Card #20000 and Card #2.
-    await tester.tap(find.text('7').first);
-    await tester.pumpAndSettle();
+      // Number 7 appears on both Card #20000 and Card #2.
+      await tester.tap(find.text('7').first);
+      await tester.pumpAndSettle();
 
-    expect(find.text('1/24'), findsNWidgets(2));
-    expect(controller.marksFor(20000), contains(0));
-    expect(controller.marksFor(2), contains(5));
+      expect(find.text('1/24'), findsNWidgets(2));
+      expect(controller.marksFor(20000), contains(0));
+      expect(controller.marksFor(2), contains(5));
 
-    // Tapping 7 on the second card unmarks both.
-    await tester.tap(find.text('7').last);
-    await tester.pumpAndSettle();
+      // Tapping 7 on the second card unmarks both.
+      await tester.tap(find.text('7').last);
+      await tester.pumpAndSettle();
 
-    expect(find.text('0/24'), findsNWidgets(2));
-  });
+      expect(find.text('0/24'), findsNWidgets(2));
+    },
+  );
 
-  testWidgets('renders cleanly in dark mode with win highlight and zero overflow',
-      (WidgetTester tester) async {
-    final BingoController controller = buildController();
-    await controller.loadState();
-    await controller.setGameMode(0); // Horizontal - Any
-    await controller.addCartelas(<int>[20000, 2]);
-    await controller.setMarkingColor(const Color(0xFFF9A825)); // bright amber
+  testWidgets(
+    'renders cleanly in dark mode with win highlight and zero overflow',
+    (WidgetTester tester) async {
+      final BingoController controller = buildController();
+      await controller.loadState();
+      await controller.setGameMode(0); // Horizontal - Any
+      await controller.addCartelas(<int>[20000, 2]);
+      await controller.setMarkingColor(const Color(0xFFF9A825)); // bright amber
 
-    tester.view.physicalSize = const Size(360, 640);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      MediaQuery(
-        data: const MediaQueryData(
-          size: Size(360, 640),
-          platformBrightness: Brightness.dark,
-          textScaler: TextScaler.linear(1.25),
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(
+            size: Size(360, 640),
+            platformBrightness: Brightness.dark,
+            textScaler: TextScaler.linear(1.25),
+          ),
+          child: HaregBingoApp(controller: controller),
         ),
-        child: HaregBingoApp(controller: controller),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    for (final String numLabel in <String>['7', '16', '31', '46', '61']) {
-      await tester.tap(find.text(numLabel).first);
-      await tester.pump();
-    }
-    await tester.pumpAndSettle();
+      for (final String numLabel in <String>['7', '16', '31', '46', '61']) {
+        await tester.tap(find.text(numLabel).first);
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
 
-    expect(find.text('1 Winning'), findsOneWidget);
-    expect(find.text('BINGO'), findsOneWidget);
-    expect(controller.winningCardsCount, 1);
-  });
+      expect(find.text('1 Winning'), findsOneWidget);
+      expect(find.text('BINGO'), findsOneWidget);
+      expect(controller.winningCardsCount, 1);
+    },
+  );
 
-  testWidgets('Quick Mark toggles a number across all active cartelas',
-      (WidgetTester tester) async {
+  testWidgets('Quick Mark toggles a number across all active cartelas', (
+    WidgetTester tester,
+  ) async {
     final BingoController controller = buildController();
     await controller.loadState();
     await controller.addCartelas(<int>[20000, 2]);
@@ -187,8 +193,9 @@ void main() {
     expect(controller.marksFor(2), isNot(contains(5)));
   });
 
-  testWidgets('Quick Mark prompts to add cards when none are active',
-      (WidgetTester tester) async {
+  testWidgets('Quick Mark prompts to add cards when none are active', (
+    WidgetTester tester,
+  ) async {
     final BingoController controller = buildController();
     await controller.loadState();
 
@@ -202,5 +209,78 @@ void main() {
 
     expect(find.text('Add bingo cards first'), findsOneWidget);
     expect(find.text('Quick Mark (1–75)'), findsNothing);
+  });
+
+  testWidgets('menu omits QR and font size, and offers Reset Game', (
+    WidgetTester tester,
+  ) async {
+    final BingoController controller = buildController();
+    await controller.loadState();
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Card numbers QR'), findsNothing);
+    expect(find.text('Card number font size'), findsNothing);
+    expect(find.text('Reset game'), findsOneWidget);
+    expect(find.text('Quick mark (1–75)'), findsOneWidget);
+  });
+
+  testWidgets('Reset Game clears marks from the menu', (
+    WidgetTester tester,
+  ) async {
+    final BingoController controller = buildController();
+    await controller.loadState();
+    await controller.addCartelas(<int>[20000]);
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('7').first);
+    await tester.pumpAndSettle();
+    expect(controller.isNumberMarkedOnAnyCard(7), isTrue);
+
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset game'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset Game?'), findsOneWidget);
+
+    await tester.tap(find.text('Reset Game'));
+    await tester.pumpAndSettle();
+
+    expect(controller.isNumberMarkedOnAnyCard(7), isFalse);
+    expect(controller.hasRoundProgress, isFalse);
+    expect(find.text('Game reset — marks cleared'), findsOneWidget);
+  });
+
+  testWidgets('win pattern picker selects multiple patterns', (
+    WidgetTester tester,
+  ) async {
+    final BingoController controller = buildController();
+    await controller.loadState();
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Select win pattern'));
+    await tester.pumpAndSettle();
+    expect(find.text('Select Win Patterns'), findsOneWidget);
+
+    await tester.tap(find.text('Horizontal - Any'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vertical - Any'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+
+    expect(controller.selectedModes, <GameMode>[
+      GameMode.horizontalAny,
+      GameMode.verticalAny,
+    ]);
+    expect(find.text('2 Win Patterns'), findsOneWidget);
   });
 }

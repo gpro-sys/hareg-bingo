@@ -98,6 +98,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get menuQuickMark => 'Quick mark (1–75)';
 
   @override
+  String get menuResetGame => 'Reset game';
+
+  @override
   String get menuQr => 'Card numbers QR';
 
   @override
@@ -116,7 +119,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectWinPattern => 'Select win pattern';
 
   @override
-  String get gameModeSheetTitle => 'Select Win Pattern';
+  String get gameModeSheetTitle => 'Select Win Patterns';
+
+  @override
+  String get gameModeMultiHint =>
+      'Select one or more patterns. A cartela wins when any selected pattern is complete.';
 
   @override
   String get noGame => 'No game';
@@ -130,6 +137,17 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String winningCount(int count) {
     return '$count Winning';
+  }
+
+  @override
+  String winPatternsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Win Patterns',
+      one: '1 Win Pattern',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -278,6 +296,19 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get newRoundBody =>
       'This clears all marked numbers and resets the caller history while keeping your cartelas.';
+
+  @override
+  String get resetGameTitle => 'Reset Game?';
+
+  @override
+  String get resetGameBody =>
+      'This clears all marked numbers and starts a fresh game with the same cartelas.';
+
+  @override
+  String get resetGameAction => 'Reset Game';
+
+  @override
+  String get resetGameDone => 'Game reset — marks cleared';
 
   @override
   String get enterPassword => 'Enter Password';
