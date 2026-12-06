@@ -706,6 +706,17 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisSpacing: spacing,
             mainAxisExtent: mainAxisExtent,
           ),
+          // Lets the sliver move existing card elements when mark-based sorting
+          // reorders the list, instead of matching children by index only.
+          findChildIndexCallback: (Key key) {
+            if (key is! ValueKey<int>) {
+              return null;
+            }
+            final int index = cards.indexWhere(
+              (BingoCard card) => card.cartelaNo == key.value,
+            );
+            return index < 0 ? null : index;
+          },
           itemCount: cards.length,
           itemBuilder: (BuildContext context, int index) {
             final BingoCard card = cards[index];

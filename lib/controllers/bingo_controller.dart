@@ -368,6 +368,8 @@ class BingoController extends ChangeNotifier {
 
     final List<CardWinAnnouncement> newWins =
         _recomputeAllWins(silent: false);
+    // Keep mark-based sorting (Most/Least Marked) accurate as the player marks.
+    _applyCombinedSort();
     notifyListeners();
     _saveSessionState();
 
@@ -462,6 +464,8 @@ class BingoController extends ChangeNotifier {
     _winningCells.clear();
     _announcedWinCartelas.clear();
     _recomputeAllWins(silent: true);
+    // All cards return to equal marks; re-apply so any active mark sort resets.
+    _applyCombinedSort();
     notifyListeners();
     await _saveSessionState();
   }
