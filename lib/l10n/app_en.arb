@@ -48,6 +48,11 @@
   "menuMarkingColor": "Marking color",
   "menuDeleteAll": "Delete all cards",
   "menuLanguage": "Language",
+  "menuTheme": "Appearance",
+  "themeTitle": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
 
   "selectWinPattern": "Select win pattern",
   "gameModeSheetTitle": "Select Win Patterns",

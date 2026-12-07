@@ -33,6 +33,7 @@ class _HaregBingoAppState extends State<HaregBingoApp> {
   late final BingoController _controller;
   late final bool _ownsController;
   late String _languageCode;
+  late String _themeModeCode;
 
   @override
   void initState() {
@@ -40,25 +41,36 @@ class _HaregBingoAppState extends State<HaregBingoApp> {
     _ownsController = widget.controller == null;
     _controller = widget.controller ?? BingoController();
     _languageCode = _controller.languageCode;
-    _controller.addListener(_syncLanguage);
+    _themeModeCode = _controller.themeModeCode;
+    _controller.addListener(_syncPreferences);
   }
 
-  /// Rebuilds only when the language changes, not on every mark.
-  void _syncLanguage() {
+  /// Rebuilds only when the language or theme preference changes.
+  void _syncPreferences() {
     final String code = _controller.languageCode;
-    if (code != _languageCode && mounted) {
-      setState(() => _languageCode = code);
+    final String theme = _controller.themeModeCode;
+    if ((code != _languageCode || theme != _themeModeCode) && mounted) {
+      setState(() {
+        _languageCode = code;
+        _themeModeCode = theme;
+      });
     }
   }
 
   @override
   void dispose() {
-    _controller.removeListener(_syncLanguage);
+    _controller.removeListener(_syncPreferences);
     if (_ownsController) {
       _controller.dispose();
     }
     super.dispose();
   }
+
+  ThemeMode _themeMode(String code) => switch (code) {
+    'light' => ThemeMode.light,
+    'dark' => ThemeMode.dark,
+    _ => ThemeMode.system,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +83,7 @@ class _HaregBingoAppState extends State<HaregBingoApp> {
       supportedLocales: AppLocalizations.supportedLocales,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      themeMode: _themeMode(_themeModeCode),
       home: HomeScreen(controller: _controller),
     );
   }

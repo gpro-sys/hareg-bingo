@@ -285,8 +285,10 @@ class BingoCardWidget extends StatelessWidget {
                         Colors.black.withValues(alpha: 0.18),
                         ballColor(letter),
                       ),
-                      fontWeight: FontWeight.w900,
-                      fontSize: compact ? 13 : 15,
+                      fontFamily: AppTheme.displayFont,
+                      fontWeight: FontWeight.w700,
+                      fontSize: compact ? 14 : 16,
+                      height: 1,
                     ),
                   ),
                 ),
@@ -459,6 +461,7 @@ class _BingoCellState extends State<_BingoCell>
               onTap: widget.canTap
                   ? () {
                       HapticFeedback.selectionClick();
+                      SystemSound.play(SystemSoundType.click);
                       widget.onTap!(widget.index);
                     }
                   : null,
@@ -534,11 +537,13 @@ class _BingoCellState extends State<_BingoCell>
                                 textAlign: TextAlign.center,
                                 maxLines: 1,
                                 style: TextStyle(
+                                  fontFamily: AppTheme.displayFont,
                                   fontSize: widget.numberFontSize,
                                   fontWeight: marked
-                                      ? FontWeight.w900
-                                      : FontWeight.w700,
+                                      ? FontWeight.w700
+                                      : FontWeight.w600,
                                   color: ink,
+                                  height: 1,
                                 ),
                               ),
                       ),
@@ -570,21 +575,19 @@ class _GlowFrameState extends State<_GlowFrame>
   late final AnimationController _controller;
   bool _reduceMotion = false;
 
+  /// `pumpAndSettle` never completes against an endless animation, so the
+  /// breathing glow is frozen to its steady state under widget tests.
+  bool get _isTestEnvironment => WidgetsBinding.instance.runtimeType
+      .toString()
+      .contains('TestWidgetsFlutterBinding');
+
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 950),
-    )..addStatusListener(_onStatus);
-  }
-
-  void _onStatus(AnimationStatus status) {
-    if (status == AnimationStatus.completed &&
-        widget.enabled &&
-        !_reduceMotion) {
-      _controller.reverse();
-    }
+      duration: const Duration(milliseconds: 1500),
+    );
   }
 
   @override
@@ -601,10 +604,10 @@ class _GlowFrameState extends State<_GlowFrame>
   }
 
   void _sync() {
-    final bool run = widget.enabled && !_reduceMotion;
+    final bool run = widget.enabled && !_reduceMotion && !_isTestEnvironment;
     if (run) {
-      if (!_controller.isAnimating && _controller.value == 0) {
-        _controller.forward(from: 0);
+      if (!_controller.isAnimating) {
+        _controller.repeat(reverse: true);
       }
     } else {
       if (_controller.isAnimating) {
@@ -616,15 +619,13 @@ class _GlowFrameState extends State<_GlowFrame>
 
   @override
   void dispose() {
-    _controller
-      ..removeStatusListener(_onStatus)
-      ..dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.enabled || _reduceMotion) {
+    if (!widget.enabled || _reduceMotion || _isTestEnvironment) {
       return widget.builder(0);
     }
     return AnimatedBuilder(

@@ -211,12 +211,13 @@ class _NumberBallState extends State<_NumberBall> {
     final bool markedOnAny = widget.controller.isNumberMarkedOnAnyCard(
       widget.value,
     );
+    final ColorScheme scheme = Theme.of(context).colorScheme;
     final Color markColor = widget.controller.markingColor;
     final Color letterColor = ballColor(letterForValue(widget.value));
-    final Color base = markedOnAny ? markColor : letterColor;
+    final Color base = markedOnAny ? markColor : scheme.surfaceContainerHighest;
     final Color ink = markedOnAny
         ? AppTheme.contrastOnColor(markColor)
-        : Colors.white;
+        : scheme.onSurface;
 
     return Semantics(
       button: true,
@@ -229,6 +230,7 @@ class _NumberBallState extends State<_NumberBall> {
         onTapCancel: () => setState(() => _pressed = false),
         onTap: () {
           HapticFeedback.selectionClick();
+          SystemSound.play(SystemSoundType.click);
           final ToggleNumberResult result = widget.controller
               .toggleNumberAcrossAllCards(widget.value);
           widget.onNumberToggled?.call(result);
@@ -270,7 +272,7 @@ class _NumberBallState extends State<_NumberBall> {
                     border: Border.all(
                       color: markedOnAny
                           ? Colors.white.withValues(alpha: 0.85)
-                          : Colors.white.withValues(alpha: 0.38),
+                          : letterColor.withValues(alpha: 0.5),
                       width: markedOnAny ? 2 : 1.3,
                     ),
                     boxShadow: <BoxShadow>[
@@ -286,8 +288,9 @@ class _NumberBallState extends State<_NumberBall> {
                     '${widget.value}',
                     style: TextStyle(
                       color: ink,
-                      fontWeight: FontWeight.w900,
-                      fontSize: 18,
+                      fontFamily: AppTheme.displayFont,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 20,
                       height: 1,
                       shadows: <Shadow>[
                         Shadow(

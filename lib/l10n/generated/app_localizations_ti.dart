@@ -116,6 +116,21 @@ class AppLocalizationsTi extends AppLocalizations {
   String get menuLanguage => 'ቋንቋ';
 
   @override
+  String get menuTheme => 'ገጽታ';
+
+  @override
+  String get themeTitle => 'ገጽታ';
+
+  @override
+  String get themeSystem => 'ስርዓት';
+
+  @override
+  String get themeLight => 'ብሩህ';
+
+  @override
+  String get themeDark => 'ጸሊም';
+
+  @override
   String get selectWinPattern => 'ንድፊ ዓወት ምረጽ';
 
   @override

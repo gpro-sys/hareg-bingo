@@ -10,6 +10,12 @@ import 'package:flutter/material.dart';
 class AppTheme {
   const AppTheme._();
 
+  /// Condensed display face for BINGO letters, card numbers, and win text.
+  static const String displayFont = 'Display';
+
+  /// Rounded body face for menus, labels, and supporting copy.
+  static const String bodyFont = 'Rounded';
+
   static const Color brandPrimary = Color(0xFF15803D);
   static const Color winAccent = Color(0xFFE8A800);
   static const Color winGoldBorder = Color(0xFFF7C948);
@@ -145,6 +151,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
+      fontFamily: bodyFont,
       cardTheme: CardThemeData(
         elevation: 0,
         color: scheme.surface,

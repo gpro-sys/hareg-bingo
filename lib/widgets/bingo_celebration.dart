@@ -1,6 +1,8 @@
 /// Full-screen celebration shown when one or more cartelas complete a pattern.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
@@ -63,6 +65,7 @@ class _BingoCelebration extends StatefulWidget {
 class _BingoCelebrationState extends State<_BingoCelebration>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  late final List<_ConfettiPiece> _confetti;
 
   @override
   void initState() {
@@ -72,6 +75,19 @@ class _BingoCelebrationState extends State<_BingoCelebration>
       duration: const Duration(milliseconds: 3200),
     )..addStatusListener(_onStatus);
     _controller.forward();
+    final math.Random random = math.Random(13);
+    _confetti = List<_ConfettiPiece>.generate(38, (int index) {
+      return _ConfettiPiece(
+        x: random.nextDouble(),
+        start: -0.35 - random.nextDouble() * 0.25,
+        drift: (random.nextDouble() - 0.5) * 0.16,
+        size: 5 + random.nextDouble() * 7,
+        color: _confettiColors[index % _confettiColors.length],
+        spin: (random.nextDouble() - 0.5) * 14,
+        delay: random.nextDouble() * 0.3,
+        tall: random.nextBool(),
+      );
+    });
   }
 
   void _onStatus(AnimationStatus status) {
@@ -131,6 +147,17 @@ class _BingoCelebrationState extends State<_BingoCelebration>
                       const Color(0xFF0B0618).withValues(alpha: 0.0),
                     ],
                     stops: const <double>[0, 0.45, 1],
+                  ),
+                ),
+              ),
+            ),
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _ConfettiPainter(
+                    animation: _controller,
+                    pieces: _confetti,
+                    reduceMotion: reduceMotion,
                   ),
                 ),
               ),
@@ -229,9 +256,10 @@ class _BingoCelebrationState extends State<_BingoCelebration>
                                 widget.headline,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
-                                  fontSize: 60,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: 2,
+                                  fontFamily: AppTheme.displayFont,
+                                  fontSize: 68,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 3,
                                   height: 1,
                                   color: AppTheme.winGoldBorder,
                                   shadows: <Shadow>[
@@ -298,6 +326,97 @@ class _BingoCelebrationState extends State<_BingoCelebration>
         ),
       ),
     );
+  }
+}
+
+/// One falling confetti rectangle.
+class _ConfettiPiece {
+  const _ConfettiPiece({
+    required this.x,
+    required this.start,
+    required this.drift,
+    required this.size,
+    required this.color,
+    required this.spin,
+    required this.delay,
+    required this.tall,
+  });
+
+  final double x;
+  final double start;
+  final double drift;
+  final double size;
+  final Color color;
+  final double spin;
+  final double delay;
+  final bool tall;
+}
+
+const List<Color> _confettiColors = <Color>[
+  Color(0xFFFFD76A),
+  Color(0xFFFF9EC7),
+  Color(0xFF7CE0B3),
+  Color(0xFF9FB8FF),
+  Color(0xFFFFB86B),
+  Color(0xFFC7A2FF),
+];
+
+/// Paints the falling confetti driven by the celebration controller.
+class _ConfettiPainter extends CustomPainter {
+  _ConfettiPainter({
+    required this.animation,
+    required this.pieces,
+    required this.reduceMotion,
+  }) : super(repaint: animation);
+
+  final Animation<double> animation;
+  final List<_ConfettiPiece> pieces;
+  final bool reduceMotion;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (reduceMotion) {
+      return;
+    }
+    final double progress = animation.value;
+    final Paint paint = Paint();
+    for (final _ConfettiPiece piece in pieces) {
+      final double span = 0.9 - piece.delay;
+      final double t = ((progress - piece.delay) / (span <= 0 ? 1 : span))
+          .clamp(0.0, 1.0)
+          .toDouble();
+      if (t <= 0 || t >= 1) {
+        continue;
+      }
+      final double top = (piece.start + (1.25 - piece.start) * t) * size.height;
+      final double left = (piece.x + piece.drift * t) * size.width;
+      final double fade = t < 0.8
+          ? 1.0
+          : (1 - (t - 0.8) / 0.2).clamp(0.0, 1.0).toDouble();
+      paint.color = piece.color.withValues(alpha: fade);
+      final double height = piece.tall ? piece.size * 1.7 : piece.size;
+      canvas.save();
+      canvas.translate(left, top);
+      canvas.rotate(piece.spin * t);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(
+            center: Offset.zero,
+            width: piece.size,
+            height: height,
+          ),
+          const Radius.circular(1.5),
+        ),
+        paint,
+      );
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ConfettiPainter oldDelegate) {
+    return oldDelegate.pieces != pieces ||
+        oldDelegate.reduceMotion != reduceMotion;
   }
 }
 

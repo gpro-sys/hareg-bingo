@@ -116,6 +116,21 @@ class AppLocalizationsAm extends AppLocalizations {
   String get menuLanguage => 'ቋንቋ';
 
   @override
+  String get menuTheme => 'ገጽታ';
+
+  @override
+  String get themeTitle => 'ገጽታ';
+
+  @override
+  String get themeSystem => 'ስርዓት';
+
+  @override
+  String get themeLight => 'ብሩህ';
+
+  @override
+  String get themeDark => 'ጨለማ';
+
+  @override
   String get selectWinPattern => 'የአሸናፊነት ንድፍ ምረጥ';
 
   @override

@@ -131,6 +131,7 @@ class _LetterOrbState extends State<_LetterOrb> {
         onTapCancel: () => _setPressed(false),
         onTap: () {
           HapticFeedback.selectionClick();
+          SystemSound.play(SystemSoundType.click);
           widget.onTap();
         },
         child: Padding(
@@ -205,8 +206,9 @@ class _LetterOrbState extends State<_LetterOrb> {
                           color: Colors.white.withValues(
                             alpha: enabled ? 1 : 0.7,
                           ),
-                          fontWeight: FontWeight.w900,
-                          fontSize: 22,
+                          fontFamily: AppTheme.displayFont,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 24,
                           height: 1,
                           shadows: <Shadow>[
                             Shadow(

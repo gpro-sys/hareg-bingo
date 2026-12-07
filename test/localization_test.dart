@@ -82,6 +82,54 @@ void main() {
     expect(find.text('ካርቴላታትካ ምረጽ'), findsOneWidget);
   });
 
+  test('appearance defaults to dark, persists, and restores', () async {
+    final BingoController controller = _emptyController();
+    await controller.loadState();
+    expect(controller.themeModeCode, 'dark');
+    expect(CardStorage.defaultThemeModeCode, 'dark');
+
+    await controller.setThemeModeCode('light');
+    expect(controller.themeModeCode, 'light');
+    expect(CardStorage.loadThemeModeCode(), 'light');
+
+    final BingoController restored = _emptyController();
+    await restored.loadState();
+    expect(restored.themeModeCode, 'light');
+  });
+
+  test('unknown persisted appearance falls back to dark', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      CardStorage.kThemeMode: 'neon',
+    });
+    await CardStorage.setup();
+
+    final BingoController controller = _emptyController();
+    await controller.loadState();
+    expect(controller.themeModeCode, 'dark');
+  });
+
+  testWidgets('appearance menu switches theme and applies it', (
+    WidgetTester tester,
+  ) async {
+    final BingoController controller = _emptyController();
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    MaterialApp app() => tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app().themeMode, ThemeMode.dark);
+
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Appearance'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Light'));
+    await tester.pumpAndSettle();
+
+    expect(controller.themeModeCode, 'light');
+    expect(CardStorage.loadThemeModeCode(), 'light');
+    expect(app().themeMode, ThemeMode.light);
+  });
+
   testWidgets('Tigrinya locale resolves framework delegates without errors', (
     WidgetTester tester,
   ) async {

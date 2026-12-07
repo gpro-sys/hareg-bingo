@@ -38,6 +38,11 @@
   "menuMarkingColor": "የምልክት ቀለም",
   "menuDeleteAll": "ሁሉንም ካርዶች ሰርዝ",
   "menuLanguage": "ቋንቋ",
+  "menuTheme": "ገጽታ",
+  "themeTitle": "ገጽታ",
+  "themeSystem": "ስርዓት",
+  "themeLight": "ብሩህ",
+  "themeDark": "ጨለማ",
 
   "selectWinPattern": "የአሸናፊነት ንድፍ ምረጥ",
   "gameModeSheetTitle": "የአሸናፊነት ንድፎችን ምረጥ",

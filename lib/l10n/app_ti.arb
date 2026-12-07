@@ -38,6 +38,11 @@
   "menuMarkingColor": "ሕብሪ ምልክት",
   "menuDeleteAll": "ኩሎም ካርዳት ሰርዝ",
   "menuLanguage": "ቋንቋ",
+  "menuTheme": "ገጽታ",
+  "themeTitle": "ገጽታ",
+  "themeSystem": "ስርዓት",
+  "themeLight": "ብሩህ",
+  "themeDark": "ጸሊም",
 
   "selectWinPattern": "ንድፊ ዓወት ምረጽ",
   "gameModeSheetTitle": "ናይ ዓወት ኣብነታት ምረጽ",

@@ -110,6 +110,7 @@ class BingoController extends ChangeNotifier {
   Color _markingColor = const Color(CardStorage.defaultMarkingColorValue);
   bool _qrUnlocked = false;
   String _languageCode = CardStorage.defaultLanguageCode;
+  String _themeModeCode = CardStorage.defaultThemeModeCode;
 
   List<BingoCard> get cards => List<BingoCard>.unmodifiable(_cards);
   bool get isLoadingLibrary => _isLoadingLibrary;
@@ -133,6 +134,7 @@ class BingoController extends ChangeNotifier {
   Color get markingColor => _markingColor;
   bool get qrUnlocked => _qrUnlocked;
   String get languageCode => _languageCode;
+  String get themeModeCode => _themeModeCode;
 
   int get winningCardsCount => _winningCells.length;
 
@@ -170,6 +172,7 @@ class BingoController extends ChangeNotifier {
         CardStorage.supportedLanguageCodes.contains(savedLanguage)
         ? savedLanguage
         : CardStorage.defaultLanguageCode;
+    final String themeModeCode = CardStorage.loadThemeModeCode();
 
     final Set<SortCondition> restoredSort = <SortCondition>{
       for (final String name in sortNames)
@@ -196,6 +199,7 @@ class BingoController extends ChangeNotifier {
     _qrUnlocked = qrUnlocked;
     _sortConditions = restoredSort;
     _languageCode = languageCode;
+    _themeModeCode = themeModeCode;
 
     _winningCells.clear();
     _announcedWinCartelas.clear();
@@ -653,5 +657,17 @@ class BingoController extends ChangeNotifier {
     _languageCode = normalized;
     notifyListeners();
     await CardStorage.saveLanguageCode(normalized);
+  }
+
+  Future<void> setThemeModeCode(String code) async {
+    final String normalized = CardStorage.supportedThemeModeCodes.contains(code)
+        ? code
+        : CardStorage.defaultThemeModeCode;
+    if (normalized == _themeModeCode) {
+      return;
+    }
+    _themeModeCode = normalized;
+    notifyListeners();
+    await CardStorage.saveThemeModeCode(normalized);
   }
 }

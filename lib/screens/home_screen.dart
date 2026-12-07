@@ -12,13 +12,21 @@ import '../dialogs/game_mode_selector.dart';
 import '../l10n/l10n.dart';
 import '../logic/game_engine.dart';
 import '../models/bingo_card.dart';
+import '../services/card_storage.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bingo_card_widget.dart';
 import '../widgets/bingo_celebration.dart';
 import '../widgets/letter_mark_bar.dart';
 import '../widgets/number_pad_sheet.dart';
 
-enum _MenuAction { addCards, resetGame, markingColor, language, deleteAll }
+enum _MenuAction {
+  addCards,
+  resetGame,
+  markingColor,
+  language,
+  theme,
+  deleteAll,
+}
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.controller});
@@ -406,6 +414,68 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _showThemeDialog() async {
+    final String? selected = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (BuildContext context) {
+        final AppLocalizations l10n = AppLocalizations.of(context);
+        final ColorScheme scheme = Theme.of(context).colorScheme;
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    l10n.themeTitle,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final String code in CardStorage.supportedThemeModeCodes)
+                  ListTile(
+                    leading: Icon(
+                      _themeIcon(code),
+                      color: _controller.themeModeCode == code
+                          ? scheme.primary
+                          : scheme.outline,
+                    ),
+                    title: Text(_themeLabel(l10n, code)),
+                    trailing: _controller.themeModeCode == code
+                        ? Icon(Icons.check_rounded, color: scheme.primary)
+                        : null,
+                    selected: _controller.themeModeCode == code,
+                    onTap: () => Navigator.of(context).pop(code),
+                  ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (selected != null) {
+      await _controller.setThemeModeCode(selected);
+    }
+  }
+
+  IconData _themeIcon(String code) => switch (code) {
+    'light' => Icons.light_mode_rounded,
+    'dark' => Icons.dark_mode_rounded,
+    _ => Icons.brightness_auto_rounded,
+  };
+
+  String _themeLabel(AppLocalizations l10n, String code) => switch (code) {
+    'light' => l10n.themeLight,
+    'dark' => l10n.themeDark,
+    _ => l10n.themeSystem,
+  };
+
   void _showSnack(String message) {
     ScaffoldMessenger.of(context)
       ..clearSnackBars()
@@ -479,8 +549,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18,
+                          fontFamily: AppTheme.displayFont,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 22,
+                          letterSpacing: 0.4,
+                          height: 1,
                         ),
                       ),
                       if (cards.isNotEmpty)
@@ -525,6 +598,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       _showMarkingColorDialog();
                     case _MenuAction.language:
                       _showLanguageDialog();
+                    case _MenuAction.theme:
+                      _showThemeDialog();
                     case _MenuAction.deleteAll:
                       _confirmDeleteAll();
                   }
@@ -566,6 +641,15 @@ class _HomeScreenState extends State<HomeScreen> {
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.translate_rounded),
                           title: Text(l10n.menuLanguage),
+                        ),
+                      ),
+                      PopupMenuItem<_MenuAction>(
+                        value: _MenuAction.theme,
+                        child: ListTile(
+                          dense: true,
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(Icons.dark_mode_outlined),
+                          title: Text(l10n.menuTheme),
                         ),
                       ),
                       PopupMenuItem<_MenuAction>(

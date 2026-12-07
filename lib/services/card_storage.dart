@@ -61,6 +61,7 @@ class CardStorage {
   static const String kCalledBalls = 'called_balls';
   static const String kSortConditions = 'sort_conditions';
   static const String kLanguageCode = 'language_code';
+  static const String kThemeMode = 'theme_mode';
 
   /// Default card-number font size used when nothing was saved.
   static const double defaultCardNumberFontSize = 18.0;
@@ -76,6 +77,16 @@ class CardStorage {
 
   /// Fallback language code when nothing (or an unknown code) was persisted.
   static const String defaultLanguageCode = 'en';
+
+  /// Theme modes offered by the picker, in display order.
+  static const List<String> supportedThemeModeCodes = <String>[
+    'system',
+    'light',
+    'dark',
+  ];
+
+  /// The dark hall is the signature look, so it is the default theme.
+  static const String defaultThemeModeCode = 'dark';
 
   static SharedPreferences _uninitialized() {
     throw StateError('CardStorage.setup() has not completed yet');
@@ -245,6 +256,19 @@ class CardStorage {
 
   static Future<void> saveLanguageCode(String code) async {
     await _prefs.setString(kLanguageCode, code);
+  }
+
+  // -------------------------------- Theme ---------------------------------
+
+  static String loadThemeModeCode() {
+    final String? saved = _prefs.getString(kThemeMode);
+    return supportedThemeModeCodes.contains(saved)
+        ? saved!
+        : defaultThemeModeCode;
+  }
+
+  static Future<void> saveThemeModeCode(String code) async {
+    await _prefs.setString(kThemeMode, code);
   }
 
   /// Draw history as `[letterIndex, number]` pairs.
