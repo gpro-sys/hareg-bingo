@@ -61,6 +61,8 @@
   "quickMarkTitle": "ፈጣን ምልክት (1–75)",
   "quickMarkHint": "በሁሉም የተመረጡ ካርቴላዎች ላይ ምልክት ለማድረግ ወይም ለማንሳት ማንኛውንም ቁጥር ይንኩ።",
   "letterNumbersTitle": "{letter} ቁጥሮች",
+  "toGo": "{count} ይቀራል",
+  "celebrationTapHint": "ለመቀጠል ይንኩ",
 
   "addedCount": "{count, plural, =1{1 ካርቴላ ተጨምሯል} other{{count} ካርቴላዎች ተጨምረዋል}}",
   "alreadyActive": "{count, plural, =1{1 አስቀድሞ ንቁ ነው} other{{count} አስቀድመው ንቁ ናቸው}}",

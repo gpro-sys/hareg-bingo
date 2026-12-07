@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../logic/game_engine.dart';
+import '../models/bingo_ball.dart';
 import '../models/bingo_card.dart';
 import '../services/card_storage.dart';
 
@@ -413,6 +414,31 @@ class BingoController extends ChangeNotifier {
       }
     }
     return false;
+  }
+
+  /// Distinct called numbers already marked on at least one cartela, grouped
+  /// by their BINGO letter. Used by the dock badges.
+  Map<BingoLetter, int> markedCountsByLetter() {
+    final Set<int> values = <int>{};
+    for (final BingoCard card in _cards) {
+      final Set<int>? marks = _marks[card.cartelaNo];
+      if (marks == null) {
+        continue;
+      }
+      for (final int index in marks) {
+        if (index != BingoCard.freeCellIndex) {
+          values.add(card.numbers[index]);
+        }
+      }
+    }
+    final Map<BingoLetter, int> counts = <BingoLetter, int>{
+      for (final BingoLetter letter in BingoLetter.values) letter: 0,
+    };
+    for (final int value in values) {
+      final BingoLetter letter = letterForValue(value);
+      counts[letter] = counts[letter]! + 1;
+    }
+    return counts;
   }
 
   int markedCount(BingoCard card) {

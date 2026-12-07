@@ -40,6 +40,11 @@ void main() {
     return BingoController(libraryLoader: () async => sampleLibrary);
   }
 
+  Finder numberBalls() => find.byWidgetPredicate((Widget widget) {
+    final Key? key = widget.key;
+    return key is ValueKey<String> && key.value.startsWith('number-ball-');
+  });
+
   testWidgets('starts with empty onboarding and BINGO letter dock', (
     WidgetTester tester,
   ) async {
@@ -181,10 +186,12 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('letter-mark-B')));
     await tester.pumpAndSettle();
     expect(find.text('B Numbers'), findsOneWidget);
-    expect(find.byType(FilterChip), findsNWidgets(15));
-    expect(find.widgetWithText(FilterChip, '16'), findsNothing);
+    expect(numberBalls(), findsNWidgets(15));
+    expect(find.byKey(const ValueKey<String>('number-ball-16')), findsNothing);
 
-    final Finder sevenChip = find.widgetWithText(FilterChip, '7');
+    final Finder sevenChip = find.byKey(
+      const ValueKey<String>('number-ball-7'),
+    );
     expect(sevenChip, findsOneWidget);
 
     await tester.tap(sevenChip);
@@ -215,10 +222,16 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('letter-mark-O')));
     await tester.pumpAndSettle();
     expect(find.text('O Numbers'), findsOneWidget);
-    expect(find.byType(FilterChip), findsNWidgets(15));
-    expect(find.widgetWithText(FilterChip, '61'), findsOneWidget);
-    expect(find.widgetWithText(FilterChip, '75'), findsOneWidget);
-    expect(find.widgetWithText(FilterChip, '60'), findsNothing);
+    expect(numberBalls(), findsNWidgets(15));
+    expect(
+      find.byKey(const ValueKey<String>('number-ball-61')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('number-ball-75')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey<String>('number-ball-60')), findsNothing);
   });
 
   testWidgets('Quick Mark prompts to add cards when none are active', (

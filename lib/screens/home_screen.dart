@@ -1,6 +1,8 @@
 /// Hareg Bingo player-first home screen with responsive multi-card grid.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../controllers/bingo_controller.dart';
@@ -12,6 +14,7 @@ import '../logic/game_engine.dart';
 import '../models/bingo_card.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bingo_card_widget.dart';
+import '../widgets/bingo_celebration.dart';
 import '../widgets/letter_mark_bar.dart';
 import '../widgets/number_pad_sheet.dart';
 
@@ -132,19 +135,29 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final String headline = '${l10n.bingo}!';
+    final String detail;
     if (wins.length == 1) {
       final CardWinAnnouncement win = wins.first;
       final String patterns = win.allResults
           .map((WinCheckResult r) => r.mode.localizedLabel(l10n))
           .toSet()
           .join(', ');
-      _showSnack(l10n.bingoAnnounce(win.card.cartelaNo, patterns));
+      detail = '${l10n.cartelaHeader('${win.card.cartelaNo}')}\n$patterns';
     } else {
       final String numbers = wins
           .map((CardWinAnnouncement w) => '#${w.card.cartelaNo}')
           .join(', ');
-      _showSnack(l10n.bingoMulti(wins.length, numbers));
+      detail = l10n.bingoMulti(wins.length, numbers);
     }
+    unawaited(
+      showBingoCelebration(
+        context,
+        headline: headline,
+        detail: detail,
+        hint: l10n.celebrationTapHint,
+      ),
+    );
   }
 
   // ---------------------------- Quick Mark --------------------------------
@@ -434,8 +447,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: scheme.primary,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: <Color>[scheme.primary, scheme.secondary],
+                    ),
                     borderRadius: BorderRadius.circular(9),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: scheme.primary.withValues(alpha: 0.35),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   alignment: Alignment.center,
                   child: Icon(
@@ -557,16 +581,45 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-          body: Column(
+          body: Stack(
             children: <Widget>[
-              _buildStatusStrip(context, scheme),
-              if (_controller.isLoadingLibrary)
-                const LinearProgressIndicator(minHeight: 2),
-              Expanded(child: _buildBody(context, cards)),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: AppTheme.backdropGradient(
+                      Theme.of(context).brightness,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: -150,
+                left: -90,
+                right: -90,
+                height: 400,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: AppTheme.glowGradient(
+                        Theme.of(context).brightness,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Column(
+                children: <Widget>[
+                  _buildStatusStrip(context, scheme),
+                  if (_controller.isLoadingLibrary)
+                    const LinearProgressIndicator(minHeight: 2),
+                  Expanded(child: _buildBody(context, cards)),
+                ],
+              ),
             ],
           ),
           bottomNavigationBar: BingoLetterBar(
             hasCards: cards.isNotEmpty,
+            markedCounts: _controller.markedCountsByLetter(),
             onLetterTap: _showLetterMarkSheet,
           ),
         );
@@ -576,6 +629,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildStatusStrip(BuildContext context, ColorScheme scheme) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final ThemeData theme = Theme.of(context);
+    final bool isDark = theme.brightness == Brightness.dark;
     final List<GameMode> modes = _controller.selectedModes;
     final bool hasMode = modes.isNotEmpty;
     final String modeText = !hasMode
@@ -588,10 +643,12 @@ class _HomeScreenState extends State<HomeScreen> {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
       decoration: BoxDecoration(
-        color: Theme.of(context).appBarTheme.backgroundColor,
+        color: scheme.surface.withValues(alpha: isDark ? 0.28 : 0.62),
         border: Border(
           bottom: BorderSide(
-            color: scheme.outlineVariant.withValues(alpha: 0.45),
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.08)
+                : const Color(0xFFD9CCF5),
           ),
         ),
       ),
@@ -610,9 +667,19 @@ class _HomeScreenState extends State<HomeScreen> {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: hasMode ? scheme.primary : scheme.onSurfaceVariant,
+                  fontWeight: FontWeight.w700,
+                  color: hasMode
+                      ? (isDark ? const Color(0xFF7EF0AE) : scheme.primary)
+                      : scheme.onSurfaceVariant,
                 ),
+              ),
+              backgroundColor: isDark
+                  ? Colors.white.withValues(alpha: 0.10)
+                  : Colors.white.withValues(alpha: 0.85),
+              side: BorderSide(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.16)
+                    : const Color(0xFFD9CCF5),
               ),
               visualDensity: VisualDensity.compact,
               onPressed: _showGameTypeSheet,
@@ -623,18 +690,26 @@ class _HomeScreenState extends State<HomeScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: AppTheme.winGoldBorder.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: AppTheme.winGoldBorder.withValues(alpha: 0.8),
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: <Color>[Color(0xFFFFE07A), AppTheme.winGoldBorder],
                 ),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFF3B2A00), width: 1),
+                boxShadow: <BoxShadow>[
+                  BoxShadow(
+                    color: AppTheme.winGoldBorder.withValues(alpha: 0.5),
+                    blurRadius: 10,
+                  ),
+                ],
               ),
               child: Text(
                 l10n.winningCount(_controller.winningCardsCount),
                 style: const TextStyle(
                   fontSize: 12,
-                  fontWeight: FontWeight.w800,
-                  color: AppTheme.winAccent,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF3A2800),
                 ),
               ),
             )
@@ -645,7 +720,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.66)
+                      : AppTheme.paperMuted,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
             ),
@@ -681,6 +759,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _controller.sortConditions.map((c) => c.index).toList(),
           _controller.cardNumberFontSize,
         );
+        final bool hasMode = _controller.selectedModes.isNotEmpty;
 
         return GridView.builder(
           key: ValueKey<Object>(gridKey),
@@ -714,6 +793,14 @@ class _HomeScreenState extends State<HomeScreen> {
             final bool hasWin = _controller
                 .winningCellsFor(card.cartelaNo)
                 .isNotEmpty;
+            final int distance = hasMode ? _controller.distanceToGame(card) : 0;
+            final bool nearWin =
+                hasMode && !hasWin && distance > 0 && distance <= 3;
+            final String statText = hasWin
+                ? l10n.bingo
+                : nearWin
+                ? l10n.toGo(distance)
+                : '${_controller.markedCount(card)}/24';
             return BingoCardWidget(
               key: ValueKey<int>(card.cartelaNo),
               card: card,
@@ -721,9 +808,8 @@ class _HomeScreenState extends State<HomeScreen> {
               numberFontSize: _controller.cardNumberFontSize,
               markingColor: _controller.markingColor,
               winningCells: _controller.winningCellsFor(card.cartelaNo),
-              statText: hasWin
-                  ? l10n.bingo
-                  : '${_controller.markedCount(card)}/24',
+              statText: statText,
+              nearWin: nearWin,
               compact: compact,
               onCellTap: (int cellIndex) => _onCellTap(card, cellIndex),
               onDelete: () => _confirmDeleteCard(card),
@@ -751,59 +837,94 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildEmptyState(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ColorScheme scheme = Theme.of(context).colorScheme;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 380),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Container(
-                    width: 68,
-                    height: 68,
-                    decoration: BoxDecoration(
-                      color: scheme.primaryContainer,
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(
-                      Icons.style_rounded,
-                      size: 34,
-                      color: scheme.onPrimaryContainer,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.emptyTitle,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.emptyBody,
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                      height: 1.45,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: _showAddCardModal,
-                      icon: const Icon(Icons.add_rounded),
-                      label: Text(l10n.addCardsButton),
-                    ),
-                  ),
-                ],
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: scheme.surface.withValues(alpha: isDark ? 0.88 : 0.96),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.12)
+                    : const Color(0xFFD9CCF5),
               ),
+              boxShadow: <BoxShadow>[
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.10),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: <Color>[scheme.primary, scheme.secondary],
+                    ),
+                    boxShadow: <BoxShadow>[
+                      BoxShadow(
+                        color: scheme.primary.withValues(alpha: 0.4),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.style_rounded,
+                    size: 36,
+                    color: scheme.onPrimary,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Text(
+                  l10n.emptyTitle,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  l10n.emptyBody,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    height: 1.45,
+                  ),
+                ),
+                const SizedBox(height: 22),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: _showAddCardModal,
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(l10n.addCardsButton),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: scheme.primary,
+                      foregroundColor: scheme.onPrimary,
+                      minimumSize: const Size(0, 50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

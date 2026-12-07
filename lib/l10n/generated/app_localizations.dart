@@ -430,6 +430,18 @@ abstract class AppLocalizations {
   /// **'{letter} Numbers'**
   String letterNumbersTitle(String letter);
 
+  /// No description provided for @toGo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to go'**
+  String toGo(int count);
+
+  /// No description provided for @celebrationTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to continue'**
+  String get celebrationTapHint;
+
   /// No description provided for @addedCount.
   ///
   /// In en, this message translates to:

@@ -96,6 +96,13 @@
       "letter": { "type": "String" }
     }
   },
+  "toGo": "{count} to go",
+  "@toGo": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "celebrationTapHint": "Tap to continue",
 
   "addedCount": "{count, plural, =1{Added 1 cartela} other{Added {count} cartelas}}",
   "@addedCount": {

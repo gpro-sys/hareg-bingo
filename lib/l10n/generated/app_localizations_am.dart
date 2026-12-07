@@ -204,6 +204,14 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
+  String toGo(int count) {
+    return '$count ይቀራል';
+  }
+
+  @override
+  String get celebrationTapHint => 'ለመቀጠል ይንኩ';
+
+  @override
   String addedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

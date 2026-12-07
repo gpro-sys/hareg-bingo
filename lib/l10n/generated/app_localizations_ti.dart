@@ -204,6 +204,14 @@ class AppLocalizationsTi extends AppLocalizations {
   }
 
   @override
+  String toGo(int count) {
+    return '$count ይተርፍ';
+  }
+
+  @override
+  String get celebrationTapHint => 'ንምቕጻል ተንክፍ';
+
+  @override
   String addedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

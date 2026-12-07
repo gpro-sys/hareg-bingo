@@ -40,6 +40,12 @@ class BingoBall {
 int poolLow(BingoLetter letter) => letter.index * 15 + 1;
 int poolHigh(BingoLetter letter) => letter.index * 15 + 15;
 
+/// Letter owning a value in the canonical 1..75 layout.
+BingoLetter letterForValue(int value) {
+  assert(value >= 1 && value <= 75, 'bingo value must be 1..75');
+  return BingoLetter.values[(value - 1) ~/ 15];
+}
+
 /// Colour palette mapped to the BINGO letters (used by [BingoBallWidget]).
 Color ballColor(BingoLetter letter) {
   switch (letter) {
