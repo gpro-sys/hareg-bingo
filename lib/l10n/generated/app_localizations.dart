@@ -424,6 +424,12 @@ abstract class AppLocalizations {
   /// **'Tap any number to mark or unmark it across all selected cartelas.'**
   String get quickMarkHint;
 
+  /// No description provided for @letterNumbersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{letter} Numbers'**
+  String letterNumbersTitle(String letter);
+
   /// No description provided for @addedCount.
   ///
   /// In en, this message translates to:

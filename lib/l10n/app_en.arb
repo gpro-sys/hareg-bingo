@@ -90,6 +90,12 @@
   "done": "Done",
   "quickMarkTitle": "Quick Mark (1–75)",
   "quickMarkHint": "Tap any number to mark or unmark it across all selected cartelas.",
+  "letterNumbersTitle": "{letter} Numbers",
+  "@letterNumbersTitle": {
+    "placeholders": {
+      "letter": { "type": "String" }
+    }
+  },
 
   "addedCount": "{count, plural, =1{Added 1 cartela} other{Added {count} cartelas}}",
   "@addedCount": {

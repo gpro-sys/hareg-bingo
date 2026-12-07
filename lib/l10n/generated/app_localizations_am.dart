@@ -199,6 +199,11 @@ class AppLocalizationsAm extends AppLocalizations {
       'በሁሉም የተመረጡ ካርቴላዎች ላይ ምልክት ለማድረግ ወይም ለማንሳት ማንኛውንም ቁጥር ይንኩ።';
 
   @override
+  String letterNumbersTitle(String letter) {
+    return '$letter ቁጥሮች';
+  }
+
+  @override
   String addedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

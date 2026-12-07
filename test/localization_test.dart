@@ -54,13 +54,13 @@ void main() {
     await controller.setLanguageCode('ti');
     await tester.pumpAndSettle();
     expect(find.text('ካርቴላታትካ ምረጽ'), findsOneWidget);
-    expect(find.text('ካርዳት ወስኽ'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('letter-mark-B')), findsOneWidget);
     expect(find.text('Select Your Cartelas'), findsNothing);
 
     await controller.setLanguageCode('am');
     await tester.pumpAndSettle();
     expect(find.text('ካርቴላዎችዎን ይምረጡ'), findsOneWidget);
-    expect(find.text('ካርዶች አክል'), findsOneWidget);
+    expect(find.text('የቢንጎ ካርቴላ(ዎች) አክል'), findsOneWidget);
   });
 
   testWidgets('language menu switches the UI and persists the choice', (

@@ -199,6 +199,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tap any number to mark or unmark it across all selected cartelas.';
 
   @override
+  String letterNumbersTitle(String letter) {
+    return '$letter Numbers';
+  }
+
+  @override
   String addedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

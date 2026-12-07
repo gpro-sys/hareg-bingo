@@ -199,6 +199,11 @@ class AppLocalizationsTi extends AppLocalizations {
       'ኣብ ኩሎም ዝተመርጹ ካርቴላታት ንምልክት ምግባር ወይ ንምእላይ ዝኾነ ቁጽሪ ተንክፍ።';
 
   @override
+  String letterNumbersTitle(String letter) {
+    return '$letter ቁጽርታት';
+  }
+
+  @override
   String addedCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

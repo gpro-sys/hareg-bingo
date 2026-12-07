@@ -40,7 +40,7 @@ void main() {
     return BingoController(libraryLoader: () async => sampleLibrary);
   }
 
-  testWidgets('starts with empty onboarding showing player controls', (
+  testWidgets('starts with empty onboarding and BINGO letter dock', (
     WidgetTester tester,
   ) async {
     final BingoController controller = buildController();
@@ -48,8 +48,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Select Your Cartelas'), findsOneWidget);
-    expect(find.text('Add Cards'), findsOneWidget);
-    expect(find.text('New Round'), findsOneWidget);
+    expect(find.text('Add Bingo Card(s)'), findsOneWidget);
+    for (final String letter in <String>['B', 'I', 'N', 'G', 'O']) {
+      expect(
+        find.byKey(ValueKey<String>('letter-mark-$letter')),
+        findsOneWidget,
+      );
+    }
+    expect(find.text('1–15'), findsOneWidget);
+    expect(find.text('61–75'), findsOneWidget);
   });
 
   testWidgets(
@@ -170,10 +177,12 @@ void main() {
     await tester.pumpWidget(HaregBingoApp(controller: controller));
     await tester.pumpAndSettle();
 
-    // Both sample cards contain the number 7.
-    await tester.tap(find.text('Mark #'));
+    // Both sample cards contain the number 7 in the B column.
+    await tester.tap(find.byKey(const ValueKey<String>('letter-mark-B')));
     await tester.pumpAndSettle();
-    expect(find.text('Quick Mark (1–75)'), findsOneWidget);
+    expect(find.text('B Numbers'), findsOneWidget);
+    expect(find.byType(FilterChip), findsNWidgets(15));
+    expect(find.widgetWithText(FilterChip, '16'), findsNothing);
 
     final Finder sevenChip = find.widgetWithText(FilterChip, '7');
     expect(sevenChip, findsOneWidget);
@@ -193,6 +202,25 @@ void main() {
     expect(controller.marksFor(2), isNot(contains(5)));
   });
 
+  testWidgets('each BINGO letter opens only its own number range', (
+    WidgetTester tester,
+  ) async {
+    final BingoController controller = buildController();
+    await controller.loadState();
+    await controller.addCartelas(<int>[20000]);
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey<String>('letter-mark-O')));
+    await tester.pumpAndSettle();
+    expect(find.text('O Numbers'), findsOneWidget);
+    expect(find.byType(FilterChip), findsNWidgets(15));
+    expect(find.widgetWithText(FilterChip, '61'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, '75'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, '60'), findsNothing);
+  });
+
   testWidgets('Quick Mark prompts to add cards when none are active', (
     WidgetTester tester,
   ) async {
@@ -202,13 +230,11 @@ void main() {
     await tester.pumpWidget(HaregBingoApp(controller: controller));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.more_vert_rounded));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Quick mark (1–75)'));
+    await tester.tap(find.byKey(const ValueKey<String>('letter-mark-N')));
     await tester.pumpAndSettle();
 
     expect(find.text('Add bingo cards first'), findsOneWidget);
-    expect(find.text('Quick Mark (1–75)'), findsNothing);
+    expect(find.text('N Numbers'), findsNothing);
   });
 
   testWidgets('menu omits QR and font size, and offers Reset Game', (
@@ -226,7 +252,7 @@ void main() {
     expect(find.text('Card numbers QR'), findsNothing);
     expect(find.text('Card number font size'), findsNothing);
     expect(find.text('Reset game'), findsOneWidget);
-    expect(find.text('Quick mark (1–75)'), findsOneWidget);
+    expect(find.text('Quick mark (1–75)'), findsNothing);
   });
 
   testWidgets('Reset Game clears marks from the menu', (

@@ -60,6 +60,7 @@
   "done": "ተወዲኡ",
   "quickMarkTitle": "ቅልጡፍ ምልክት (1–75)",
   "quickMarkHint": "ኣብ ኩሎም ዝተመርጹ ካርቴላታት ንምልክት ምግባር ወይ ንምእላይ ዝኾነ ቁጽሪ ተንክፍ።",
+  "letterNumbersTitle": "{letter} ቁጽርታት",
 
   "addedCount": "{count, plural, =1{1 ካርቴላ ተወሲኹ} other{{count} ካርቴላታት ተወሲኾም}}",
   "alreadyActive": "{count, plural, =1{1 ድሮ ንጡፍ እዩ} other{{count} ድሮ ንጡፋት እዮም}}",

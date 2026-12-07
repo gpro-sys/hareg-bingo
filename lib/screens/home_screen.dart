@@ -12,17 +12,10 @@ import '../logic/game_engine.dart';
 import '../models/bingo_card.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bingo_card_widget.dart';
-import '../widgets/caller_console.dart';
+import '../widgets/letter_mark_bar.dart';
 import '../widgets/number_pad_sheet.dart';
 
-enum _MenuAction {
-  addCards,
-  quickMark,
-  resetGame,
-  markingColor,
-  language,
-  deleteAll,
-}
+enum _MenuAction { addCards, resetGame, markingColor, language, deleteAll }
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, this.controller});
@@ -116,18 +109,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _confirmResetRound() async {
-    if (!_controller.hasRoundProgress) {
-      return;
-    }
-    if (await showConfirmNewRound(context) && mounted) {
-      await _controller.resetRound();
-      if (mounted) {
-        _showSnack(AppLocalizations.of(context).newRoundReset);
-      }
-    }
-  }
-
   Future<void> _confirmResetGame() async {
     if (await showConfirmResetGame(context) && mounted) {
       await _controller.resetRound();
@@ -168,14 +149,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // ---------------------------- Quick Mark --------------------------------
 
-  Future<void> _showQuickMarkSheet() async {
+  Future<void> _showLetterMarkSheet(BingoLetter letter) async {
     if (_controller.cards.isEmpty) {
       _showSnack(AppLocalizations.of(context).addCardsFirst);
       return;
     }
-    await showQuickNumberBoardSheet(
+    await showLetterNumbersSheet(
       context,
       controller: _controller,
+      letter: letter,
       onNumberToggled: (ToggleNumberResult result) =>
           _announceWins(result.newWins),
     );
@@ -513,8 +495,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   switch (action) {
                     case _MenuAction.addCards:
                       _showAddCardModal();
-                    case _MenuAction.quickMark:
-                      _showQuickMarkSheet();
                     case _MenuAction.resetGame:
                       _confirmResetGame();
                     case _MenuAction.markingColor:
@@ -534,15 +514,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           contentPadding: EdgeInsets.zero,
                           leading: const Icon(Icons.add_card_outlined),
                           title: Text(l10n.menuAddCards),
-                        ),
-                      ),
-                      PopupMenuItem<_MenuAction>(
-                        value: _MenuAction.quickMark,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.dialpad_rounded),
-                          title: Text(l10n.menuQuickMark),
                         ),
                       ),
                       PopupMenuItem<_MenuAction>(
@@ -594,12 +565,9 @@ class _HomeScreenState extends State<HomeScreen> {
               Expanded(child: _buildBody(context, cards)),
             ],
           ),
-          bottomNavigationBar: PlayerBottomBar(
+          bottomNavigationBar: BingoLetterBar(
             hasCards: cards.isNotEmpty,
-            hasRoundProgress: _controller.hasRoundProgress,
-            onAddCards: _showAddCardModal,
-            onQuickMark: _showQuickMarkSheet,
-            onResetRound: _confirmResetRound,
+            onLetterTap: _showLetterMarkSheet,
           ),
         );
       },
