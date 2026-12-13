@@ -86,7 +86,21 @@
   "addCardHint": "ለምሳሌ 12 ወይም 40-68",
   "addCardLabel": "የካርቴላ ቁጥር(ቁጥሮች)",
   "addCardError": "ትክክለኛ የካርቴላ ቁጥሮች ወይም ክልሎች (1–20000) ያስገቡ",
-  "addCardHelp": "ከ1 እስከ 20000 ያለ ማንኛውም ካርቴላ በክፍተት፣ በኮማ ወይም በክልል ተለይቶ ሊዘረዘር ይችላል።",
+  "addCardHelp": "በእያንዳንዱ መስክር አንድ ካርቴላ ወይም ክልል ያስገቡ። ከ1 እስከ 20000 ያለ ማንኛውም ካርቴላ።",
+  "cartelaRowLabel": "ካርቴላ {index}",
+  "@cartelaRowLabel": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "cartelaSummary": "ካርቴላዎች፡ {count} · ቁጥሮች፡ {numbers}",
+  "@cartelaSummary": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "numbers": { "type": "int" }
+    }
+  },
+  "removeCartelaRow": "ይህን የካርቴላ ረድፍ አስወግድ",
 
   "deleteCardTitle": "ካርድ ይሰረዝ?",
   "deleteCardBody": "ካርቴላ ቁጥር {cartelaNo} ከዚህ ጨዋታ ይወገዳል።",

@@ -163,7 +163,21 @@
   "addCardHint": "e.g. 12 or 40-68",
   "addCardLabel": "Cartela number(s)",
   "addCardError": "Enter valid cartela numbers or ranges (1–20000)",
-  "addCardHelp": "Any cartela from 1 to 20000 can be listed, separated by spaces, commas or ranges.",
+  "addCardHelp": "Enter one cartela or range per field. Any cartela from 1 to 20000.",
+  "cartelaRowLabel": "Cartela {index}",
+  "@cartelaRowLabel": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "cartelaSummary": "Cartelas: {count} · Numbers: {numbers}",
+  "@cartelaSummary": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "numbers": { "type": "int" }
+    }
+  },
+  "removeCartelaRow": "Remove this cartela row",
 
   "deleteCardTitle": "Delete Card?",
   "deleteCardBody": "Cartela No. {cartelaNo} will be removed from this game.",

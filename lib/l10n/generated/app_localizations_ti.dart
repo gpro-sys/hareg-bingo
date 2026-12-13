@@ -302,7 +302,20 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get addCardHelp =>
-      'ዝኾነ ካርቴላ ካብ 1 ክሳብ 20000 ብክፍተት፣ ብኮማ ወይ ብገደብ ተፈላልዩ ክዝረዝር ይኽእል።';
+      'ኣብ ነፍሲ ወከፍ መስክር ሓደ ካርቴላ ወይ ገደብ ኣእቱ። ዝኾነ ካርቴላ ካብ 1 ክሳብ 20000።';
+
+  @override
+  String cartelaRowLabel(int index) {
+    return 'ካርቴላ $index';
+  }
+
+  @override
+  String cartelaSummary(int count, int numbers) {
+    return 'ካርቴላታት፡ $count · ቁጽርታት፡ $numbers';
+  }
+
+  @override
+  String get removeCartelaRow => 'እዚ መስርዕ ካርቴላ ኣወግድ';
 
   @override
   String get deleteCardTitle => 'ካርድ ይስረዝ?';

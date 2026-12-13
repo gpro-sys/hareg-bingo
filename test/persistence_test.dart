@@ -25,13 +25,11 @@ void main() {
       expect(cards!.last.cartelaNo, 20000);
     });
 
-    test('every card carries the FREE centre and valid BINGO columns',
-        () {
+    test('every card carries the FREE centre and valid BINGO columns', () {
       final List<BingoCard> library = cards!;
       for (final BingoCard card in library) {
         expect(card.numbers, hasLength(25));
-        expect(card.numbers[BingoCard.freeCellIndex],
-            BingoCard.freeCellValue);
+        expect(card.numbers[BingoCard.freeCellIndex], BingoCard.freeCellValue);
         for (int column = 0; column < 5; column++) {
           final List<int> cells = BingoCard.columnIndexes[column];
           final int low = column * 15 + 1;
@@ -41,8 +39,11 @@ void main() {
           ];
           expect(values, hasLength(column == 2 ? 4 : 5));
           for (final int value in values) {
-            expect(value, inInclusiveRange(low, low + 14),
-                reason: 'card ${card.cartelaNo} column $column');
+            expect(
+              value,
+              inInclusiveRange(low, low + 14),
+              reason: 'card ${card.cartelaNo} column $column',
+            );
           }
         }
       }
@@ -82,6 +83,47 @@ void main() {
       expect(parseCartelaInput('0'), isNull);
       expect(parseCartelaInput('20001'), isNull);
       expect(parseCartelaInput('9-3'), isNull);
+    });
+  });
+
+  group('parseCartelaRows', () {
+    test('merges rows, ignores blanks, and de-duplicates', () {
+      final CartelaRowsResult result = parseCartelaRows(<String>[
+        '12',
+        '',
+        '15',
+        '12',
+        '40-42',
+        '   ',
+      ]);
+
+      expect(result.values, <int>[12, 15, 40, 41, 42]);
+      expect(result.invalidIndexes, isEmpty);
+      expect(result.enteredCount, 4);
+      expect(result.hasInvalidRows, isFalse);
+    });
+
+    test('reports invalid rows by their original index', () {
+      final CartelaRowsResult result = parseCartelaRows(<String>[
+        '12',
+        '9-3',
+        '',
+        'abc',
+        '20001',
+      ]);
+
+      expect(result.invalidIndexes, <int>{1, 3, 4});
+      expect(result.values, <int>[12]);
+      expect(result.enteredCount, 4);
+      expect(result.hasInvalidRows, isTrue);
+    });
+
+    test('all-empty rows produce no values and no errors', () {
+      final CartelaRowsResult result = parseCartelaRows(<String>['', '  ']);
+
+      expect(result.values, isEmpty);
+      expect(result.invalidIndexes, isEmpty);
+      expect(result.enteredCount, 0);
     });
   });
 

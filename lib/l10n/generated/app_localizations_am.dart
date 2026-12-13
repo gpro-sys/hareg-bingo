@@ -302,7 +302,20 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get addCardHelp =>
-      'ከ1 እስከ 20000 ያለ ማንኛውም ካርቴላ በክፍተት፣ በኮማ ወይም በክልል ተለይቶ ሊዘረዘር ይችላል።';
+      'በእያንዳንዱ መስክር አንድ ካርቴላ ወይም ክልል ያስገቡ። ከ1 እስከ 20000 ያለ ማንኛውም ካርቴላ።';
+
+  @override
+  String cartelaRowLabel(int index) {
+    return 'ካርቴላ $index';
+  }
+
+  @override
+  String cartelaSummary(int count, int numbers) {
+    return 'ካርቴላዎች፡ $count · ቁጥሮች፡ $numbers';
+  }
+
+  @override
+  String get removeCartelaRow => 'ይህን የካርቴላ ረድፍ አስወግድ';
 
   @override
   String get deleteCardTitle => 'ካርድ ይሰረዝ?';

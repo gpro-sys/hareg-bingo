@@ -86,7 +86,21 @@
   "addCardHint": "ኣብነት 12 ወይ 40-68",
   "addCardLabel": "ቁጽሪ ካርቴላ(ታት)",
   "addCardError": "ቅኑዕ ቁጽርታት ወይ ገደባት ካርቴላ (1–20000) ኣእቱ",
-  "addCardHelp": "ዝኾነ ካርቴላ ካብ 1 ክሳብ 20000 ብክፍተት፣ ብኮማ ወይ ብገደብ ተፈላልዩ ክዝረዝር ይኽእል።",
+  "addCardHelp": "ኣብ ነፍሲ ወከፍ መስክር ሓደ ካርቴላ ወይ ገደብ ኣእቱ። ዝኾነ ካርቴላ ካብ 1 ክሳብ 20000።",
+  "cartelaRowLabel": "ካርቴላ {index}",
+  "@cartelaRowLabel": {
+    "placeholders": {
+      "index": { "type": "int" }
+    }
+  },
+  "cartelaSummary": "ካርቴላታት፡ {count} · ቁጽርታት፡ {numbers}",
+  "@cartelaSummary": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "numbers": { "type": "int" }
+    }
+  },
+  "removeCartelaRow": "እዚ መስርዕ ካርቴላ ኣወግድ",
 
   "deleteCardTitle": "ካርድ ይስረዝ?",
   "deleteCardBody": "ካርቴላ ቁጽሪ {cartelaNo} ካብዚ ጸወታ ይኣልይ።",

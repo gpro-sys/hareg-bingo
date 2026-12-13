@@ -571,8 +571,26 @@ abstract class AppLocalizations {
   /// No description provided for @addCardHelp.
   ///
   /// In en, this message translates to:
-  /// **'Any cartela from 1 to 20000 can be listed, separated by spaces, commas or ranges.'**
+  /// **'Enter one cartela or range per field. Any cartela from 1 to 20000.'**
   String get addCardHelp;
+
+  /// No description provided for @cartelaRowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cartela {index}'**
+  String cartelaRowLabel(int index);
+
+  /// No description provided for @cartelaSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Cartelas: {count} · Numbers: {numbers}'**
+  String cartelaSummary(int count, int numbers);
+
+  /// No description provided for @removeCartelaRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this cartela row'**
+  String get removeCartelaRow;
 
   /// No description provided for @deleteCardTitle.
   ///

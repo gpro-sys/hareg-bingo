@@ -302,7 +302,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addCardHelp =>
-      'Any cartela from 1 to 20000 can be listed, separated by spaces, commas or ranges.';
+      'Enter one cartela or range per field. Any cartela from 1 to 20000.';
+
+  @override
+  String cartelaRowLabel(int index) {
+    return 'Cartela $index';
+  }
+
+  @override
+  String cartelaSummary(int count, int numbers) {
+    return 'Cartelas: $count · Numbers: $numbers';
+  }
+
+  @override
+  String get removeCartelaRow => 'Remove this cartela row';
 
   @override
   String get deleteCardTitle => 'Delete Card?';
