@@ -147,6 +147,10 @@ class BingoController extends ChangeNotifier {
   List<int> winningCellsFor(int cartelaNo) =>
       _winningCells[cartelaNo] ?? const <int>[];
 
+  /// Cartela numbers that currently complete at least one selected pattern.
+  List<int> get winningCartelaNumbers =>
+      _winningCells.keys.toList(growable: false)..sort();
+
   // ------------------------------ Load / Save -----------------------------
 
   /// Restores persisted cards, marks, caller history, and user preferences.

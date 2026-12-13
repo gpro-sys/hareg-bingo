@@ -131,6 +131,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeDark => 'Dark';
 
   @override
+  String get moreTitle => 'More options';
+
+  @override
+  String get sectionGame => 'Game';
+
+  @override
+  String get sectionAppearance => 'Appearance';
+
+  @override
+  String get sectionDanger => 'Danger zone';
+
+  @override
+  String get longPressRemoveHint => 'Long-press a cartela to remove it.';
+
+  @override
+  String get sortChipNone => 'Sort';
+
+  @override
+  String sortChipOne(String label) {
+    return 'Sort: $label';
+  }
+
+  @override
+  String sortChipMany(int count) {
+    return 'Sort: $count rules';
+  }
+
+  @override
+  String get clearSort => 'Clear sort';
+
+  @override
   String get selectWinPattern => 'Select win pattern';
 
   @override
@@ -152,6 +183,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String winningCount(int count) {
     return '$count Winning';
+  }
+
+  @override
+  String nearWinCount(int count) {
+    return 'Near win: $count';
   }
 
   @override

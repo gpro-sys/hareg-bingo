@@ -4,6 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../controllers/bingo_controller.dart';
 import '../dialogs/add_card_dialog.dart';
@@ -207,6 +208,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final Set<SortCondition>? selected =
         await showModalBottomSheet<Set<SortCondition>>(
           context: context,
+          showDragHandle: true,
+          isScrollControlled: true,
           builder: (BuildContext context) {
             return StatefulBuilder(
               builder:
@@ -216,8 +219,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ) {
                     final AppLocalizations l10n = AppLocalizations.of(context);
                     return SafeArea(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -464,6 +467,148 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  Future<void> _showMoreSheet() async {
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final _MenuAction? action = await showModalBottomSheet<_MenuAction>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (BuildContext context) {
+        final ColorScheme scheme = Theme.of(context).colorScheme;
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                  child: Text(
+                    l10n.moreTitle,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                _moreSectionHeader(context, l10n.sectionGame),
+                ListTile(
+                  leading: const Icon(Icons.add_card_outlined),
+                  title: Text(l10n.menuAddCards),
+                  onTap: () => Navigator.of(context).pop(_MenuAction.addCards),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.restart_alt_rounded),
+                  title: Text(l10n.menuResetGame),
+                  onTap: () => Navigator.of(context).pop(_MenuAction.resetGame),
+                ),
+                _moreSectionHeader(context, l10n.sectionAppearance),
+                ListTile(
+                  leading: const Icon(Icons.palette_outlined),
+                  title: Text(l10n.menuMarkingColor),
+                  trailing: Container(
+                    width: 18,
+                    height: 18,
+                    decoration: BoxDecoration(
+                      color: _controller.markingColor,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: scheme.outlineVariant),
+                    ),
+                  ),
+                  onTap: () =>
+                      Navigator.of(context).pop(_MenuAction.markingColor),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.translate_rounded),
+                  title: Text(l10n.menuLanguage),
+                  trailing: Text(
+                    languageName(l10n, _controller.languageCode),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  onTap: () => Navigator.of(context).pop(_MenuAction.language),
+                ),
+                ListTile(
+                  leading: const Icon(Icons.dark_mode_outlined),
+                  title: Text(l10n.menuTheme),
+                  trailing: Text(
+                    _themeLabel(l10n, _controller.themeModeCode),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  onTap: () => Navigator.of(context).pop(_MenuAction.theme),
+                ),
+                _moreSectionHeader(context, l10n.sectionDanger, danger: true),
+                ListTile(
+                  leading: Icon(
+                    Icons.delete_sweep_outlined,
+                    color: scheme.error,
+                  ),
+                  title: Text(
+                    l10n.menuDeleteAll,
+                    style: TextStyle(
+                      color: scheme.error,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  onTap: () => Navigator.of(context).pop(_MenuAction.deleteAll),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                  child: Text(
+                    l10n.longPressRemoveHint,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (action == null || !mounted) {
+      return;
+    }
+    switch (action) {
+      case _MenuAction.addCards:
+        _showAddCardModal();
+      case _MenuAction.resetGame:
+        _confirmResetGame();
+      case _MenuAction.markingColor:
+        _showMarkingColorDialog();
+      case _MenuAction.language:
+        _showLanguageDialog();
+      case _MenuAction.theme:
+        _showThemeDialog();
+      case _MenuAction.deleteAll:
+        _confirmDeleteAll();
+    }
+  }
+
+  Widget _moreSectionHeader(
+    BuildContext context,
+    String title, {
+    bool danger = false,
+  }) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 2),
+      child: Text(
+        title.toUpperCase(),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: danger ? scheme.error : scheme.onSurfaceVariant,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.8,
+        ),
+      ),
+    );
+  }
+
   IconData _themeIcon(String code) => switch (code) {
     'light' => Icons.light_mode_rounded,
     'dark' => Icons.dark_mode_rounded,
@@ -506,162 +651,60 @@ class _HomeScreenState extends State<HomeScreen> {
         final AppLocalizations l10n = AppLocalizations.of(context);
         final ColorScheme scheme = Theme.of(context).colorScheme;
         final List<BingoCard> cards = _controller.cards;
-        final bool hasSort = _controller.sortConditions.isNotEmpty;
+        final bool wide = MediaQuery.sizeOf(context).width >= 620;
 
         return Scaffold(
           appBar: AppBar(
             titleSpacing: 14,
             title: Row(
               children: <Widget>[
-                Container(
-                  width: 32,
-                  height: 32,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: <Color>[scheme.primary, scheme.secondary],
-                    ),
-                    borderRadius: BorderRadius.circular(9),
-                    boxShadow: <BoxShadow>[
-                      BoxShadow(
-                        color: scheme.primary.withValues(alpha: 0.35),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(
-                    Icons.grid_view_rounded,
-                    size: 18,
-                    color: scheme.onPrimary,
-                  ),
-                ),
+                _buildLogo(scheme),
                 const SizedBox(width: 10),
                 Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      Text(
-                        l10n.appTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontFamily: AppTheme.displayFont,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 22,
-                          letterSpacing: 0.4,
-                          height: 1,
-                        ),
-                      ),
-                      if (cards.isNotEmpty)
-                        Text(
-                          '${l10n.cartelaCount(cards.length)}'
-                          '${_controller.winningCardsCount > 0 ? ' · ${l10n.bingoCount(_controller.winningCardsCount)}' : ''}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: _controller.winningCardsCount > 0
-                                    ? AppTheme.winAccent
-                                    : scheme.onSurfaceVariant,
-                                fontWeight: FontWeight.w600,
-                              ),
-                        ),
-                    ],
+                  child: Text(
+                    l10n.appTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontFamily: AppTheme.displayFont,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 22,
+                      letterSpacing: 0.4,
+                      height: 1,
+                    ),
                   ),
                 ),
               ],
             ),
             actions: <Widget>[
-              IconButton(
-                tooltip: l10n.tooltipSortingMode,
-                onPressed: _showSortingModeDialog,
-                icon: Badge(
-                  isLabelVisible: hasSort,
-                  label: Text('${_controller.sortConditions.length}'),
-                  child: const Icon(Icons.sort_rounded),
+              if (wide)
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: FilledButton.icon(
+                    onPressed: _showAddCardModal,
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: Text(l10n.addCardsShort),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 38),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      visualDensity: VisualDensity.compact,
+                      textStyle: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13.5,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                IconButton(
+                  tooltip: l10n.addCardsShort,
+                  onPressed: _showAddCardModal,
+                  icon: const Icon(Icons.add_card_outlined),
                 ),
-              ),
-              PopupMenuButton<_MenuAction>(
+              IconButton(
                 tooltip: l10n.tooltipMoreOptions,
+                onPressed: _showMoreSheet,
                 icon: const Icon(Icons.more_vert_rounded),
-                onSelected: (_MenuAction action) {
-                  switch (action) {
-                    case _MenuAction.addCards:
-                      _showAddCardModal();
-                    case _MenuAction.resetGame:
-                      _confirmResetGame();
-                    case _MenuAction.markingColor:
-                      _showMarkingColorDialog();
-                    case _MenuAction.language:
-                      _showLanguageDialog();
-                    case _MenuAction.theme:
-                      _showThemeDialog();
-                    case _MenuAction.deleteAll:
-                      _confirmDeleteAll();
-                  }
-                },
-                itemBuilder: (BuildContext context) =>
-                    <PopupMenuEntry<_MenuAction>>[
-                      PopupMenuItem<_MenuAction>(
-                        value: _MenuAction.addCards,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.add_card_outlined),
-                          title: Text(l10n.menuAddCards),
-                        ),
-                      ),
-                      PopupMenuItem<_MenuAction>(
-                        value: _MenuAction.resetGame,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.restart_alt_rounded),
-                          title: Text(l10n.menuResetGame),
-                        ),
-                      ),
-                      const PopupMenuDivider(),
-                      PopupMenuItem<_MenuAction>(
-                        value: _MenuAction.markingColor,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.palette_outlined),
-                          title: Text(l10n.menuMarkingColor),
-                        ),
-                      ),
-                      PopupMenuItem<_MenuAction>(
-                        value: _MenuAction.language,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.translate_rounded),
-                          title: Text(l10n.menuLanguage),
-                        ),
-                      ),
-                      PopupMenuItem<_MenuAction>(
-                        value: _MenuAction.theme,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.dark_mode_outlined),
-                          title: Text(l10n.menuTheme),
-                        ),
-                      ),
-                      PopupMenuItem<_MenuAction>(
-                        value: _MenuAction.deleteAll,
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.delete_sweep_outlined),
-                          title: Text(l10n.menuDeleteAll),
-                        ),
-                      ),
-                    ],
               ),
             ],
           ),
@@ -691,14 +734,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              Column(
-                children: <Widget>[
-                  _buildStatusStrip(context, scheme),
-                  if (_controller.isLoadingLibrary)
-                    const LinearProgressIndicator(minHeight: 2),
-                  Expanded(child: _buildBody(context, cards)),
-                ],
-              ),
+              _buildScrollBody(context, cards),
             ],
           ),
           bottomNavigationBar: BingoLetterBar(
@@ -711,10 +747,33 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildStatusStrip(BuildContext context, ColorScheme scheme) {
+  Widget _buildLogo(ColorScheme scheme) {
+    return Container(
+      width: 32,
+      height: 32,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[scheme.primary, scheme.secondary],
+        ),
+        borderRadius: BorderRadius.circular(9),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: scheme.primary.withValues(alpha: 0.35),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      alignment: Alignment.center,
+      child: Icon(Icons.grid_view_rounded, size: 18, color: scheme.onPrimary),
+    );
+  }
+
+  Widget _buildSessionBar(BuildContext context, ColorScheme scheme) {
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final ThemeData theme = Theme.of(context);
-    final bool isDark = theme.brightness == Brightness.dark;
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final List<GameMode> modes = _controller.selectedModes;
     final bool hasMode = modes.isNotEmpty;
     final String modeText = !hasMode
@@ -723,6 +782,8 @@ class _HomeScreenState extends State<HomeScreen> {
         ? modes.first.localizedLabel(l10n)
         : l10n.winPatternsCount(modes.length);
     final bool hasWins = _controller.winningCardsCount > 0;
+    final int nearWinCount = _nearWinCount();
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
@@ -736,10 +797,15 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
-      child: Row(
-        children: <Widget>[
-          Flexible(
-            child: ActionChip(
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: <Widget>[
+            if (_controller.cards.isNotEmpty) ...<Widget>[
+              _buildCountPill(context, scheme, l10n),
+              const SizedBox(width: 8),
+            ],
+            ActionChip(
               avatar: Icon(
                 hasMode ? Icons.emoji_events_outlined : Icons.tune_rounded,
                 size: 16,
@@ -747,8 +813,6 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               label: Text(
                 modeText,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
@@ -768,59 +832,239 @@ class _HomeScreenState extends State<HomeScreen> {
               visualDensity: VisualDensity.compact,
               onPressed: _showGameTypeSheet,
             ),
+            const SizedBox(width: 8),
+            _buildSortChip(context, scheme, l10n),
+            if (hasWins) ...<Widget>[
+              const SizedBox(width: 8),
+              _buildWinBadge(context, l10n),
+            ] else if (nearWinCount > 0) ...<Widget>[
+              const SizedBox(width: 8),
+              _buildNearWinBadge(context, l10n, nearWinCount),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCountPill(
+    BuildContext context,
+    ColorScheme scheme,
+    AppLocalizations l10n,
+  ) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: isDark
+            ? Colors.white.withValues(alpha: 0.10)
+            : Colors.white.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.16)
+              : const Color(0xFFD9CCF5),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(
+            Icons.grid_view_rounded,
+            size: 14,
+            color: scheme.onSurfaceVariant,
           ),
-          const SizedBox(width: 8),
-          if (hasWins)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: <Color>[Color(0xFFFFE07A), AppTheme.winGoldBorder],
-                ),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFF3B2A00), width: 1),
-                boxShadow: <BoxShadow>[
-                  BoxShadow(
-                    color: AppTheme.winGoldBorder.withValues(alpha: 0.5),
-                    blurRadius: 10,
-                  ),
-                ],
-              ),
-              child: Text(
-                l10n.winningCount(_controller.winningCardsCount),
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF3A2800),
-                ),
-              ),
-            )
-          else if (_controller.cards.isNotEmpty)
-            Flexible(
-              child: Text(
-                l10n.syncedTap,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: isDark
-                      ? Colors.white.withValues(alpha: 0.66)
-                      : AppTheme.paperMuted,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+          const SizedBox(width: 5),
+          Text(
+            l10n.cartelaCount(_controller.cards.length),
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w700,
+              color: scheme.onSurfaceVariant,
             ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildBody(BuildContext context, List<BingoCard> cards) {
-    if (cards.isEmpty) {
-      return _buildEmptyState(context);
+  Widget _buildSortChip(
+    BuildContext context,
+    ColorScheme scheme,
+    AppLocalizations l10n,
+  ) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Set<SortCondition> conditions = _controller.sortConditions;
+    final bool active = conditions.isNotEmpty;
+    final String label = !active
+        ? l10n.sortChipNone
+        : conditions.length == 1
+        ? l10n.sortChipOne(conditions.first.localizedLabel(l10n))
+        : l10n.sortChipMany(conditions.length);
+    final Color background = isDark
+        ? Colors.white.withValues(alpha: 0.10)
+        : Colors.white.withValues(alpha: 0.85);
+    final BorderSide side = BorderSide(
+      color: isDark
+          ? Colors.white.withValues(alpha: 0.16)
+          : const Color(0xFFD9CCF5),
+    );
+    final TextStyle textStyle = TextStyle(
+      fontSize: 12.5,
+      fontWeight: FontWeight.w700,
+      color: active ? scheme.primary : scheme.onSurfaceVariant,
+    );
+
+    if (!active) {
+      return ActionChip(
+        avatar: Icon(
+          Icons.sort_rounded,
+          size: 16,
+          color: scheme.onSurfaceVariant,
+        ),
+        label: Text(label, style: textStyle),
+        backgroundColor: background,
+        side: side,
+        visualDensity: VisualDensity.compact,
+        onPressed: _showSortingModeDialog,
+      );
     }
 
+    return InputChip(
+      avatar: Icon(Icons.sort_rounded, size: 16, color: scheme.primary),
+      label: Text(label, style: textStyle),
+      backgroundColor: background,
+      side: side,
+      visualDensity: VisualDensity.compact,
+      onPressed: _showSortingModeDialog,
+      onDeleted: _clearSortConditions,
+      deleteIcon: const Icon(Icons.close_rounded, size: 15),
+      deleteButtonTooltipMessage: l10n.clearSort,
+    );
+  }
+
+  Widget _buildWinBadge(BuildContext context, AppLocalizations l10n) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: _showWinningCelebration,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: <Color>[Color(0xFFFFE07A), AppTheme.winGoldBorder],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: const Color(0xFF3B2A00), width: 1),
+            boxShadow: <BoxShadow>[
+              BoxShadow(
+                color: AppTheme.winGoldBorder.withValues(alpha: 0.5),
+                blurRadius: 10,
+              ),
+            ],
+          ),
+          child: Text(
+            l10n.winningCount(_controller.winningCardsCount),
+            style: const TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w900,
+              color: Color(0xFF3A2800),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNearWinBadge(
+    BuildContext context,
+    AppLocalizations l10n,
+    int count,
+  ) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: isDark
+            ? const Color(0xFF2B1D00).withValues(alpha: 0.9)
+            : const Color(0xFFFFF4D6),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppTheme.winAccent.withValues(alpha: 0.5)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: <Widget>[
+          Icon(
+            Icons.bolt_rounded,
+            size: 14,
+            color: isDark ? const Color(0xFFFFD76A) : const Color(0xFF8A5A00),
+          ),
+          const SizedBox(width: 3),
+          Text(
+            l10n.nearWinCount(count),
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: isDark ? const Color(0xFFFFD76A) : const Color(0xFF6B4A00),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  int _nearWinCount() {
+    if (_controller.selectedModes.isEmpty) {
+      return 0;
+    }
+    int count = 0;
+    for (final BingoCard card in _controller.cards) {
+      if (_controller.winningCellsFor(card.cartelaNo).isNotEmpty) {
+        continue;
+      }
+      final int distance = _controller.distanceToGame(card);
+      if (distance > 0 && distance <= 3) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  Future<void> _clearSortConditions() async {
+    await _controller.applySortConditions(<SortCondition>{});
+  }
+
+  void _showWinningCelebration() {
+    final List<int> winners = _controller.winningCartelaNumbers;
+    if (winners.isEmpty || !mounted) {
+      return;
+    }
+    final AppLocalizations l10n = AppLocalizations.of(context);
+    final String patterns = _controller.selectedModes
+        .map((GameMode mode) => mode.localizedLabel(l10n))
+        .toSet()
+        .join(', ');
+    final String detail = winners.length == 1
+        ? '${l10n.cartelaHeader('${winners.first}')}'
+              '${patterns.isEmpty ? '' : '\n$patterns'}'
+        : l10n.bingoMulti(
+            winners.length,
+            winners.map((int n) => '#$n').join(', '),
+          );
+    unawaited(
+      showBingoCelebration(
+        context,
+        headline: '${l10n.bingo}!',
+        detail: detail,
+        hint: l10n.celebrationTapHint,
+      ),
+    );
+  }
+
+  Widget _buildScrollBody(BuildContext context, List<BingoCard> cards) {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double width = constraints.maxWidth;
@@ -837,7 +1081,8 @@ class _HomeScreenState extends State<HomeScreen> {
         // square 5x5 grid + fixed header (30) + letter strip + gaps + border.
         final double mainAxisExtent = cardWidth + (compact ? 65 : 73);
 
-        // Key forces GridView rebuild when sort conditions or font size change.
+        // Key forces the grid to rebuild when sort conditions or font size
+        // change, while the session bar scrolls away naturally above it.
         final Object gridKey = Object.hash(
           _controller.sortConditions.length,
           _controller.sortConditions.map((c) => c.index).toList(),
@@ -845,60 +1090,93 @@ class _HomeScreenState extends State<HomeScreen> {
         );
         final bool hasMode = _controller.selectedModes.isNotEmpty;
 
-        return GridView.builder(
-          key: ValueKey<Object>(gridKey),
-          padding: EdgeInsets.fromLTRB(
-            horizontalPadding,
-            12,
-            horizontalPadding,
-            20,
-          ),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: crossAxisCount,
-            crossAxisSpacing: spacing,
-            mainAxisSpacing: spacing,
-            mainAxisExtent: mainAxisExtent,
-          ),
-          // Lets the sliver move existing card elements when mark-based sorting
-          // reorders the list, instead of matching children by index only.
-          findChildIndexCallback: (Key key) {
-            if (key is! ValueKey<int>) {
-              return null;
-            }
-            final int index = cards.indexWhere(
-              (BingoCard card) => card.cartelaNo == key.value,
-            );
-            return index < 0 ? null : index;
-          },
-          itemCount: cards.length,
-          itemBuilder: (BuildContext context, int index) {
-            final BingoCard card = cards[index];
-            final AppLocalizations l10n = AppLocalizations.of(context);
-            final bool hasWin = _controller
-                .winningCellsFor(card.cartelaNo)
-                .isNotEmpty;
-            final int distance = hasMode ? _controller.distanceToGame(card) : 0;
-            final bool nearWin =
-                hasMode && !hasWin && distance > 0 && distance <= 3;
-            final String statText = hasWin
-                ? l10n.bingo
-                : nearWin
-                ? l10n.toGo(distance)
-                : '${_controller.markedCount(card)}/24';
-            return BingoCardWidget(
-              key: ValueKey<int>(card.cartelaNo),
-              card: card,
-              marked: _controller.marksFor(card.cartelaNo),
-              numberFontSize: _controller.cardNumberFontSize,
-              markingColor: _controller.markingColor,
-              winningCells: _controller.winningCellsFor(card.cartelaNo),
-              statText: statText,
-              nearWin: nearWin,
-              compact: compact,
-              onCellTap: (int cellIndex) => _onCellTap(card, cellIndex),
-              onDelete: () => _confirmDeleteCard(card),
-            );
-          },
+        return CustomScrollView(
+          slivers: <Widget>[
+            SliverToBoxAdapter(
+              child: _buildSessionBar(context, Theme.of(context).colorScheme),
+            ),
+            if (_controller.isLoadingLibrary)
+              const SliverToBoxAdapter(
+                child: LinearProgressIndicator(minHeight: 2),
+              ),
+            if (cards.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: _buildEmptyState(context),
+              )
+            else
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  horizontalPadding,
+                  12,
+                  horizontalPadding,
+                  20,
+                ),
+                sliver: SliverGrid(
+                  key: ValueKey<Object>(gridKey),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: crossAxisCount,
+                    crossAxisSpacing: spacing,
+                    mainAxisSpacing: spacing,
+                    mainAxisExtent: mainAxisExtent,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (BuildContext context, int index) {
+                      final BingoCard card = cards[index];
+                      final AppLocalizations l10n = AppLocalizations.of(
+                        context,
+                      );
+                      final bool hasWin = _controller
+                          .winningCellsFor(card.cartelaNo)
+                          .isNotEmpty;
+                      final int distance = hasMode
+                          ? _controller.distanceToGame(card)
+                          : 0;
+                      final bool nearWin =
+                          hasMode && !hasWin && distance > 0 && distance <= 3;
+                      final String statText = hasWin
+                          ? l10n.bingo
+                          : nearWin
+                          ? l10n.toGo(distance)
+                          : '${_controller.markedCount(card)}/24';
+                      return GestureDetector(
+                        onLongPress: () {
+                          HapticFeedback.mediumImpact();
+                          _confirmDeleteCard(card);
+                        },
+                        child: BingoCardWidget(
+                          key: ValueKey<int>(card.cartelaNo),
+                          card: card,
+                          marked: _controller.marksFor(card.cartelaNo),
+                          numberFontSize: _controller.cardNumberFontSize,
+                          markingColor: _controller.markingColor,
+                          winningCells: _controller.winningCellsFor(
+                            card.cartelaNo,
+                          ),
+                          statText: statText,
+                          nearWin: nearWin,
+                          compact: compact,
+                          onCellTap: (int cellIndex) =>
+                              _onCellTap(card, cellIndex),
+                        ),
+                      );
+                    },
+                    childCount: cards.length,
+                    // Lets the sliver move existing card elements when
+                    // mark-based sorting reorders the list.
+                    findChildIndexCallback: (Key key) {
+                      if (key is! ValueKey<int>) {
+                        return null;
+                      }
+                      final int index = cards.indexWhere(
+                        (BingoCard card) => card.cartelaNo == key.value,
+                      );
+                      return index < 0 ? null : index;
+                    },
+                  ),
+                ),
+              ),
+          ],
         );
       },
     );
@@ -949,8 +1227,8 @@ class _HomeScreenState extends State<HomeScreen> {
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Container(
-                  width: 72,
-                  height: 72,
+                  width: 80,
+                  height: 80,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(
@@ -969,7 +1247,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   alignment: Alignment.center,
                   child: Icon(
                     Icons.style_rounded,
-                    size: 36,
+                    size: 40,
                     color: scheme.onPrimary,
                   ),
                 ),
@@ -995,13 +1273,18 @@ class _HomeScreenState extends State<HomeScreen> {
                 SizedBox(
                   width: double.infinity,
                   child: FilledButton.icon(
+                    key: const ValueKey<String>('empty-add-cards'),
                     onPressed: _showAddCardModal,
-                    icon: const Icon(Icons.add_rounded),
+                    icon: const Icon(Icons.add_rounded, size: 20),
                     label: Text(l10n.addCardsButton),
                     style: FilledButton.styleFrom(
                       backgroundColor: scheme.primary,
                       foregroundColor: scheme.onPrimary,
-                      minimumSize: const Size(0, 50),
+                      minimumSize: const Size(0, 54),
+                      textStyle: const TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w800,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
                       ),

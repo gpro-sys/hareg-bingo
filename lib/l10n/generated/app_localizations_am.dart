@@ -131,6 +131,37 @@ class AppLocalizationsAm extends AppLocalizations {
   String get themeDark => 'ጨለማ';
 
   @override
+  String get moreTitle => 'ተጨማሪ አማራጮች';
+
+  @override
+  String get sectionGame => 'ጨዋታ';
+
+  @override
+  String get sectionAppearance => 'ገጽታ';
+
+  @override
+  String get sectionDanger => 'አደገኛ ክፍል';
+
+  @override
+  String get longPressRemoveHint => 'ካርቴላን ለማስወገድ ረጅም ጊዜ ይጫኑ።';
+
+  @override
+  String get sortChipNone => 'ደርድር';
+
+  @override
+  String sortChipOne(String label) {
+    return 'ደርድር፡ $label';
+  }
+
+  @override
+  String sortChipMany(int count) {
+    return 'ደርድር፡ $count ደንቦች';
+  }
+
+  @override
+  String get clearSort => 'ደርድርን አጽዳ';
+
+  @override
   String get selectWinPattern => 'የአሸናፊነት ንድፍ ምረጥ';
 
   @override
@@ -152,6 +183,11 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String winningCount(int count) {
     return '$count አሸናፊ';
+  }
+
+  @override
+  String nearWinCount(int count) {
+    return 'ቅርብ ድል፡ $count';
   }
 
   @override

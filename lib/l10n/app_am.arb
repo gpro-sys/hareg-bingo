@@ -43,6 +43,25 @@
   "themeSystem": "ስርዓት",
   "themeLight": "ብሩህ",
   "themeDark": "ጨለማ",
+  "moreTitle": "ተጨማሪ አማራጮች",
+  "sectionGame": "ጨዋታ",
+  "sectionAppearance": "ገጽታ",
+  "sectionDanger": "አደገኛ ክፍል",
+  "longPressRemoveHint": "ካርቴላን ለማስወገድ ረጅም ጊዜ ይጫኑ።",
+  "sortChipNone": "ደርድር",
+  "sortChipOne": "ደርድር፡ {label}",
+  "@sortChipOne": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+  "sortChipMany": "ደርድር፡ {count} ደንቦች",
+  "@sortChipMany": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "clearSort": "ደርድርን አጽዳ",
 
   "selectWinPattern": "የአሸናፊነት ንድፍ ምረጥ",
   "gameModeSheetTitle": "የአሸናፊነት ንድፎችን ምረጥ",
@@ -51,6 +70,7 @@
   "noGameDescription": "የአሸናፊነት መለያን አጥፋ",
   "noGamePattern": "የጨዋታ ንድፍ የለም",
   "winningCount": "{count} አሸናፊ",
+  "nearWinCount": "ቅርብ ድል፡ {count}",
   "winPatternsCount": "{count, plural, =1{1 የአሸናፊነት ንድፍ} other{{count} የአሸናፊነት ንድፎች}}",
   "cartelaCount": "{count, plural, =1{1 ካርቴላ} other{{count} ካርቴላዎች}}",
   "bingoCount": "{count} BINGO",

@@ -21,7 +21,6 @@ class BingoCardWidget extends StatelessWidget {
     required this.numberFontSize,
     required this.markingColor,
     this.onCellTap,
-    this.onDelete,
     this.winningCells = const <int>[],
     this.statText,
     this.cellLabel,
@@ -41,9 +40,6 @@ class BingoCardWidget extends StatelessWidget {
   final Color markingColor;
 
   final void Function(int index)? onCellTap;
-
-  /// When non-null a delete button is shown in the card header.
-  final VoidCallback? onDelete;
 
   /// Cells of the completed win pattern, highlighted with a gold border.
   final List<int> winningCells;
@@ -240,20 +236,6 @@ class BingoCardWidget extends StatelessWidget {
               ),
             ),
           ],
-          if (onDelete != null)
-            IconButton(
-              tooltip: l10n.removeCartelaTooltip(card.cartelaNo),
-              icon: const Icon(Icons.close_rounded),
-              iconSize: 18,
-              color: AppTheme.paperMuted,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
-              style: IconButton.styleFrom(
-                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-              ),
-              visualDensity: VisualDensity.compact,
-              onPressed: onDelete,
-            ),
         ],
       ),
     );

@@ -43,6 +43,25 @@
   "themeSystem": "ስርዓት",
   "themeLight": "ብሩህ",
   "themeDark": "ጸሊም",
+  "moreTitle": "ተወሳኺ ኣማራጺታት",
+  "sectionGame": "ጸወታ",
+  "sectionAppearance": "ገጽታ",
+  "sectionDanger": "ኣደጋ ዞባ",
+  "longPressRemoveHint": "ካርቴላ ንምውጋድ ነዊሕ ጠውቕ።",
+  "sortChipNone": "ምርዓድ",
+  "sortChipOne": "ምርዓድ፡ {label}",
+  "@sortChipOne": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+  "sortChipMany": "ምርዓድ፡ {count} ሕግታት",
+  "@sortChipMany": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "clearSort": "ምርዓድ ኣጽሪ",
 
   "selectWinPattern": "ንድፊ ዓወት ምረጽ",
   "gameModeSheetTitle": "ናይ ዓወት ኣብነታት ምረጽ",
@@ -51,6 +70,7 @@
   "noGameDescription": "ምልላይ ዓወት ኣጥፍእ",
   "noGamePattern": "ንድፊ ጸወታ የለን",
   "winningCount": "{count} ተዓዋቲ",
+  "nearWinCount": "ቀረባ ዓወት፡ {count}",
   "winPatternsCount": "{count, plural, =1{1 ናይ ዓወት ኣብነት} other{{count} ናይ ዓወት ኣብነታት}}",
   "cartelaCount": "{count, plural, =1{1 ካርቴላ} other{{count} ካርቴላታት}}",
   "bingoCount": "{count} BINGO",

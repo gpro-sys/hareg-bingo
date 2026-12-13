@@ -53,6 +53,25 @@
   "themeSystem": "System",
   "themeLight": "Light",
   "themeDark": "Dark",
+  "moreTitle": "More options",
+  "sectionGame": "Game",
+  "sectionAppearance": "Appearance",
+  "sectionDanger": "Danger zone",
+  "longPressRemoveHint": "Long-press a cartela to remove it.",
+  "sortChipNone": "Sort",
+  "sortChipOne": "Sort: {label}",
+  "@sortChipOne": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+  "sortChipMany": "Sort: {count} rules",
+  "@sortChipMany": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "clearSort": "Clear sort",
 
   "selectWinPattern": "Select win pattern",
   "gameModeSheetTitle": "Select Win Patterns",
@@ -62,6 +81,12 @@
   "noGamePattern": "No game pattern",
   "winningCount": "{count} Winning",
   "@winningCount": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "nearWinCount": "Near win: {count}",
+  "@nearWinCount": {
     "placeholders": {
       "count": { "type": "int" }
     }

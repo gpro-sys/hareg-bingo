@@ -334,6 +334,60 @@ abstract class AppLocalizations {
   /// **'Dark'**
   String get themeDark;
 
+  /// No description provided for @moreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get moreTitle;
+
+  /// No description provided for @sectionGame.
+  ///
+  /// In en, this message translates to:
+  /// **'Game'**
+  String get sectionGame;
+
+  /// No description provided for @sectionAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get sectionAppearance;
+
+  /// No description provided for @sectionDanger.
+  ///
+  /// In en, this message translates to:
+  /// **'Danger zone'**
+  String get sectionDanger;
+
+  /// No description provided for @longPressRemoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press a cartela to remove it.'**
+  String get longPressRemoveHint;
+
+  /// No description provided for @sortChipNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sortChipNone;
+
+  /// No description provided for @sortChipOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: {label}'**
+  String sortChipOne(String label);
+
+  /// No description provided for @sortChipMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: {count} rules'**
+  String sortChipMany(int count);
+
+  /// No description provided for @clearSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear sort'**
+  String get clearSort;
+
   /// No description provided for @selectWinPattern.
   ///
   /// In en, this message translates to:
@@ -375,6 +429,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} Winning'**
   String winningCount(int count);
+
+  /// No description provided for @nearWinCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Near win: {count}'**
+  String nearWinCount(int count);
 
   /// No description provided for @winPatternsCount.
   ///

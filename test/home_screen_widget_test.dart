@@ -322,4 +322,132 @@ void main() {
     ]);
     expect(find.text('2 Win Patterns'), findsOneWidget);
   });
+
+  testWidgets('app bar promotes Add Cards and session bar shows count', (
+    WidgetTester tester,
+  ) async {
+    final BingoController controller = buildController();
+    await controller.loadState();
+    await controller.addCartelas(<int>[20000, 2]);
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Add Cards'), findsOneWidget);
+    expect(find.text('2 cartelas'), findsOneWidget);
+    expect(find.text('Sort'), findsOneWidget);
+    expect(find.text('Select win pattern'), findsOneWidget);
+  });
+
+  testWidgets('sort chip opens the picker and can be cleared', (
+    WidgetTester tester,
+  ) async {
+    final BingoController controller = buildController();
+    await controller.loadState();
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Sort'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sorting Mode'), findsOneWidget);
+
+    await tester.tap(find.textContaining('Cartela No'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply'));
+    await tester.pumpAndSettle();
+
+    expect(controller.sortConditions, <SortCondition>{SortCondition.cartelaNo});
+    expect(find.text('Sort: Cartela No'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Clear sort'));
+    await tester.pumpAndSettle();
+
+    expect(controller.sortConditions, isEmpty);
+    expect(find.text('Sort'), findsOneWidget);
+  });
+
+  testWidgets('more sheet groups actions and shows current preferences', (
+    WidgetTester tester,
+  ) async {
+    final BingoController controller = buildController();
+    await controller.loadState();
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('More options'), findsOneWidget);
+    expect(find.text('GAME'), findsOneWidget);
+    expect(find.text('APPEARANCE'), findsOneWidget);
+    expect(find.text('DANGER ZONE'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('Add bingo card(s)'), findsOneWidget);
+  });
+
+  testWidgets('long-press a cartela opens the remove confirmation', (
+    WidgetTester tester,
+  ) async {
+    final BingoController controller = buildController();
+    await controller.loadState();
+    await controller.addCartelas(<int>[20000]);
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.byType(BingoCardWidget).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Delete Card?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('near-win count appears until the cartela wins', (
+    WidgetTester tester,
+  ) async {
+    final BingoController controller = buildController();
+    await controller.loadState();
+    await controller.setGameMode(0); // Horizontal - Any
+    await controller.addCartelas(<int>[20000]);
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    for (final String numLabel in <String>['7', '16', '31', '46']) {
+      await tester.tap(find.text(numLabel).first);
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.text('Near win: 1'), findsOneWidget);
+    expect(find.text('1 Winning'), findsNothing);
+  });
+
+  testWidgets('win badge reopens the celebration', (WidgetTester tester) async {
+    final BingoController controller = buildController();
+    await controller.loadState();
+    await controller.setGameMode(0); // Horizontal - Any
+    await controller.addCartelas(<int>[20000]);
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    for (final String numLabel in <String>['7', '16', '31', '46', '61']) {
+      await tester.tap(find.text(numLabel).first);
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.text('1 Winning'), findsOneWidget);
+
+    await tester.tap(find.text('1 Winning'));
+    await tester.pump();
+
+    expect(find.text('BINGO!'), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
 }
