@@ -244,4 +244,37 @@ void main() {
     expect(find.text('ካርቴላ 1'), findsOneWidget);
     expect(find.text('ካርቴላ 2'), findsNothing);
   });
+
+  testWidgets('stays fully visible when the keyboard is open', (
+    WidgetTester tester,
+  ) async {
+    // 900 physical px at the default device pixel ratio is a 300px keyboard.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 900);
+    addTearDown(tester.view.reset);
+
+    await _openDialog(tester, (_) {});
+
+    expect(find.text('Add Bingo Card(s)'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('cartela-input-0')),
+      findsOneWidget,
+    );
+
+    final Rect addButton = tester.getRect(
+      find.widgetWithText(FilledButton, 'Add'),
+    );
+    expect(addButton.top, greaterThan(0));
+    expect(addButton.bottom, lessThanOrEqualTo(300));
+
+    // The scrollable body must still have real height; a double-counted
+    // keyboard inset collapses it to zero and only the title peeks through.
+    final Rect scrollBody = tester.getRect(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(SingleChildScrollView),
+      ),
+    );
+    expect(scrollBody.height, greaterThan(150));
+    expect(scrollBody.bottom, lessThanOrEqualTo(300));
+  });
 }

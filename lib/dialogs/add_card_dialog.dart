@@ -316,21 +316,30 @@ class _AddCardDialogState extends State<AddCardDialog> {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final MediaQueryData media = MediaQuery.of(context);
-    final double bottomInset = media.viewInsets.bottom;
-    final double maxHeight = (media.size.height - bottomInset - 48)
-        .clamp(200.0, 640.0)
-        .toDouble();
+    // [Dialog] already adds `viewInsets` (the keyboard) to `insetPadding`, so
+    // only reserve room for the remaining space above the keyboard here.
+    final double maxHeight =
+        (media.size.height -
+                media.viewInsets.bottom -
+                media.padding.top -
+                media.padding.bottom -
+                48)
+            .clamp(120.0, 640.0)
+            .toDouble();
     final CartelaRowsResult preview = parseCartelaRows(
       _controllers.map((TextEditingController controller) => controller.text),
     );
 
     return Dialog(
-      insetPadding: EdgeInsets.fromLTRB(20, 24, 20, 24 + bottomInset),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 480, maxHeight: maxHeight),
-        child: Padding(
+        // Everything lives in one scroll view so the fields and the Add button
+        // stay reachable even on very short screens with the keyboard open.
+        child: SingleChildScrollView(
+          controller: _scrollController,
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -354,19 +363,8 @@ class _AddCardDialogState extends State<AddCardDialog> {
                 ],
               ),
               const SizedBox(height: 4),
-              Flexible(
-                child: SingleChildScrollView(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      for (int i = 0; i < _controllers.length; i++)
-                        _buildRow(context, l10n, i),
-                    ],
-                  ),
-                ),
-              ),
+              for (int i = 0; i < _controllers.length; i++)
+                _buildRow(context, l10n, i),
               if (preview.enteredCount > 0)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
