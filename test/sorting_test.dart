@@ -11,8 +11,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Builds a card whose numbers are disjoint from cards in other [group]s, so
 /// marking a value affects exactly one card in these tests.
 BingoCard _card(int cartelaNo, int group) {
-  List<int> column(int start) =>
-      <int>[start, start + 1, start + 2, start + 3, start + 4];
+  List<int> column(int start) => <int>[
+    start,
+    start + 1,
+    start + 2,
+    start + 3,
+    start + 4,
+  ];
   final List<int> b = column(1 + group * 5);
   final List<int> i = column(16 + group * 5);
   final List<int> n = column(31 + group * 5);
@@ -37,16 +42,13 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await CardStorage.setup();
-    library = <BingoCard>[
-      _card(1, 0),
-      _card(2, 1),
-      _card(3, 2),
-    ];
+    library = <BingoCard>[_card(1, 0), _card(2, 1), _card(3, 2)];
   });
 
   Future<BingoController> readyController() async {
-    final BingoController controller =
-        BingoController(libraryLoader: () async => library);
+    final BingoController controller = BingoController(
+      libraryLoader: () async => library,
+    );
     await controller.loadState();
     await controller.addCartelas(<int>[1, 2, 3]);
     return controller;
@@ -75,8 +77,11 @@ void main() {
     // Cartela 3: four of five cells in its top row -> one mark from winning.
     markAll(controller, <int>[11, 26, 41, 56]);
     expect(controller.distanceToGame(library[2]), 1);
-    expect(order(controller), <int>[3, 1, 2],
-        reason: 'Closest-to-game cartela must move to the first slot');
+    expect(
+      order(controller),
+      <int>[3, 1, 2],
+      reason: 'Closest-to-game cartela must move to the first slot',
+    );
 
     // Cartela 1 also reaches one away -> tie broken by cartela number.
     markAll(controller, <int>[1, 16, 31, 46]);
@@ -89,37 +94,63 @@ void main() {
     expect(order(controller).first, 1);
   });
 
-  test('Closest to Game re-ranks when the selected game mode changes',
-      () async {
+  test(
+    'Closest to Game re-ranks when the selected game mode changes',
+    () async {
+      final BingoController controller = await readyController();
+      await controller.setGameMode(GameMode.horizontalAny.index);
+      await controller.applySortConditions(<SortCondition>{
+        SortCondition.closestToGame,
+      });
+
+      // Cartela 3 is one away horizontally (top row).
+      markAll(controller, <int>[11, 26, 41, 56]);
+      // Cartela 1 is one away vertically (first column), not horizontally.
+      markAll(controller, <int>[1, 2, 3, 4]);
+      expect(order(controller), <int>[3, 1, 2]);
+
+      // Switching to vertical makes cartela 1 the closest.
+      await controller.setGameMode(GameMode.verticalAny.index);
+      expect(order(controller), <int>[1, 3, 2]);
+      expect(controller.distanceToGame(library[0]), 1);
+      expect(controller.distanceToGame(library[2]), 3);
+    },
+  );
+
+  test(
+    'Closest to Game falls back to most marked with no game selected',
+    () async {
+      final BingoController controller = await readyController();
+      await controller.applySortConditions(<SortCondition>{
+        SortCondition.closestToGame,
+      });
+
+      markAll(controller, <int>[11, 12, 13]);
+      expect(controller.markedCount(library[2]), 3);
+      expect(order(controller), <int>[3, 1, 2]);
+    },
+  );
+
+  test('Closest to Game is active by default', () async {
     final BingoController controller = await readyController();
     await controller.setGameMode(GameMode.horizontalAny.index);
-    await controller.applySortConditions(<SortCondition>{
+
+    expect(controller.sortConditions, <SortCondition>{
       SortCondition.closestToGame,
     });
 
-    // Cartela 3 is one away horizontally (top row).
+    // Cartela 3 reaches the top row first and must lead without any setup.
     markAll(controller, <int>[11, 26, 41, 56]);
-    // Cartela 1 is one away vertically (first column), not horizontally.
-    markAll(controller, <int>[1, 2, 3, 4]);
     expect(order(controller), <int>[3, 1, 2]);
-
-    // Switching to vertical makes cartela 1 the closest.
-    await controller.setGameMode(GameMode.verticalAny.index);
-    expect(order(controller), <int>[1, 3, 2]);
-    expect(controller.distanceToGame(library[0]), 1);
-    expect(controller.distanceToGame(library[2]), 3);
   });
 
-  test('Closest to Game falls back to most marked with no game selected',
-      () async {
+  test('An empty sort selection falls back to Closest to Game', () async {
     final BingoController controller = await readyController();
-    await controller.applySortConditions(<SortCondition>{
+    await controller.applySortConditions(<SortCondition>{});
+
+    expect(controller.sortConditions, <SortCondition>{
       SortCondition.closestToGame,
     });
-
-    markAll(controller, <int>[11, 12, 13]);
-    expect(controller.markedCount(library[2]), 3);
-    expect(order(controller), <int>[3, 1, 2]);
   });
 
   test('Least Marked still ranks by total marks', () async {
@@ -145,8 +176,9 @@ void main() {
     expect(order(controller), <int>[1, 2, 3]);
   });
 
-  testWidgets('Grid shows the closest cartela first and reorders live',
-      (WidgetTester tester) async {
+  testWidgets('Grid shows the closest cartela first and reorders live', (
+    WidgetTester tester,
+  ) async {
     final BingoController controller = await readyController();
     await controller.setGameMode(GameMode.horizontalAny.index);
     await controller.applySortConditions(<SortCondition>{
@@ -173,7 +205,10 @@ void main() {
     markAll(controller, <int>[11, 26, 41, 56]);
     await tester.pumpAndSettle();
 
-    expect(uiOrder(), <int>[3, 1, 2],
-        reason: 'The rendered grid must reflect the live closest-to-game sort');
+    expect(
+      uiOrder(),
+      <int>[3, 1, 2],
+      reason: 'The rendered grid must reflect the live closest-to-game sort',
+    );
   });
 }

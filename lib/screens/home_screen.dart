@@ -26,6 +26,7 @@ enum _MenuAction {
   markingColor,
   language,
   theme,
+  sortingMode,
   deleteAll,
 }
 
@@ -176,13 +177,21 @@ class _HomeScreenState extends State<HomeScreen> {
       _showSnack(AppLocalizations.of(context).addCardsFirst);
       return;
     }
-    await showLetterNumbersSheet(
+    final ToggleNumberResult? result = await showLetterNumbersSheet(
       context,
       controller: _controller,
       letter: letter,
-      onNumberToggled: (ToggleNumberResult result) =>
-          _announceWins(result.newWins),
     );
+    if (!mounted || result == null) {
+      return;
+    }
+    _announceWins(result.newWins);
+    if (result.affectedCards == 0) {
+      HapticFeedback.mediumImpact();
+      _showSnack(
+        AppLocalizations.of(context).numberNotOnCartelas(result.value),
+      );
+    }
   }
 
   // ---------------------------- Sheets & Pickers --------------------------
@@ -295,11 +304,13 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     await _controller.applySortConditions(selected);
-    if (mounted && selected.isNotEmpty) {
+    if (mounted) {
       _showSnack(
-        AppLocalizations.of(
-          context,
-        ).sortedBy(selected.map((SortCondition c) => c.shortCode).join(' + ')),
+        AppLocalizations.of(context).sortedBy(
+          _controller.sortConditions
+              .map((SortCondition c) => c.shortCode)
+              .join(' + '),
+        ),
       );
     }
   }
@@ -540,6 +551,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   onTap: () => Navigator.of(context).pop(_MenuAction.theme),
                 ),
+                ListTile(
+                  leading: const Icon(Icons.sort_rounded),
+                  title: Text(l10n.menuSort),
+                  trailing: Text(
+                    _sortSummary(l10n),
+                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                  onTap: () =>
+                      Navigator.of(context).pop(_MenuAction.sortingMode),
+                ),
                 _moreSectionHeader(context, l10n.sectionDanger, danger: true),
                 ListTile(
                   leading: Icon(
@@ -585,9 +608,22 @@ class _HomeScreenState extends State<HomeScreen> {
         _showLanguageDialog();
       case _MenuAction.theme:
         _showThemeDialog();
+      case _MenuAction.sortingMode:
+        _showSortingModeDialog();
       case _MenuAction.deleteAll:
         _confirmDeleteAll();
     }
+  }
+
+  String _sortSummary(AppLocalizations l10n) {
+    final Set<SortCondition> conditions = _controller.sortConditions;
+    if (conditions.isEmpty) {
+      return l10n.sortClosestToGame;
+    }
+    if (conditions.length == 1) {
+      return conditions.first.localizedLabel(l10n);
+    }
+    return l10n.sortRulesCount(conditions.length);
   }
 
   Widget _moreSectionHeader(
@@ -649,7 +685,6 @@ class _HomeScreenState extends State<HomeScreen> {
       listenable: _controller,
       builder: (BuildContext context, _) {
         final AppLocalizations l10n = AppLocalizations.of(context);
-        final ColorScheme scheme = Theme.of(context).colorScheme;
         final List<BingoCard> cards = _controller.cards;
         final bool wide = MediaQuery.sizeOf(context).width >= 620;
 
@@ -658,7 +693,7 @@ class _HomeScreenState extends State<HomeScreen> {
             titleSpacing: 14,
             title: Row(
               children: <Widget>[
-                _buildLogo(scheme),
+                _buildLogo(),
                 const SizedBox(width: 10),
                 Flexible(
                   child: Text(
@@ -747,27 +782,32 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildLogo(ColorScheme scheme) {
+  Widget _buildLogo() {
+    const BorderRadius radius = BorderRadius.all(Radius.circular(9));
     return Container(
       width: 32,
       height: 32,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: <Color>[scheme.primary, scheme.secondary],
-        ),
-        borderRadius: BorderRadius.circular(9),
+        borderRadius: radius,
         boxShadow: <BoxShadow>[
           BoxShadow(
-            color: scheme.primary.withValues(alpha: 0.35),
+            color: Colors.black.withValues(alpha: 0.22),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
         ],
       ),
-      alignment: Alignment.center,
-      child: Icon(Icons.grid_view_rounded, size: 18, color: scheme.onPrimary),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Image.asset(
+          'assets/images/app_logo.png',
+          key: const ValueKey<String>('app-logo'),
+          width: 32,
+          height: 32,
+          fit: BoxFit.cover,
+          filterQuality: FilterQuality.medium,
+        ),
+      ),
     );
   }
 
@@ -833,7 +873,6 @@ class _HomeScreenState extends State<HomeScreen> {
               onPressed: _showGameTypeSheet,
             ),
             const SizedBox(width: 8),
-            _buildSortChip(context, scheme, l10n),
             if (hasWins) ...<Widget>[
               const SizedBox(width: 8),
               _buildWinBadge(context, l10n),
@@ -885,61 +924,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildSortChip(
-    BuildContext context,
-    ColorScheme scheme,
-    AppLocalizations l10n,
-  ) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final Set<SortCondition> conditions = _controller.sortConditions;
-    final bool active = conditions.isNotEmpty;
-    final String label = !active
-        ? l10n.sortChipNone
-        : conditions.length == 1
-        ? l10n.sortChipOne(conditions.first.localizedLabel(l10n))
-        : l10n.sortChipMany(conditions.length);
-    final Color background = isDark
-        ? Colors.white.withValues(alpha: 0.10)
-        : Colors.white.withValues(alpha: 0.85);
-    final BorderSide side = BorderSide(
-      color: isDark
-          ? Colors.white.withValues(alpha: 0.16)
-          : const Color(0xFFD9CCF5),
-    );
-    final TextStyle textStyle = TextStyle(
-      fontSize: 12.5,
-      fontWeight: FontWeight.w700,
-      color: active ? scheme.primary : scheme.onSurfaceVariant,
-    );
-
-    if (!active) {
-      return ActionChip(
-        avatar: Icon(
-          Icons.sort_rounded,
-          size: 16,
-          color: scheme.onSurfaceVariant,
-        ),
-        label: Text(label, style: textStyle),
-        backgroundColor: background,
-        side: side,
-        visualDensity: VisualDensity.compact,
-        onPressed: _showSortingModeDialog,
-      );
-    }
-
-    return InputChip(
-      avatar: Icon(Icons.sort_rounded, size: 16, color: scheme.primary),
-      label: Text(label, style: textStyle),
-      backgroundColor: background,
-      side: side,
-      visualDensity: VisualDensity.compact,
-      onPressed: _showSortingModeDialog,
-      onDeleted: _clearSortConditions,
-      deleteIcon: const Icon(Icons.close_rounded, size: 15),
-      deleteButtonTooltipMessage: l10n.clearSort,
     );
   }
 
@@ -1031,10 +1015,6 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     }
     return count;
-  }
-
-  Future<void> _clearSortConditions() async {
-    await _controller.applySortConditions(<SortCondition>{});
   }
 
   void _showWinningCelebration() {

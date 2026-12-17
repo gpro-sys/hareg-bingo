@@ -58,20 +58,13 @@
   "sectionAppearance": "Appearance",
   "sectionDanger": "Danger zone",
   "longPressRemoveHint": "Long-press a cartela to remove it.",
-  "sortChipNone": "Sort",
-  "sortChipOne": "Sort: {label}",
-  "@sortChipOne": {
-    "placeholders": {
-      "label": { "type": "String" }
-    }
-  },
-  "sortChipMany": "Sort: {count} rules",
-  "@sortChipMany": {
+  "menuSort": "Sort cartelas",
+  "sortRulesCount": "{count} rules",
+  "@sortRulesCount": {
     "placeholders": {
       "count": { "type": "int" }
     }
   },
-  "clearSort": "Clear sort",
 
   "selectWinPattern": "Select win pattern",
   "gameModeSheetTitle": "Select Win Patterns",
@@ -119,7 +112,13 @@
   "markNumberShort": "Mark #",
   "done": "Done",
   "quickMarkTitle": "Quick Mark (1–75)",
-  "quickMarkHint": "Tap any number to mark or unmark it across all selected cartelas.",
+  "quickMarkHint": "Tap a number to mark or unmark it across your cartelas. The sheet closes after each pick.",
+  "numberNotOnCartelas": "Number {number} is not on your cartelas.",
+  "@numberNotOnCartelas": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
   "letterNumbersTitle": "{letter} Numbers",
   "@letterNumbersTitle": {
     "placeholders": {

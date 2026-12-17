@@ -105,7 +105,9 @@ class BingoController extends ChangeNotifier {
   final Set<int> _announcedWinCartelas = <int>{};
 
   final Set<int> _selectedModeIndexes = <int>{};
-  Set<SortCondition> _sortConditions = <SortCondition>{};
+  Set<SortCondition> _sortConditions = <SortCondition>{
+    SortCondition.closestToGame,
+  };
   double _cardNumberFontSize = CardStorage.defaultCardNumberFontSize;
   Color _markingColor = const Color(CardStorage.defaultMarkingColorValue);
   bool _qrUnlocked = false;
@@ -201,7 +203,9 @@ class BingoController extends ChangeNotifier {
     _cardNumberFontSize = fontSize;
     _markingColor = markingColor;
     _qrUnlocked = qrUnlocked;
-    _sortConditions = restoredSort;
+    _sortConditions = restoredSort.isEmpty
+        ? <SortCondition>{SortCondition.closestToGame}
+        : restoredSort;
     _languageCode = languageCode;
     _themeModeCode = themeModeCode;
 
@@ -587,7 +591,10 @@ class BingoController extends ChangeNotifier {
   }
 
   Future<void> applySortConditions(Set<SortCondition> conditions) async {
-    _sortConditions = <SortCondition>{...conditions};
+    // Sorting can never be empty: closest-to-game is the resting default.
+    _sortConditions = conditions.isEmpty
+        ? <SortCondition>{SortCondition.closestToGame}
+        : <SortCondition>{...conditions};
     _applyCombinedSort();
     notifyListeners();
     await CardStorage.saveSortConditions(<String>[
@@ -596,9 +603,6 @@ class BingoController extends ChangeNotifier {
   }
 
   void _applyCombinedSort() {
-    if (_sortConditions.isEmpty) {
-      return;
-    }
     final List<SortCondition> conditions = _sortConditions.toList();
     _cards.sort((BingoCard a, BingoCard b) {
       for (final SortCondition condition in conditions) {

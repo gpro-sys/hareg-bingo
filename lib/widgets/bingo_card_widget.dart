@@ -407,9 +407,22 @@ class _BingoCellState extends State<_BingoCell>
         : AppTheme.paperLine.withValues(alpha: 0.78);
     final double radius = widget.compact ? 6 : 8;
 
-    final Animation<double> pop = CurvedAnimation(
-      parent: _stamp,
-      curve: Curves.elasticOut,
+    final Animation<double> pop = Tween<double>(
+      begin: 0.72,
+      end: 1,
+    ).animate(CurvedAnimation(parent: _stamp, curve: Curves.easeOutBack));
+
+    final Widget numberLabel = Text(
+      widget.label,
+      textAlign: TextAlign.center,
+      maxLines: 1,
+      style: TextStyle(
+        fontFamily: AppTheme.displayFont,
+        fontSize: widget.numberFontSize,
+        fontWeight: marked ? FontWeight.w700 : FontWeight.w600,
+        color: ink,
+        height: 1,
+      ),
     );
 
     return Padding(
@@ -455,27 +468,6 @@ class _BingoCellState extends State<_BingoCell>
               child: Stack(
                 fit: StackFit.expand,
                 children: <Widget>[
-                  if (marked && !free)
-                    Positioned.fill(
-                      child: Padding(
-                        padding: EdgeInsets.all(widget.compact ? 3 : 4),
-                        child: ScaleTransition(
-                          scale: reduceMotion
-                              ? const AlwaysStoppedAnimation<double>(1)
-                              : pop,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white.withValues(alpha: 0.10),
-                              border: Border.all(
-                                color: ink.withValues(alpha: 0.5),
-                                width: 1.4,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
                   if (winner)
                     Positioned(
                       top: 2,
@@ -514,20 +506,9 @@ class _BingoCellState extends State<_BingoCell>
                                   ),
                                 ],
                               )
-                            : Text(
-                                widget.label,
-                                textAlign: TextAlign.center,
-                                maxLines: 1,
-                                style: TextStyle(
-                                  fontFamily: AppTheme.displayFont,
-                                  fontSize: widget.numberFontSize,
-                                  fontWeight: marked
-                                      ? FontWeight.w700
-                                      : FontWeight.w600,
-                                  color: ink,
-                                  height: 1,
-                                ),
-                              ),
+                            : marked && !reduceMotion
+                            ? ScaleTransition(scale: pop, child: numberLabel)
+                            : numberLabel,
                       ),
                     ),
                   ),

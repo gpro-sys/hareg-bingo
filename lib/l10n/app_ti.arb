@@ -10,14 +10,14 @@
   "unlock": "ክፈት",
 
   "sortingModeTitle": "ኣገባብ መስርዕ",
-  "sortingModeHint": "ብዙሓት ኩነታት ኣዋህሕር፤ ብቅደም ተከተል ምርጫ ይተግበሩ።\nብጸወታ ቀረባ ዝብል ነቲ ዝተመርጸ ኣገባብ ጸወታ ይጥቀም (ጸወታ እንተዘይተመርጸ ብብዙሕ ምልክት ይመርኮስ)።",
+  "sortingModeHint": "ብዙሓት ኩነታት ኣዋህድ፤ ብቅደም ተኸተል ምርጫ ይተግበሩ።\nብጸወታ ቀረባ ዝብል ነቲ ዝተመርጸ ኣገባብ ጸወታ ይጥቀም (ጸወታ እንተዘይተመርጸ ብብዙሕ ምልክት ይድገፍ)።",
   "sortedBy": "ብ{conditions} ተሰሪዑ",
   "sortCartelaNo": "ቁጽሪ ካርቴላ",
   "sortClosestToGame": "ብጸወታ ቀረባ",
   "sortLeastMarked": "ብውሑድ ምልክት",
 
   "cardNumberFontSizeTitle": "መጠን ፊደል ቁጽሪ ካርድ",
-  "decrease": "ኣንስ",
+  "decrease": "ነክይ",
   "increase": "ወስኽ",
   "resetToDefault": "ናብ ነባሪ መልስ",
   "pxValue": "{value} px",
@@ -46,26 +46,19 @@
   "moreTitle": "ተወሳኺ ኣማራጺታት",
   "sectionGame": "ጸወታ",
   "sectionAppearance": "ገጽታ",
-  "sectionDanger": "ኣደጋ ዞባ",
+  "sectionDanger": "ዞባ ሓደጋ",
   "longPressRemoveHint": "ካርቴላ ንምውጋድ ነዊሕ ጠውቕ።",
-  "sortChipNone": "ምርዓድ",
-  "sortChipOne": "ምርዓድ፡ {label}",
-  "@sortChipOne": {
-    "placeholders": {
-      "label": { "type": "String" }
-    }
-  },
-  "sortChipMany": "ምርዓድ፡ {count} ሕግታት",
-  "@sortChipMany": {
+  "menuSort": "ካርቴላታት ስረዕ",
+  "sortRulesCount": "{count} ሕግታት",
+  "@sortRulesCount": {
     "placeholders": {
       "count": { "type": "int" }
     }
   },
-  "clearSort": "ምርዓድ ኣጽሪ",
 
   "selectWinPattern": "ንድፊ ዓወት ምረጽ",
   "gameModeSheetTitle": "ናይ ዓወት ኣብነታት ምረጽ",
-  "gameModeMultiHint": "ሓደ ወይ ንምንጋር ዝበዝሑ ኣብነታት ምረጽ። ዝኾነ ዝተመርጸ ኣብነት ምስ ተፈጸመ ካርቴላ ትዕወት።",
+  "gameModeMultiHint": "ሓደ ወይ ካብኡ ንላዕሊ ኣብነታት ምረጽ። ዝኾነ ዝተመርጸ ኣብነት ምስ ተፈጸመ ካርቴላ ትዕወት።",
   "noGame": "ጸወታ የለን",
   "noGameDescription": "ምልላይ ዓወት ኣጥፍእ",
   "noGamePattern": "ንድፊ ጸወታ የለን",
@@ -77,14 +70,20 @@
   "syncedTap": "ምልክት ኣብ ኩሎም ካርዳት ይሰማማዕ",
 
   "emptyTitle": "ካርቴላታትካ ምረጽ",
-  "emptyBody": "ሓደ ወይ ንሓደ ዝበዝሑ ቁጽርታት ካርቴላ (1–20000) ወስኽ። ኣብ ሓደ ካርቴላ ቁጽሪ ምልክት ምስ ተገብረ ኣብ ኩሎም ንጡፋት ካርቴላታትካ ብራስኡ ምልክት ይግበር።",
+  "emptyBody": "ሓደ ወይ ንሓደ ዝበዝሑ ቁጽርታት ካርቴላ (1–20000) ወስኽ። ኣብ ሓደ ካርቴላ ቁጽሪ ምልክት ምስ ተገብረ ኣብ ኩሎም ንጡፋት ካርቴላታትካ ብባዕሉ ምልክት ይግበር።",
   "addCardsButton": "ካርቴላ(ታት) ቢንጎ ወስኽ",
   "addCardsShort": "ካርዳት ወስኽ",
   "newRoundShort": "ሓድሽ ዙር",
   "markNumberShort": "ምልክት #",
   "done": "ተወዲኡ",
   "quickMarkTitle": "ቅልጡፍ ምልክት (1–75)",
-  "quickMarkHint": "ኣብ ኩሎም ዝተመርጹ ካርቴላታት ንምልክት ምግባር ወይ ንምእላይ ዝኾነ ቁጽሪ ተንክፍ።",
+  "quickMarkHint": "ኣብ ካርቴላታትካ ንምልክት ምግባር ወይ ንምእላይ ቁጽሪ ተንክፍ። ድሕሪ ነፍሲ ወከፍ ምርጫ ፓነል ይዕጸው።",
+  "numberNotOnCartelas": "ቁጽሪ {number} ኣብ ካርቴላታትካ የለን።",
+  "@numberNotOnCartelas": {
+    "placeholders": {
+      "number": { "type": "int" }
+    }
+  },
   "letterNumbersTitle": "{letter} ቁጽርታት",
   "toGo": "{count} ይተርፍ",
   "celebrationTapHint": "ንምቕጻል ተንክፍ",
@@ -98,7 +97,7 @@
   "newRoundReset": "ሓድሽ ዙር — ምልክታት ተመሊሶም",
   "bingoAnnounce": "ቢንጎ! ካርቴላ #{cartelaNo} ({kind})",
   "bingoMulti": "ኣብ {count} ካርቴላታት ቢንጎ፡ {numbers}",
-  "errorParsingCard": "ካርድ {cartelaNo} ኣብ ምትሕብባር ጌጋ",
+  "errorParsingCard": "ካርድ {cartelaNo} ኣብ ምንባብ ጌጋ",
   "unlockedQr": "ተኸፊቱ! QR ባህሪ ተኸፊቱ።",
   "addCardsFirst": "መጀመርታ ካርቴላታት ቢንጎ ወስኽ",
 
@@ -106,7 +105,7 @@
   "addCardHint": "ኣብነት 12 ወይ 40-68",
   "addCardLabel": "ቁጽሪ ካርቴላ(ታት)",
   "addCardError": "ቅኑዕ ቁጽርታት ወይ ገደባት ካርቴላ (1–20000) ኣእቱ",
-  "addCardHelp": "ኣብ ነፍሲ ወከፍ መስክር ሓደ ካርቴላ ወይ ገደብ ኣእቱ። ዝኾነ ካርቴላ ካብ 1 ክሳብ 20000።",
+  "addCardHelp": "ኣብ ነፍሲ ወከፍ ሳጹን ሓደ ካርቴላ ወይ ገደብ ኣእቱ። ዝኾነ ካርቴላ ካብ 1 ክሳብ 20000።",
   "cartelaRowLabel": "ካርቴላ {index}",
   "@cartelaRowLabel": {
     "placeholders": {
@@ -123,22 +122,22 @@
   "removeCartelaRow": "እዚ መስርዕ ካርቴላ ኣወግድ",
 
   "deleteCardTitle": "ካርድ ይስረዝ?",
-  "deleteCardBody": "ካርቴላ ቁጽሪ {cartelaNo} ካብዚ ጸወታ ይኣልይ።",
+  "deleteCardBody": "ካርቴላ ቁጽሪ {cartelaNo} ካብዚ ጸወታ ክእለ እዩ።",
   "deleteAllTitle": "ኩሎም ካርዳት ይስረዙ?",
   "deleteAllBody": "እዚ ኩሎም ካርዳት ቢንጎ ንዘለኣለም የወግድ።",
-  "newRoundTitle": "ሓድሽ ዙር ይጀምር?",
-  "newRoundBody": "እዚ ኩሎም ምልክት ዝተገብረሎም ቁጽርታት የጽሪ እሞ ታሪኽ ጻዕዳ ዳግማይ ይጅምር፣ ካርቴላታትካ ግና ይሕዝ።",
-  "resetGameTitle": "ጸወታ ዳግማይ ክጅምር?",
+  "newRoundTitle": "ሓድሽ ዙር ይጀመር?",
+  "newRoundBody": "እዚ ኩሎም ምልክት ዝተገብረሎም ቁጽርታት የጽሪ እሞ ታሪኽ ጻውዒት ዳግማይ ይጅምር፣ ካርቴላታትካ ግና ይሕዝ።",
+  "resetGameTitle": "ጸወታ ዳግማይ ይጀመር?",
   "resetGameBody": "እዚ ኩሎም ምልክት ዝተገብረሎም ቁጽርታት የጽሪ እሞ ብተመሳሳሊ ካርቴላታት ሓድሽ ጸወታ ይጅምር።",
-  "resetGameAction": "ጸወታ ጀምር",
-  "resetGameDone": "ጸወታ ተጀሚሩ — ምልክታት ተወጊዱ",
+  "resetGameAction": "ጸወታ ዳግማይ ጀምር",
+  "resetGameDone": "ጸወታ ዳግማይ ተጀሚሩ — ምልክታት ተደምሲሶም",
 
-  "enterPassword": "መሕደሪ ቃል ኣእቱ",
-  "password": "መሕደሪ ቃል",
-  "incorrectPassword": "ዘይቅኑዕ መሕደሪ ቃል",
+  "enterPassword": "መሕለፊ ቃል ኣእቱ",
+  "password": "መሕለፊ ቃል",
+  "incorrectPassword": "ዘይቅኑዕ መሕለፊ ቃል",
   "qrTitle": "QR ቁጽሪ ካርድ ({cartelaNo})",
   "cartelaNoLabel": "ካርቴላ ቁጽሪ {cartelaNo}",
-  "qrHelp": "ምቕላስ ናይዚ ካርድ ኣሴት-ኣቀራርብ JSON (id, cartela_no, bingo_numbers) ይትርጉም።",
+  "qrHelp": "ስካን ምግባር ናይዚ ካርድ ኣቀማምጣ JSON (id, cartela_no, bingo_numbers) ይፈትሕ።",
 
   "cartelaHeader": "ካርቴላ #{cartelaNo}",
   "freeCell": "ነጻ",
@@ -149,9 +148,9 @@
   "marked": "ምልክት ዝተገብረ",
   "unmarked": "ምልክት ዘይተገብረ",
 
-  "gameModeHorizontalAny": "ኣግድም - ዝኾነ",
-  "gameModeHorizontalTouchingFree": "ኣግድም - ነጻ ዝትንክፍ",
-  "gameModeHorizontalNotTouchingFree": "ኣግድም - ነጻ ዘይትንክፍ",
+  "gameModeHorizontalAny": "ጋድም - ዝኾነ",
+  "gameModeHorizontalTouchingFree": "ጋድም - ነጻ ዝትንክፍ",
+  "gameModeHorizontalNotTouchingFree": "ጋድም - ነጻ ዘይትንክፍ",
   "gameModeVerticalAny": "ትኹል - ዝኾነ",
   "gameModeVerticalTouchingFree": "ትኹል - ነጻ ዝትንክፍ",
   "gameModeVerticalNotTouchingFree": "ትኹል - ነጻ ዘይትንክፍ",
@@ -164,22 +163,22 @@
   "gameModeDiagonal": "ዲያጎናል",
   "gameModeFourCorners": "ኣርባዕተ ኩርናዓት",
   "gameModeAllLines": "ኩሎም መስመራት",
-  "gameModeFullHouse": "ምሉእ ቤት",
+  "gameModeFullHouse": "ምሉእ ካርቴላ",
 
-  "gameModeHorizontalAnyDesc": "ዝኾነ ዝተማህዘ 5 ሕዋስ መስመር",
-  "gameModeHorizontalTouchingFreeDesc": "ማእከላይ መስመር ብነጻ ማእከል",
+  "gameModeHorizontalAnyDesc": "ዝኾነ ምሉእ 5 ሳጹን መስመር",
+  "gameModeHorizontalTouchingFreeDesc": "ብነጻ ማእከል ዝሓልፍ ማእከላይ መስመር",
   "gameModeHorizontalNotTouchingFreeDesc": "ካብ ማእከላይ መስመር ወጻኢ ዝኾነ መስመር",
-  "gameModeVerticalAnyDesc": "ዝኾነ ዝተማህዘ 5 ሕዋስ ኣምድ",
-  "gameModeVerticalTouchingFreeDesc": "ኣምድ N ብነጻ ማእከል",
+  "gameModeVerticalAnyDesc": "ዝኾነ ምሉእ 5 ሳጹን ኣምድ",
+  "gameModeVerticalTouchingFreeDesc": "ብነጻ ማእከል ዝሓልፍ ኣምድ N",
   "gameModeVerticalNotTouchingFreeDesc": "ካብ ኣምድ N ወጻኢ ዝኾነ ኣምድ",
-  "gameModeSquaresAnyDesc": "ዝኾነ 2×2 ብሎክ ናይ 4 ሕዋሳት",
+  "gameModeSquaresAnyDesc": "ዝኾነ 2×2 ብሎክ ናይ 4 ሳጹናት",
   "gameModeSquaresTouchingFreeDesc": "ነጻ ማእከል ዘጠቓለለ 2×2 ብሎክ",
   "gameModeSquaresNotTouchingFreeDesc": "ነጻ ማእከል ዘይጠቓለለ 2×2 ብሎክ",
-  "gameModeRectanglesAnyDesc": "ዝኾነ 3×2 ወይ 2×3 ብሎክ ናይ 6 ሕዋሳት",
+  "gameModeRectanglesAnyDesc": "ዝኾነ 3×2 ወይ 2×3 ብሎክ ናይ 6 ሳጹናት",
   "gameModeRectanglesTouchingFreeDesc": "ነጻ ዘጠቓለለ 3×2 ወይ 2×3 ብሎክ",
   "gameModeRectanglesNotTouchingFreeDesc": "ነጻ ዘይጠቓለለ 3×2 ወይ 2×3 ብሎክ",
   "gameModeDiagonalDesc": "ካብ ኩርናዕ ናብ ኩርናዕ ዝኸይድ ዝኾነ ዲያጎናል",
-  "gameModeFourCornersDesc": "ኩሎም 4 ወጻኢ ኩርናዓት",
+  "gameModeFourCornersDesc": "ኩሎም 4 ናይ ደገ ኩርናዓት ሳጹናት",
   "gameModeAllLinesDesc": "ኩሎም መስመራትን ኣምድታትን ምልክት ዝተገብረሎም",
-  "gameModeFullHouseDesc": "ኩሎም 25 ሕዋሳት ኣብ ካርቴላ ምልክት ዝተገብረሎም"
+  "gameModeFullHouseDesc": "ኩሎም 25 ሳጹናት ኣብ ካርቴላ ምልክት ዝተገብረሎም"
 }

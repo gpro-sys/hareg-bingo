@@ -85,8 +85,8 @@ class CardStorage {
     'dark',
   ];
 
-  /// The dark hall is the signature look, so it is the default theme.
-  static const String defaultThemeModeCode = 'dark';
+  /// Follow the phone's light/dark setting until the player chooses a theme.
+  static const String defaultThemeModeCode = 'system';
 
   static SharedPreferences _uninitialized() {
     throw StateError('CardStorage.setup() has not completed yet');

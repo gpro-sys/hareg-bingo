@@ -146,20 +146,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get longPressRemoveHint => 'Long-press a cartela to remove it.';
 
   @override
-  String get sortChipNone => 'Sort';
+  String get menuSort => 'Sort cartelas';
 
   @override
-  String sortChipOne(String label) {
-    return 'Sort: $label';
+  String sortRulesCount(int count) {
+    return '$count rules';
   }
-
-  @override
-  String sortChipMany(int count) {
-    return 'Sort: $count rules';
-  }
-
-  @override
-  String get clearSort => 'Clear sort';
 
   @override
   String get selectWinPattern => 'Select win pattern';
@@ -247,7 +239,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quickMarkHint =>
-      'Tap any number to mark or unmark it across all selected cartelas.';
+      'Tap a number to mark or unmark it across your cartelas. The sheet closes after each pick.';
+
+  @override
+  String numberNotOnCartelas(int number) {
+    return 'Number $number is not on your cartelas.';
+  }
 
   @override
   String letterNumbersTitle(String letter) {

@@ -82,11 +82,11 @@ void main() {
     expect(find.text('ካርቴላታትካ ምረጽ'), findsOneWidget);
   });
 
-  test('appearance defaults to dark, persists, and restores', () async {
+  test('appearance defaults to system, persists, and restores', () async {
     final BingoController controller = _emptyController();
     await controller.loadState();
-    expect(controller.themeModeCode, 'dark');
-    expect(CardStorage.defaultThemeModeCode, 'dark');
+    expect(controller.themeModeCode, 'system');
+    expect(CardStorage.defaultThemeModeCode, 'system');
 
     await controller.setThemeModeCode('light');
     expect(controller.themeModeCode, 'light');
@@ -97,7 +97,7 @@ void main() {
     expect(restored.themeModeCode, 'light');
   });
 
-  test('unknown persisted appearance falls back to dark', () async {
+  test('unknown persisted appearance falls back to system', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       CardStorage.kThemeMode: 'neon',
     });
@@ -105,7 +105,7 @@ void main() {
 
     final BingoController controller = _emptyController();
     await controller.loadState();
-    expect(controller.themeModeCode, 'dark');
+    expect(controller.themeModeCode, 'system');
   });
 
   testWidgets('appearance menu switches theme and applies it', (
@@ -116,7 +116,7 @@ void main() {
     await tester.pumpAndSettle();
 
     MaterialApp app() => tester.widget<MaterialApp>(find.byType(MaterialApp));
-    expect(app().themeMode, ThemeMode.dark);
+    expect(app().themeMode, ThemeMode.system);
 
     await tester.tap(find.byIcon(Icons.more_vert_rounded));
     await tester.pumpAndSettle();

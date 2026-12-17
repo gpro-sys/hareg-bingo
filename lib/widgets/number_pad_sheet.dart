@@ -11,37 +11,28 @@ import '../models/bingo_card.dart';
 import '../theme/app_theme.dart';
 
 /// Opens a sheet showing only the 15 numbers belonging to [letter] so players
-/// can mark or unmark them across all active cartelas.
-Future<void> showLetterNumbersSheet(
+/// can mark or unmark them across all active cartelas. The sheet closes as soon
+/// as a number is picked, returning that toggle's [ToggleNumberResult].
+Future<ToggleNumberResult?> showLetterNumbersSheet(
   BuildContext context, {
   required BingoController controller,
   required BingoLetter letter,
-  void Function(ToggleNumberResult result)? onNumberToggled,
 }) {
-  return showModalBottomSheet<void>(
+  return showModalBottomSheet<ToggleNumberResult>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (BuildContext context) {
-      return _NumberBoardSheet(
-        controller: controller,
-        letter: letter,
-        onNumberToggled: onNumberToggled,
-      );
+      return _NumberBoardSheet(controller: controller, letter: letter);
     },
   );
 }
 
 class _NumberBoardSheet extends StatelessWidget {
-  const _NumberBoardSheet({
-    required this.controller,
-    required this.letter,
-    this.onNumberToggled,
-  });
+  const _NumberBoardSheet({required this.controller, required this.letter});
 
   final BingoController controller;
   final BingoLetter letter;
-  final void Function(ToggleNumberResult result)? onNumberToggled;
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +118,6 @@ class _NumberBoardSheet extends StatelessWidget {
                         key: ValueKey<String>('number-ball-$value'),
                         controller: controller,
                         value: value,
-                        onNumberToggled: onNumberToggled,
                       ),
                   ],
                 ),
@@ -188,16 +178,10 @@ class _SheetOrb extends StatelessWidget {
 }
 
 class _NumberBall extends StatefulWidget {
-  const _NumberBall({
-    super.key,
-    required this.controller,
-    required this.value,
-    this.onNumberToggled,
-  });
+  const _NumberBall({super.key, required this.controller, required this.value});
 
   final BingoController controller;
   final int value;
-  final void Function(ToggleNumberResult result)? onNumberToggled;
 
   @override
   State<_NumberBall> createState() => _NumberBallState();
@@ -233,7 +217,9 @@ class _NumberBallState extends State<_NumberBall> {
           SystemSound.play(SystemSoundType.click);
           final ToggleNumberResult result = widget.controller
               .toggleNumberAcrossAllCards(widget.value);
-          widget.onNumberToggled?.call(result);
+          // A single pick is the whole interaction: close so the player can
+          // see the mark land on the grid.
+          Navigator.of(context).pop(result);
         },
         child: AnimatedScale(
           scale: _pressed ? 0.90 : 1.0,

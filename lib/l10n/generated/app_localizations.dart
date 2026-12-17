@@ -364,29 +364,17 @@ abstract class AppLocalizations {
   /// **'Long-press a cartela to remove it.'**
   String get longPressRemoveHint;
 
-  /// No description provided for @sortChipNone.
+  /// No description provided for @menuSort.
   ///
   /// In en, this message translates to:
-  /// **'Sort'**
-  String get sortChipNone;
+  /// **'Sort cartelas'**
+  String get menuSort;
 
-  /// No description provided for @sortChipOne.
+  /// No description provided for @sortRulesCount.
   ///
   /// In en, this message translates to:
-  /// **'Sort: {label}'**
-  String sortChipOne(String label);
-
-  /// No description provided for @sortChipMany.
-  ///
-  /// In en, this message translates to:
-  /// **'Sort: {count} rules'**
-  String sortChipMany(int count);
-
-  /// No description provided for @clearSort.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear sort'**
-  String get clearSort;
+  /// **'{count} rules'**
+  String sortRulesCount(int count);
 
   /// No description provided for @selectWinPattern.
   ///
@@ -511,8 +499,14 @@ abstract class AppLocalizations {
   /// No description provided for @quickMarkHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap any number to mark or unmark it across all selected cartelas.'**
+  /// **'Tap a number to mark or unmark it across your cartelas. The sheet closes after each pick.'**
   String get quickMarkHint;
+
+  /// No description provided for @numberNotOnCartelas.
+  ///
+  /// In en, this message translates to:
+  /// **'Number {number} is not on your cartelas.'**
+  String numberNotOnCartelas(int number);
 
   /// No description provided for @letterNumbersTitle.
   ///

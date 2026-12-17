@@ -172,7 +172,7 @@ void main() {
     },
   );
 
-  testWidgets('Quick Mark toggles a number across all active cartelas', (
+  testWidgets('Quick Mark marks, closes the sheet, and toggles back off', (
     WidgetTester tester,
   ) async {
     final BingoController controller = buildController();
@@ -189,24 +189,57 @@ void main() {
     expect(numberBalls(), findsNWidgets(15));
     expect(find.byKey(const ValueKey<String>('number-ball-16')), findsNothing);
 
-    final Finder sevenChip = find.byKey(
-      const ValueKey<String>('number-ball-7'),
-    );
-    expect(sevenChip, findsOneWidget);
-
-    await tester.tap(sevenChip);
+    await tester.tap(find.byKey(const ValueKey<String>('number-ball-7')));
     await tester.pumpAndSettle();
 
+    expect(find.text('B Numbers'), findsNothing);
     expect(controller.isNumberMarkedOnAnyCard(7), isTrue);
     expect(controller.marksFor(20000), contains(0));
     expect(controller.marksFor(2), contains(5));
 
-    await tester.tap(sevenChip);
+    // No circular overlay is painted on marked cartela cells.
+    expect(
+      find.descendant(
+        of: find.byType(BingoCardWidget),
+        matching: find.byWidgetPredicate(
+          (Widget widget) =>
+              widget is DecoratedBox &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration as BoxDecoration).shape == BoxShape.circle,
+        ),
+      ),
+      findsNothing,
+    );
+
+    await tester.tap(find.byKey(const ValueKey<String>('letter-mark-B')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('number-ball-7')));
     await tester.pumpAndSettle();
 
+    expect(find.text('B Numbers'), findsNothing);
     expect(controller.isNumberMarkedOnAnyCard(7), isFalse);
     expect(controller.marksFor(20000), isNot(contains(0)));
     expect(controller.marksFor(2), isNot(contains(5)));
+  });
+
+  testWidgets('picking a number absent from the cartelas reports it', (
+    WidgetTester tester,
+  ) async {
+    final BingoController controller = buildController();
+    await controller.loadState();
+    await controller.addCartelas(<int>[20000]);
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    // 51 is in the G pool but none of the sample cards carry it.
+    await tester.tap(find.byKey(const ValueKey<String>('letter-mark-G')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('number-ball-51')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('G Numbers'), findsNothing);
+    expect(find.text('Number 51 is not on your cartelas.'), findsOneWidget);
   });
 
   testWidgets('each BINGO letter opens only its own number range', (
@@ -333,13 +366,14 @@ void main() {
     await tester.pumpWidget(HaregBingoApp(controller: controller));
     await tester.pumpAndSettle();
 
+    expect(find.byKey(const ValueKey<String>('app-logo')), findsOneWidget);
+    expect(tester.takeException(), isNull);
     expect(find.text('Add Cards'), findsOneWidget);
     expect(find.text('2 cartelas'), findsOneWidget);
-    expect(find.text('Sort'), findsOneWidget);
     expect(find.text('Select win pattern'), findsOneWidget);
   });
 
-  testWidgets('sort chip opens the picker and can be cleared', (
+  testWidgets('sorting lives in the More sheet and defaults to closest', (
     WidgetTester tester,
   ) async {
     final BingoController controller = buildController();
@@ -348,23 +382,33 @@ void main() {
     await tester.pumpWidget(HaregBingoApp(controller: controller));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Sort'));
+    expect(controller.sortConditions, <SortCondition>{
+      SortCondition.closestToGame,
+    });
+
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sort cartelas'), findsOneWidget);
+    expect(find.text('Closest to Game'), findsOneWidget);
+
+    await tester.tap(find.text('Sort cartelas'));
     await tester.pumpAndSettle();
     expect(find.text('Sorting Mode'), findsOneWidget);
 
-    await tester.tap(find.textContaining('Cartela No'));
+    // Swap the default condition for cartela-number order.
+    await tester.tap(find.text('GAME · Closest to Game'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CART · Cartela No'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Apply'));
     await tester.pumpAndSettle();
 
     expect(controller.sortConditions, <SortCondition>{SortCondition.cartelaNo});
-    expect(find.text('Sort: Cartela No'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Clear sort'));
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
     await tester.pumpAndSettle();
-
-    expect(controller.sortConditions, isEmpty);
-    expect(find.text('Sort'), findsOneWidget);
+    expect(find.text('Cartela No'), findsOneWidget);
   });
 
   testWidgets('more sheet groups actions and shows current preferences', (
@@ -384,8 +428,10 @@ void main() {
     expect(find.text('APPEARANCE'), findsOneWidget);
     expect(find.text('DANGER ZONE'), findsOneWidget);
     expect(find.text('English'), findsOneWidget);
-    expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('System'), findsOneWidget);
     expect(find.text('Add bingo card(s)'), findsOneWidget);
+    expect(find.text('Sort cartelas'), findsOneWidget);
+    expect(find.text('Closest to Game'), findsOneWidget);
   });
 
   testWidgets('long-press a cartela opens the remove confirmation', (

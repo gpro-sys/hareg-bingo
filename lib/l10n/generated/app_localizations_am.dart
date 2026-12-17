@@ -37,7 +37,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get sortingModeHint =>
-      'ብዙ ሁኔታዎችን አጣምር፤ በምርጫ ቅደም ተከተል ይተገበራሉ።\nበጨዋታ ቅርብ የተመረጠውን የጨዋታ ሁኔታ ይጠቀማል (ጨዋታ ካልተመረጠ በብዙ ምልክት ይመረጣል)።';
+      'ብዙ ሁኔታዎችን አጣምር፤ በምርጫ ቅደም ተከተል ይተገበራሉ።\nበጨዋታ ቅርብ የተመረጠውን የጨዋታ ሁኔታ ይጠቀማል (ጨዋታ ካልተመረጠ ብዙ ምልክት ወዳለው ይመለሳል)።';
 
   @override
   String sortedBy(String conditions) {
@@ -146,20 +146,12 @@ class AppLocalizationsAm extends AppLocalizations {
   String get longPressRemoveHint => 'ካርቴላን ለማስወገድ ረጅም ጊዜ ይጫኑ።';
 
   @override
-  String get sortChipNone => 'ደርድር';
+  String get menuSort => 'ካርቴላዎችን ደርድር';
 
   @override
-  String sortChipOne(String label) {
-    return 'ደርድር፡ $label';
+  String sortRulesCount(int count) {
+    return '$count ደንቦች';
   }
-
-  @override
-  String sortChipMany(int count) {
-    return 'ደርድር፡ $count ደንቦች';
-  }
-
-  @override
-  String get clearSort => 'ደርድርን አጽዳ';
 
   @override
   String get selectWinPattern => 'የአሸናፊነት ንድፍ ምረጥ';
@@ -169,7 +161,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get gameModeMultiHint =>
-      'አንድ ወይም ከዚያ በላይ ንድፎችን ይምረጡ። የተመረጠው ንድፍ ሲሞላ ካርቴላው ያሸንፋል።';
+      'አንድ ወይም ከዚያ በላይ ንድፎችን ይምረጡ። ከተመረጡት ንድፎች አንዱ ሲሞላ ካርቴላው ያሸንፋል።';
 
   @override
   String get noGame => 'ጨዋታ የለም';
@@ -187,7 +179,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String nearWinCount(int count) {
-    return 'ቅርብ ድል፡ $count';
+    return 'ለማሸነፍ የተቃረቡ፡ $count';
   }
 
   @override
@@ -247,7 +239,12 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get quickMarkHint =>
-      'በሁሉም የተመረጡ ካርቴላዎች ላይ ምልክት ለማድረግ ወይም ለማንሳት ማንኛውንም ቁጥር ይንኩ።';
+      'በካርቴላዎችዎ ላይ ምልክት ለማድረግ ወይም ለማንሳት ቁጥር ይንኩ። ከእያንዳንዱ ምርጫ በኋላ መስኮቱ ይዘጋል።';
+
+  @override
+  String numberNotOnCartelas(int number) {
+    return 'ቁጥር $number በካርቴላዎችዎ ላይ የለም።';
+  }
 
   @override
   String letterNumbersTitle(String letter) {
@@ -286,7 +283,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String missingCartela(int cartelaNo) {
-    return 'የጎደለ #$cartelaNo';
+    return 'ያልተገኘ #$cartelaNo';
   }
 
   @override
@@ -315,7 +312,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String errorParsingCard(int cartelaNo) {
-    return 'ካርድ $cartelaNo በመተንተን ላይ ስህተት';
+    return 'ካርድ $cartelaNoን በማንበብ ላይ ስህተት';
   }
 
   @override
@@ -338,7 +335,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get addCardHelp =>
-      'በእያንዳንዱ መስክር አንድ ካርቴላ ወይም ክልል ያስገቡ። ከ1 እስከ 20000 ያለ ማንኛውም ካርቴላ።';
+      'በእያንዳንዱ ሳጥን አንድ ካርቴላ ወይም ክልል ያስገቡ። ከ1 እስከ 20000 ያለ ማንኛውም ካርቴላ።';
 
   @override
   String cartelaRowLabel(int index) {
@@ -375,17 +372,17 @@ class AppLocalizationsAm extends AppLocalizations {
       'ይህ ሁሉንም ምልክት የተደረገባቸውን ቁጥሮች ያጠፋል እና የጥሪ ታሪክን እንደገና ያስጀምራል፣ ካርቴላዎችዎን ግን ይይዛል።';
 
   @override
-  String get resetGameTitle => 'ጨዋታውን ዳግም ላስጀምር?';
+  String get resetGameTitle => 'ጨዋታው ዳግም ይጀመር?';
 
   @override
   String get resetGameBody =>
       'ይህ ሁሉንም ምልክት የተደረገባቸውን ቁጥሮች ያጠፋል እና በተመሳሳዩ ካርቴላዎች አዲስ ጨዋታ ይጀምራል።';
 
   @override
-  String get resetGameAction => 'ጨዋታ ጀምር';
+  String get resetGameAction => 'ጨዋታ ዳግም አስጀምር';
 
   @override
-  String get resetGameDone => 'ጨዋታ ተጀምሯል — ምልክቶች ተሰርዘዋል';
+  String get resetGameDone => 'ጨዋታው ዳግም ተጀምሯል — ምልክቶች ጸድተዋል';
 
   @override
   String get enterPassword => 'የይለፍ ቃል ያስገቡ';
@@ -408,7 +405,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get qrHelp =>
-      'መቃኘት የዚህን ካርድ የአሴት-አቀራረብ JSON (id, cartela_no, bingo_numbers) ይተረጉማል።';
+      'መቃኘት የዚህን ካርድ የአሴት-አቀማመጥ JSON (id, cartela_no, bingo_numbers) ይፈታል።';
 
   @override
   String cartelaHeader(String cartelaNo) {
@@ -475,13 +472,13 @@ class AppLocalizationsAm extends AppLocalizations {
   String get gameModeSquaresNotTouchingFree => 'ካሬዎች - ነጻውን የማይነካ';
 
   @override
-  String get gameModeRectanglesAny => 'አራት ማዕዘኖች - ማንኛውም';
+  String get gameModeRectanglesAny => 'ሬክታንግሎች - ማንኛውም';
 
   @override
-  String get gameModeRectanglesTouchingFree => 'አራት ማዕዘኖች - ነጻውን የሚነካ';
+  String get gameModeRectanglesTouchingFree => 'ሬክታንግሎች - ነጻውን የሚነካ';
 
   @override
-  String get gameModeRectanglesNotTouchingFree => 'አራት ማዕዘኖች - ነጻውን የማይነካ';
+  String get gameModeRectanglesNotTouchingFree => 'ሬክታንግሎች - ነጻውን የማይነካ';
 
   @override
   String get gameModeDiagonal => 'ዲያጎናል';
@@ -493,29 +490,29 @@ class AppLocalizationsAm extends AppLocalizations {
   String get gameModeAllLines => 'ሁሉም መስመሮች';
 
   @override
-  String get gameModeFullHouse => 'ሙሉ ቤት';
+  String get gameModeFullHouse => 'ሙሉ ካርቴላ';
 
   @override
-  String get gameModeHorizontalAnyDesc => 'ማንኛውም የተሟላ 5 ሕዋስ ረድፍ';
+  String get gameModeHorizontalAnyDesc => 'ማንኛውም የተሟላ 5 ሳጥን ረድፍ';
 
   @override
-  String get gameModeHorizontalTouchingFreeDesc => 'መካከለኛው ረድፍ በነጻ መሃል';
+  String get gameModeHorizontalTouchingFreeDesc => 'በነጻው መሃል የሚያልፍ መካከለኛው ረድፍ';
 
   @override
   String get gameModeHorizontalNotTouchingFreeDesc =>
       'ከመካከለኛው ረድፍ በቀር ማንኛውም ረድፍ';
 
   @override
-  String get gameModeVerticalAnyDesc => 'ማንኛውም የተሟላ 5 ሕዋስ አምድ';
+  String get gameModeVerticalAnyDesc => 'ማንኛውም የተሟላ 5 ሳጥን አምድ';
 
   @override
-  String get gameModeVerticalTouchingFreeDesc => 'N አምድ በነጻ መሃል';
+  String get gameModeVerticalTouchingFreeDesc => 'በነጻው መሃል የሚያልፍ የN አምድ';
 
   @override
   String get gameModeVerticalNotTouchingFreeDesc => 'ከN አምድ በቀር ማንኛውም አምድ';
 
   @override
-  String get gameModeSquaresAnyDesc => 'ማንኛውም 2×2 የ4 ሕዋሶች ብሎክ';
+  String get gameModeSquaresAnyDesc => 'ማንኛውም 2×2 የ4 ሳጥኖች ብሎክ';
 
   @override
   String get gameModeSquaresTouchingFreeDesc => 'ነጻውን መሃል የሚያካትት 2×2 ብሎክ';
@@ -524,7 +521,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get gameModeSquaresNotTouchingFreeDesc => 'ነጻውን መሃል የማያካትት 2×2 ብሎክ';
 
   @override
-  String get gameModeRectanglesAnyDesc => 'ማንኛውም 3×2 ወይም 2×3 የ6 ሕዋሶች ብሎክ';
+  String get gameModeRectanglesAnyDesc => 'ማንኛውም 3×2 ወይም 2×3 የ6 ሳጥኖች ብሎክ';
 
   @override
   String get gameModeRectanglesTouchingFreeDesc =>
@@ -538,11 +535,11 @@ class AppLocalizationsAm extends AppLocalizations {
   String get gameModeDiagonalDesc => 'ከማዕዘን ወደ ማዕዘን የሚወስድ ማንኛውም ዲያጎናል';
 
   @override
-  String get gameModeFourCornersDesc => 'ሁሉም 4 የውጭ ማዕዘኖች';
+  String get gameModeFourCornersDesc => 'ሁሉም 4 የውጭ ማዕዘን ሳጥኖች';
 
   @override
   String get gameModeAllLinesDesc => 'ሁሉም ረድፎችና አምዶች ምልክት የተደረገባቸው';
 
   @override
-  String get gameModeFullHouseDesc => 'ሁሉም 25 ሕዋሶች በካርቴላ ላይ ምልክት የተደረገባቸው';
+  String get gameModeFullHouseDesc => 'ሁሉም 25 ሳጥኖች በካርቴላ ላይ ምልክት የተደረገባቸው';
 }
