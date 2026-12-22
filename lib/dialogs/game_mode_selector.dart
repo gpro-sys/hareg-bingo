@@ -5,49 +5,45 @@ import 'package:flutter/material.dart';
 
 import '../l10n/l10n.dart';
 import '../logic/game_engine.dart';
+import '../widgets/pattern_preview.dart';
 
-/// Opens the game-type sheet and pops with the set of selected pattern
-/// indexes, or null when dismissed without applying a change.
-Future<Set<int>?> showGameModeSelector(
+/// Sentinel for the `No game` state in the selector result.
+const int kNoGameMode = -1;
+
+/// Opens the game-type sheet and pops with:
+/// * an index into [GameMode.values], or
+/// * [kNoGameMode] when the user chooses `No game`, or
+/// * null when dismissed without a selection (no change).
+Future<int?> showGameModeSelector(
   BuildContext context, {
-  required Set<int> currentIndexes,
+  required int currentIndex,
 }) {
-  return showModalBottomSheet<Set<int>>(
+  return showModalBottomSheet<int>(
     context: context,
     showDragHandle: true,
     isScrollControlled: true,
     builder: (BuildContext context) =>
-        _GameModeSelectorSheet(currentIndexes: currentIndexes),
+        _GameModeSelectorSheet(currentIndex: currentIndex),
   );
 }
 
-class _GameModeSelectorSheet extends StatefulWidget {
-  const _GameModeSelectorSheet({required this.currentIndexes});
+class _GameModeSelectorSheet extends StatelessWidget {
+  const _GameModeSelectorSheet({required this.currentIndex});
 
-  final Set<int> currentIndexes;
+  final int currentIndex;
 
-  @override
-  State<_GameModeSelectorSheet> createState() => _GameModeSelectorSheetState();
-}
-
-class _GameModeSelectorSheetState extends State<_GameModeSelectorSheet> {
-  late final Set<int> _working = <int>{...widget.currentIndexes};
-
-  void _toggle(int index, bool selected) {
-    setState(() {
-      if (selected) {
-        _working.add(index);
-      } else {
-        _working.remove(index);
-      }
-    });
+  void _select(BuildContext context, int value) {
+    Navigator.of(context).pop(value);
   }
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ColorScheme scheme = Theme.of(context).colorScheme;
-    final double maxHeight = MediaQuery.sizeOf(context).height * 0.82;
+    final double maxHeight = MediaQuery.sizeOf(context).height * 0.78;
+    final List<GameMode> modes = GameMode.values
+        .where((GameMode mode) => mode.isSelectable)
+        .toList(growable: false);
 
     return SafeArea(
       child: ConstrainedBox(
@@ -57,7 +53,7 @@ class _GameModeSelectorSheetState extends State<_GameModeSelectorSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(
                 l10n.gameModeSheetTitle,
                 style: Theme.of(
@@ -65,69 +61,40 @@ class _GameModeSelectorSheetState extends State<_GameModeSelectorSheet> {
                 ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text(
-                l10n.gameModeMultiHint,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-              ),
-            ),
             Flexible(
-              child: ListView(
+              child: ListView.builder(
                 shrinkWrap: true,
-                children: <Widget>[
-                  CheckboxListTile(
-                    value: _working.isEmpty,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    secondary: Icon(
-                      Icons.block_outlined,
-                      color: _working.isEmpty ? scheme.primary : scheme.outline,
-                    ),
-                    title: Text(l10n.noGame),
-                    subtitle: Text(l10n.noGameDescription),
-                    onChanged: (_) => setState(_working.clear),
-                  ),
-                  const Divider(height: 1),
-                  for (final GameMode mode in GameMode.values)
-                    if (mode.isSelectable)
-                      CheckboxListTile(
-                        value: _working.contains(mode.index),
-                        controlAffinity: ListTileControlAffinity.leading,
-                        secondary: Icon(
-                          Icons.emoji_events_outlined,
-                          color: _working.contains(mode.index)
-                              ? scheme.primary
-                              : scheme.outline,
-                        ),
-                        title: Text(mode.localizedLabel(l10n)),
-                        subtitle: Text(mode.localizedDescription(l10n)),
-                        onChanged: (bool? selected) =>
-                            _toggle(mode.index, selected ?? false),
+                itemCount: modes.length + 1,
+                itemBuilder: (BuildContext context, int index) {
+                  if (index == 0) {
+                    final bool selected = currentIndex == kNoGameMode;
+                    return ListTile(
+                      selected: selected,
+                      leading: Icon(
+                        Icons.block_outlined,
+                        color: selected ? scheme.primary : scheme.outline,
                       ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-              child: Row(
-                children: <Widget>[
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(l10n.cancel),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: FilledButton(
-                      onPressed: () =>
-                          Navigator.of(context).pop(<int>{..._working}),
-                      child: Text(l10n.apply),
-                    ),
-                  ),
-                ],
+                      title: Text(l10n.noGame),
+                      subtitle: Text(l10n.noGameDescription),
+                      trailing: selected
+                          ? Icon(Icons.check_rounded, color: scheme.primary)
+                          : null,
+                      onTap: () => _select(context, kNoGameMode),
+                    );
+                  }
+                  final GameMode mode = modes[index - 1];
+                  final bool selected = mode.index == currentIndex;
+                  return ListTile(
+                    selected: selected,
+                    leading: GamePatternPreview(mode: mode),
+                    title: Text(mode.localizedLabel(l10n)),
+                    subtitle: Text(mode.localizedDescription(l10n)),
+                    trailing: selected
+                        ? Icon(Icons.check_rounded, color: scheme.primary)
+                        : null,
+                    onTap: () => _select(context, mode.index),
+                  );
+                },
               ),
             ),
           ],

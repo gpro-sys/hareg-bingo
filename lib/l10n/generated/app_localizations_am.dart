@@ -116,10 +116,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get menuLanguage => 'ቋንቋ';
 
   @override
-  String get menuTheme => 'ገጽታ';
+  String get menuTheme => 'ገፅታ';
 
   @override
-  String get themeTitle => 'ገጽታ';
+  String get themeTitle => 'ገፅታ';
 
   @override
   String get themeSystem => 'ስርዓት';
@@ -137,7 +137,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get sectionGame => 'ጨዋታ';
 
   @override
-  String get sectionAppearance => 'ገጽታ';
+  String get sectionAppearance => 'ገፅታ';
 
   @override
   String get sectionDanger => 'አደገኛ ክፍል';
@@ -157,11 +157,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get selectWinPattern => 'የአሸናፊነት ንድፍ ምረጥ';
 
   @override
-  String get gameModeSheetTitle => 'የአሸናፊነት ንድፎችን ምረጥ';
-
-  @override
-  String get gameModeMultiHint =>
-      'አንድ ወይም ከዚያ በላይ ንድፎችን ይምረጡ። ከተመረጡት ንድፎች አንዱ ሲሞላ ካርቴላው ያሸንፋል።';
+  String get gameModeSheetTitle => 'የአሸናፊነት ንድፍ ይምረጡ';
 
   @override
   String get noGame => 'ጨዋታ የለም';
@@ -180,17 +176,6 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String nearWinCount(int count) {
     return 'ለማሸነፍ የተቃረቡ፡ $count';
-  }
-
-  @override
-  String winPatternsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count የአሸናፊነት ንድፎች',
-      one: '1 የአሸናፊነት ንድፍ',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -382,7 +367,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get resetGameAction => 'ጨዋታ ዳግም አስጀምር';
 
   @override
-  String get resetGameDone => 'ጨዋታው ዳግም ተጀምሯል — ምልክቶች ጸድተዋል';
+  String get resetGameDone => 'ጨዋታው ዳግም ተጀምሯል — ምልክቶች ፀድተዋል';
 
   @override
   String get enterPassword => 'የይለፍ ቃል ያስገቡ';
@@ -413,7 +398,7 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get freeCell => 'ነጻ';
+  String get freeCell => 'ነፃ';
 
   @override
   String get bingo => 'BINGO';
@@ -425,7 +410,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String cellSemanticsFree(int cartelaNo) {
-    return 'ካርቴላ $cartelaNo፣ ነጻ ቦታ';
+    return 'ካርቴላ $cartelaNo፣ ነፃ ቦታ';
   }
 
   @override
@@ -448,37 +433,37 @@ class AppLocalizationsAm extends AppLocalizations {
   String get gameModeHorizontalAny => 'አግድም - ማንኛውም';
 
   @override
-  String get gameModeHorizontalTouchingFree => 'አግድም - ነጻውን የሚነካ';
+  String get gameModeHorizontalTouchingFree => 'አግድም - ነፃውን የሚነካ';
 
   @override
-  String get gameModeHorizontalNotTouchingFree => 'አግድም - ነጻውን የማይነካ';
+  String get gameModeHorizontalNotTouchingFree => 'አግድም - ነፃውን የማይነካ';
 
   @override
   String get gameModeVerticalAny => 'አቀባዊ - ማንኛውም';
 
   @override
-  String get gameModeVerticalTouchingFree => 'አቀባዊ - ነጻውን የሚነካ';
+  String get gameModeVerticalTouchingFree => 'አቀባዊ - ነፃውን የሚነካ';
 
   @override
-  String get gameModeVerticalNotTouchingFree => 'አቀባዊ - ነጻውን የማይነካ';
+  String get gameModeVerticalNotTouchingFree => 'አቀባዊ - ነፃውን የማይነካ';
 
   @override
   String get gameModeSquaresAny => 'ካሬዎች - ማንኛውም';
 
   @override
-  String get gameModeSquaresTouchingFree => 'ካሬዎች - ነጻውን የሚነካ';
+  String get gameModeSquaresTouchingFree => 'ካሬዎች - ነፃውን የሚነካ';
 
   @override
-  String get gameModeSquaresNotTouchingFree => 'ካሬዎች - ነጻውን የማይነካ';
+  String get gameModeSquaresNotTouchingFree => 'ካሬዎች - ነፃውን የማይነካ';
 
   @override
   String get gameModeRectanglesAny => 'ሬክታንግሎች - ማንኛውም';
 
   @override
-  String get gameModeRectanglesTouchingFree => 'ሬክታንግሎች - ነጻውን የሚነካ';
+  String get gameModeRectanglesTouchingFree => 'ሬክታንግሎች - ነፃውን የሚነካ';
 
   @override
-  String get gameModeRectanglesNotTouchingFree => 'ሬክታንግሎች - ነጻውን የማይነካ';
+  String get gameModeRectanglesNotTouchingFree => 'ሬክታንግሎች - ነፃውን የማይነካ';
 
   @override
   String get gameModeDiagonal => 'ዲያጎናል';
@@ -657,7 +642,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get gameModeHorizontalAnyDesc => 'ማንኛውም የተሟላ 5 ሳጥን ረድፍ';
 
   @override
-  String get gameModeHorizontalTouchingFreeDesc => 'በነጻው መሃል የሚያልፍ መካከለኛው ረድፍ';
+  String get gameModeHorizontalTouchingFreeDesc => 'በነፃው መሃል የሚያልፍ መካከለኛው ረድፍ';
 
   @override
   String get gameModeHorizontalNotTouchingFreeDesc =>
@@ -667,7 +652,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get gameModeVerticalAnyDesc => 'ማንኛውም የተሟላ 5 ሳጥን አምድ';
 
   @override
-  String get gameModeVerticalTouchingFreeDesc => 'በነጻው መሃል የሚያልፍ የN አምድ';
+  String get gameModeVerticalTouchingFreeDesc => 'በነፃው መሃል የሚያልፍ የN አምድ';
 
   @override
   String get gameModeVerticalNotTouchingFreeDesc => 'ከN አምድ በቀር ማንኛውም አምድ';
@@ -676,21 +661,21 @@ class AppLocalizationsAm extends AppLocalizations {
   String get gameModeSquaresAnyDesc => 'ማንኛውም 2×2 የ4 ሳጥኖች ብሎክ';
 
   @override
-  String get gameModeSquaresTouchingFreeDesc => 'ነጻውን መሃል የሚያካትት 2×2 ብሎክ';
+  String get gameModeSquaresTouchingFreeDesc => 'ነፃውን መሃል የሚያካትት 2×2 ብሎክ';
 
   @override
-  String get gameModeSquaresNotTouchingFreeDesc => 'ነጻውን መሃል የማያካትት 2×2 ብሎክ';
+  String get gameModeSquaresNotTouchingFreeDesc => 'ነፃውን መሃል የማያካትት 2×2 ብሎክ';
 
   @override
   String get gameModeRectanglesAnyDesc => 'ማንኛውም 3×2 ወይም 2×3 የ6 ሳጥኖች ብሎክ';
 
   @override
   String get gameModeRectanglesTouchingFreeDesc =>
-      'ነጻውን የሚያካትት 3×2 ወይም 2×3 ብሎክ';
+      'ነፃውን የሚያካትት 3×2 ወይም 2×3 ብሎክ';
 
   @override
   String get gameModeRectanglesNotTouchingFreeDesc =>
-      'ነጻውን የማያካትት 3×2 ወይም 2×3 ብሎክ';
+      'ነፃውን የማያካትት 3×2 ወይም 2×3 ብሎክ';
 
   @override
   String get gameModeDiagonalDesc => 'ከማዕዘን ወደ ማዕዘን የሚወስድ ማንኛውም ዲያጎናል';
@@ -767,10 +752,10 @@ class AppLocalizationsAm extends AppLocalizations {
       '4×4 ቀንድ ስርቤት + የማይጣበቅ 2×2 ኳርንች';
 
   @override
-  String get gameModeBigPlusDesc => '8 ሳጥን ትልቅ ሰብሰብ (ነጻው መሃል አያስፈልግም)';
+  String get gameModeBigPlusDesc => '8 ሳጥን ትልቅ ሰብሰብ (ነፃው መሃል አያስፈልግም)';
 
   @override
-  String get gameModeBigXDesc => '8 ሳጥን ትልቅ ኤክስ (ነጻው መሃል አያስፈልግም)';
+  String get gameModeBigXDesc => '8 ሳጥን ትልቅ ኤክስ (ነፃው መሃል አያስፈልግም)';
 
   @override
   String get gameModeTwoXsOverlappingDesc => 'ሁለት የማይጣበቁ 5 ሳጥን X ስርጣቶች';
@@ -789,7 +774,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get gameModeTwoTsNoOverlapDesc => 'ሁለት የማይጣበቁ 5 ሳጥን ቲ ስርጣቶች';
 
   @override
-  String get gameModeBigHDesc => '12 ሳጥን ትልቅ ኤች (የመሃል ረድፍ ነጻውን መሃል አያካትትም)';
+  String get gameModeBigHDesc => '12 ሳጥን ትልቅ ኤች (የመሃል ረድፍ ነፃውን መሃል አያካትትም)';
 
   @override
   String get gameModeBigLHuggingLDesc => 'ከ4 ትልልቅ L-የሚተባበሩ-L ስርጣቶች';

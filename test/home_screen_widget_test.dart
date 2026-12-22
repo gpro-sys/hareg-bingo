@@ -329,7 +329,7 @@ void main() {
     expect(find.text('Game reset — marks cleared'), findsOneWidget);
   });
 
-  testWidgets('win pattern picker selects multiple patterns', (
+  testWidgets('win pattern picker selects one pattern at a time', (
     WidgetTester tester,
   ) async {
     final BingoController controller = buildController();
@@ -340,23 +340,42 @@ void main() {
 
     await tester.tap(find.text('Select win pattern'));
     await tester.pumpAndSettle();
-    expect(find.text('Select Win Patterns'), findsOneWidget);
+    expect(find.text('Select Win Pattern'), findsOneWidget);
+    expect(
+      find.byKey(
+        const ValueKey<String>('pattern-preview-horizontalAny'),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Horizontal - Any'));
+    await tester.pumpAndSettle();
+    expect(controller.selectedMode, GameMode.horizontalAny);
+    expect(find.text('Horizontal - Any'), findsOneWidget);
+    expect(find.text('Apply'), findsNothing);
+    expect(
+      find.byKey(
+        const ValueKey<String>('pattern-preview-horizontalAny'),
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Horizontal - Any'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Vertical - Any'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Apply'));
-    await tester.pumpAndSettle();
+    expect(controller.selectedMode, GameMode.verticalAny);
+    expect(find.text('Vertical - Any'), findsOneWidget);
 
-    expect(controller.selectedModes, <GameMode>[
-      GameMode.horizontalAny,
-      GameMode.verticalAny,
-    ]);
-    expect(find.text('2 Win Patterns'), findsOneWidget);
+    await tester.tap(find.text('Vertical - Any'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('No game'));
+    await tester.pumpAndSettle();
+    expect(controller.selectedMode, isNull);
+    expect(find.text('No game pattern'), findsOneWidget);
   });
 
-  testWidgets('app bar promotes Add Cards and session bar shows count', (
+  testWidgets('app bar add-cards badge shows cartela count', (
     WidgetTester tester,
   ) async {
     final BingoController controller = buildController();
@@ -369,7 +388,15 @@ void main() {
     expect(find.byKey(const ValueKey<String>('app-logo')), findsOneWidget);
     expect(tester.takeException(), isNull);
     expect(find.text('Add Cards'), findsOneWidget);
-    expect(find.text('2 cartelas'), findsOneWidget);
+    final Finder badge = find.byKey(
+      const ValueKey<String>('cartela-count-badge'),
+    );
+    expect(badge, findsOneWidget);
+    expect(
+      find.descendant(of: badge, matching: find.text('2')),
+      findsOneWidget,
+    );
+    expect(find.text('2 cartelas'), findsNothing);
     expect(find.text('Select win pattern'), findsOneWidget);
   });
 

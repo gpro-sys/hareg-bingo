@@ -35,22 +35,10 @@ class AddCardsResult {
 
 /// Newly announced win for a single card.
 class CardWinAnnouncement {
-  const CardWinAnnouncement({
-    required this.card,
-    required this.result,
-    List<WinCheckResult>? results,
-  }) : results = results ?? const <WinCheckResult>[];
+  const CardWinAnnouncement({required this.card, required this.result});
 
   final BingoCard card;
-
-  /// First completed pattern, kept for callers that expect a single result.
   final WinCheckResult result;
-
-  /// Every completed pattern when multiple win patterns are active.
-  final List<WinCheckResult> results;
-
-  Iterable<WinCheckResult> get allResults =>
-      results.isEmpty ? <WinCheckResult>[result] : results;
 }
 
 /// Result of toggling a number across all active cartelas.
@@ -104,7 +92,7 @@ class BingoController extends ChangeNotifier {
   /// Cards whose current win was already announced.
   final Set<int> _announcedWinCartelas = <int>{};
 
-  final Set<int> _selectedModeIndexes = <int>{};
+  int _selectedModeIndex = CardStorage.noGameModeIndex;
   Set<SortCondition> _sortConditions = <SortCondition>{
     SortCondition.closestToGame,
   };
@@ -116,20 +104,11 @@ class BingoController extends ChangeNotifier {
 
   List<BingoCard> get cards => List<BingoCard>.unmodifiable(_cards);
   bool get isLoadingLibrary => _isLoadingLibrary;
-  Set<int> get selectedModeIndexes =>
-      Set<int>.unmodifiable(_selectedModeIndexes);
-  List<GameMode> get selectedModes => <GameMode>[
-    for (final int index in _selectedModeIndexes)
-      if (index >= 0 && index < GameMode.values.length) GameMode.values[index],
-  ];
-  bool get hasSelectedModes => _selectedModeIndexes.isNotEmpty;
-
-  /// Single-pattern compatibility getter; `-1` when zero or several are set.
-  int get selectedModeIndex => _selectedModeIndexes.length == 1
-      ? _selectedModeIndexes.first
-      : CardStorage.noGameModeIndex;
+  int get selectedModeIndex => _selectedModeIndex;
   GameMode? get selectedMode =>
-      selectedModes.isEmpty ? null : selectedModes.first;
+      _selectedModeIndex >= 0 && _selectedModeIndex < GameMode.values.length
+      ? GameMode.values[_selectedModeIndex]
+      : null;
   Set<SortCondition> get sortConditions =>
       Set<SortCondition>.unmodifiable(_sortConditions);
   double get cardNumberFontSize => _cardNumberFontSize;
@@ -162,10 +141,11 @@ class BingoController extends ChangeNotifier {
         _parseSavedCards(CardStorage.loadActiveCardsRaw());
     final Map<int, Set<int>> savedMarks = CardStorage.loadCardMarks();
 
-    final Set<int> modeIndexes = <int>{
-      for (final int index in CardStorage.loadSelectedGameModes())
-        if (index >= 0 && index < GameMode.values.length) index,
-    };
+    int modeIndex = CardStorage.loadSelectedGameMode();
+    if (modeIndex != CardStorage.noGameModeIndex &&
+        (modeIndex < 0 || modeIndex >= GameMode.values.length)) {
+      modeIndex = CardStorage.noGameModeIndex;
+    }
 
     final double fontSize = CardStorage.loadCardNumberFontSize()
         .clamp(minCardFontSize, maxCardFontSize)
@@ -197,9 +177,7 @@ class BingoController extends ChangeNotifier {
       cardMarks.add(BingoCard.freeCellIndex);
     }
 
-    _selectedModeIndexes
-      ..clear()
-      ..addAll(modeIndexes);
+    _selectedModeIndex = modeIndex;
     _cardNumberFontSize = fontSize;
     _markingColor = markingColor;
     _qrUnlocked = qrUnlocked;
@@ -463,12 +441,12 @@ class BingoController extends ChangeNotifier {
         : marks.length;
   }
 
-  /// Fewest additional marks this cartela needs to complete any winning
-  /// pattern among the selected game modes. Returns `-markedCount` when no
-  /// game mode is selected, so the sort falls back to "most marked first".
+  /// Fewest additional marks this cartela needs to complete the selected
+  /// winning pattern. Returns `-markedCount` when no game mode is selected, so
+  /// the sort falls back to "most marked first".
   int distanceToGame(BingoCard card) {
-    final List<GameMode> modes = selectedModes;
-    if (modes.isEmpty) {
+    final GameMode? mode = selectedMode;
+    if (mode == null) {
       return -markedCount(card);
     }
     final Set<int> marks = _marks[card.cartelaNo] ?? const <int>{};
@@ -476,24 +454,14 @@ class BingoController extends ChangeNotifier {
       BingoCard.cellCount,
       (int index) => index == BingoCard.freeCellIndex || marks.contains(index),
     );
-    int best = BingoCard.cellCount;
-    for (final GameMode mode in modes) {
-      final int distance = GameEngine.remainingToWin(mode, marked: grid);
-      if (distance < best) {
-        best = distance;
-      }
-      if (best == 0) {
-        break;
-      }
-    }
-    return best;
+    return GameEngine.remainingToWin(mode, marked: grid);
   }
 
   // ----------------------------- Win checks -------------------------------
 
   CardWinAnnouncement? _recheckWin(BingoCard card, {required bool silent}) {
-    final List<GameMode> modes = selectedModes;
-    if (modes.isEmpty) {
+    final GameMode? mode = selectedMode;
+    if (mode == null) {
       _winningCells.remove(card.cartelaNo);
       _announcedWinCartelas.remove(card.cartelaNo);
       return null;
@@ -505,25 +473,12 @@ class BingoController extends ChangeNotifier {
       (int index) => marks.contains(index),
     );
 
-    final List<WinCheckResult> completed = <WinCheckResult>[];
-    final Set<int> winningCells = <int>{};
-    for (final GameMode mode in modes) {
-      final WinCheckResult result = GameEngine.check(mode, marked: markedGrid);
-      if (result.hasWin) {
-        completed.add(result);
-        winningCells.addAll(result.winningCells);
-      }
-    }
-
-    if (completed.isNotEmpty) {
-      _winningCells[card.cartelaNo] = winningCells.toList()..sort();
+    final WinCheckResult result = GameEngine.check(mode, marked: markedGrid);
+    if (result.hasWin) {
+      _winningCells[card.cartelaNo] = result.winningCells;
       final bool newlyAnnounced = _announcedWinCartelas.add(card.cartelaNo);
       if (newlyAnnounced && !silent) {
-        return CardWinAnnouncement(
-          card: card,
-          result: completed.first,
-          results: completed,
-        );
+        return CardWinAnnouncement(card: card, result: result);
       }
       return null;
     }
@@ -562,31 +517,21 @@ class BingoController extends ChangeNotifier {
   // --------------------------- Settings & Sort ----------------------------
 
   Future<void> setGameMode(int index) async {
-    await setGameModes(
-      index >= 0 && index < GameMode.values.length ? <int>{index} : <int>{},
-    );
-  }
-
-  /// Replaces the active win patterns. Empty means win detection is off.
-  Future<void> setGameModes(Set<int> indexes) async {
-    final Set<int> normalized = <int>{
-      for (final int index in indexes)
-        if (index >= 0 && index < GameMode.values.length) index,
-    };
-    _selectedModeIndexes
-      ..clear()
-      ..addAll(normalized);
+    final int normalized = index >= 0 && index < GameMode.values.length
+        ? index
+        : CardStorage.noGameModeIndex;
+    _selectedModeIndex = normalized;
     _winningCells.clear();
     _announcedWinCartelas.clear();
     _recomputeAllWins(silent: true);
-    // Closest to Game depends on the selected modes, so re-rank immediately.
+    // Closest to Game depends on the selected mode, so re-rank immediately.
     _applyCombinedSort();
     notifyListeners();
 
-    if (normalized.isEmpty) {
-      await CardStorage.clearSelectedGameModes();
+    if (normalized < 0) {
+      await CardStorage.clearSelectedGameMode();
     } else {
-      await CardStorage.saveSelectedGameModes(normalized);
+      await CardStorage.saveSelectedGameMode(normalized);
     }
   }
 

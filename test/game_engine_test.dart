@@ -846,6 +846,21 @@ void main() {
         );
       }
     });
+
+    test('every selectable mode has a valid pattern thumbnail', () {
+      for (final GameMode mode in GameMode.values.where(
+        (GameMode mode) => mode.isSelectable,
+      )) {
+        final List<int> cells = GameEngine.previewCells(mode);
+        expect(cells, isNotEmpty, reason: mode.name);
+        expect(cells.toSet().length, cells.length, reason: mode.name);
+        expect(
+          cells.every((int cell) => cell >= 0 && cell < 25),
+          isTrue,
+          reason: mode.name,
+        );
+      }
+    });
   });
 
   group('BingoDrawer', () {

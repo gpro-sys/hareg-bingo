@@ -37,7 +37,7 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get sortingModeHint =>
-      'ብዙሓት ኩነታት ኣዋህድ፤ ብቅደም ተኸተል ምርጫ ይተግበሩ።\nብጸወታ ቀረባ ዝብል ነቲ ዝተመርጸ ኣገባብ ጸወታ ይጥቀም (ጸወታ እንተዘይተመርጸ ብብዙሕ ምልክት ይድገፍ)።';
+      'ብዙሓት ኩነታት ኣዋህድ፤ ብቅደም ተኸተል ምርጫ ይተግበሩ።\nብፀወታ ቀረባ ዝብል ነቲ ዝተመርፀ ኣገባብ ፀወታ ይጥቀም (ፀወታ እንተዘይተመርፀ ብብዙሕ ምልክት ይድገፍ)።';
 
   @override
   String sortedBy(String conditions) {
@@ -45,16 +45,16 @@ class AppLocalizationsTi extends AppLocalizations {
   }
 
   @override
-  String get sortCartelaNo => 'ቁጽሪ ካርቴላ';
+  String get sortCartelaNo => 'ቁፅሪ ካርቴላ';
 
   @override
-  String get sortClosestToGame => 'ብጸወታ ቀረባ';
+  String get sortClosestToGame => 'ብፀወታ ቀረባ';
 
   @override
   String get sortLeastMarked => 'ብውሑድ ምልክት';
 
   @override
-  String get cardNumberFontSizeTitle => 'መጠን ፊደል ቁጽሪ ካርድ';
+  String get cardNumberFontSizeTitle => 'መጠን ፊደል ቁፅሪ ካርድ';
 
   @override
   String get decrease => 'ነክይ';
@@ -89,7 +89,7 @@ class AppLocalizationsTi extends AppLocalizations {
   String get tooltipSortingMode => 'ኣገባብ መስርዕ';
 
   @override
-  String get tooltipMoreOptions => 'ተወሳኺ ኣማራጺታት';
+  String get tooltipMoreOptions => 'ተወሳኺ ኣማራፂታት';
 
   @override
   String get menuAddCards => 'ካርቴላ(ታት) ቢንጎ ወስኽ';
@@ -98,13 +98,13 @@ class AppLocalizationsTi extends AppLocalizations {
   String get menuQuickMark => 'ቅልጡፍ ምልክት (1–75)';
 
   @override
-  String get menuResetGame => 'ጸወታ ዳግማይ ጀምር';
+  String get menuResetGame => 'ፀወታ ዳግማይ ጀምር';
 
   @override
-  String get menuQr => 'QR ቁጽሪ ካርድ';
+  String get menuQr => 'QR ቁፅሪ ካርድ';
 
   @override
-  String get menuFontSize => 'መጠን ፊደል ቁጽሪ ካርድ';
+  String get menuFontSize => 'መጠን ፊደል ቁፅሪ ካርድ';
 
   @override
   String get menuMarkingColor => 'ሕብሪ ምልክት';
@@ -116,10 +116,10 @@ class AppLocalizationsTi extends AppLocalizations {
   String get menuLanguage => 'ቋንቋ';
 
   @override
-  String get menuTheme => 'ገጽታ';
+  String get menuTheme => 'ገፅታ';
 
   @override
-  String get themeTitle => 'ገጽታ';
+  String get themeTitle => 'ገፅታ';
 
   @override
   String get themeSystem => 'ስርዓት';
@@ -128,16 +128,16 @@ class AppLocalizationsTi extends AppLocalizations {
   String get themeLight => 'ብሩህ';
 
   @override
-  String get themeDark => 'ጸሊም';
+  String get themeDark => 'ፀሊም';
 
   @override
-  String get moreTitle => 'ተወሳኺ ኣማራጺታት';
+  String get moreTitle => 'ተወሳኺ ኣማራፂታት';
 
   @override
-  String get sectionGame => 'ጸወታ';
+  String get sectionGame => 'ፀወታ';
 
   @override
-  String get sectionAppearance => 'ገጽታ';
+  String get sectionAppearance => 'ገፅታ';
 
   @override
   String get sectionDanger => 'ዞባ ሓደጋ';
@@ -154,23 +154,19 @@ class AppLocalizationsTi extends AppLocalizations {
   }
 
   @override
-  String get selectWinPattern => 'ንድፊ ዓወት ምረጽ';
+  String get selectWinPattern => 'ንድፊ ዓወት ምረፅ';
 
   @override
-  String get gameModeSheetTitle => 'ናይ ዓወት ኣብነታት ምረጽ';
+  String get gameModeSheetTitle => 'ንድፊ ዓወት ምረፅ';
 
   @override
-  String get gameModeMultiHint =>
-      'ሓደ ወይ ካብኡ ንላዕሊ ኣብነታት ምረጽ። ዝኾነ ዝተመርጸ ኣብነት ምስ ተፈጸመ ካርቴላ ትዕወት።';
-
-  @override
-  String get noGame => 'ጸወታ የለን';
+  String get noGame => 'ፀወታ የለን';
 
   @override
   String get noGameDescription => 'ምልላይ ዓወት ኣጥፍእ';
 
   @override
-  String get noGamePattern => 'ንድፊ ጸወታ የለን';
+  String get noGamePattern => 'ንድፊ ፀወታ የለን';
 
   @override
   String winningCount(int count) {
@@ -180,17 +176,6 @@ class AppLocalizationsTi extends AppLocalizations {
   @override
   String nearWinCount(int count) {
     return 'ቀረባ ዓወት፡ $count';
-  }
-
-  @override
-  String winPatternsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ናይ ዓወት ኣብነታት',
-      one: '1 ናይ ዓወት ኣብነት',
-    );
-    return '$_temp0';
   }
 
   @override
@@ -213,11 +198,11 @@ class AppLocalizationsTi extends AppLocalizations {
   String get syncedTap => 'ምልክት ኣብ ኩሎም ካርዳት ይሰማማዕ';
 
   @override
-  String get emptyTitle => 'ካርቴላታትካ ምረጽ';
+  String get emptyTitle => 'ካርቴላታትካ ምረፅ';
 
   @override
   String get emptyBody =>
-      'ሓደ ወይ ንሓደ ዝበዝሑ ቁጽርታት ካርቴላ (1–20000) ወስኽ። ኣብ ሓደ ካርቴላ ቁጽሪ ምልክት ምስ ተገብረ ኣብ ኩሎም ንጡፋት ካርቴላታትካ ብባዕሉ ምልክት ይግበር።';
+      'ሓደ ወይ ንሓደ ዝበዝሑ ቁፅርታት ካርቴላ (1–20000) ወስኽ። ኣብ ሓደ ካርቴላ ቁፅሪ ምልክት ምስ ተገብረ ኣብ ኩሎም ንጡፋት ካርቴላታትካ ብባዕሉ ምልክት ይግበር።';
 
   @override
   String get addCardsButton => 'ካርቴላ(ታት) ቢንጎ ወስኽ';
@@ -239,16 +224,16 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get quickMarkHint =>
-      'ኣብ ካርቴላታትካ ንምልክት ምግባር ወይ ንምእላይ ቁጽሪ ተንክፍ። ድሕሪ ነፍሲ ወከፍ ምርጫ ፓነል ይዕጸው።';
+      'ኣብ ካርቴላታትካ ንምልክት ምግባር ወይ ንምእላይ ቁፅሪ ተንክፍ። ድሕሪ ነፍሲ ወከፍ ምርጫ ፓነል ይዕፀው።';
 
   @override
   String numberNotOnCartelas(int number) {
-    return 'ቁጽሪ $number ኣብ ካርቴላታትካ የለን።';
+    return 'ቁፅሪ $number ኣብ ካርቴላታትካ የለን።';
   }
 
   @override
   String letterNumbersTitle(String letter) {
-    return '$letter ቁጽርታት';
+    return '$letter ቁፅርታት';
   }
 
   @override
@@ -257,7 +242,7 @@ class AppLocalizationsTi extends AppLocalizations {
   }
 
   @override
-  String get celebrationTapHint => 'ንምቕጻል ተንክፍ';
+  String get celebrationTapHint => 'ንምቕፃል ተንክፍ';
 
   @override
   String addedCount(int count) {
@@ -328,14 +313,14 @@ class AppLocalizationsTi extends AppLocalizations {
   String get addCardHint => 'ኣብነት 12 ወይ 40-68';
 
   @override
-  String get addCardLabel => 'ቁጽሪ ካርቴላ(ታት)';
+  String get addCardLabel => 'ቁፅሪ ካርቴላ(ታት)';
 
   @override
-  String get addCardError => 'ቅኑዕ ቁጽርታት ወይ ገደባት ካርቴላ (1–20000) ኣእቱ';
+  String get addCardError => 'ቅኑዕ ቁፅርታት ወይ ገደባት ካርቴላ (1–20000) ኣእቱ';
 
   @override
   String get addCardHelp =>
-      'ኣብ ነፍሲ ወከፍ ሳጹን ሓደ ካርቴላ ወይ ገደብ ኣእቱ። ዝኾነ ካርቴላ ካብ 1 ክሳብ 20000።';
+      'ኣብ ነፍሲ ወከፍ ሳፁን ሓደ ካርቴላ ወይ ገደብ ኣእቱ። ዝኾነ ካርቴላ ካብ 1 ክሳብ 20000።';
 
   @override
   String cartelaRowLabel(int index) {
@@ -344,7 +329,7 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String cartelaSummary(int count, int numbers) {
-    return 'ካርቴላታት፡ $count · ቁጽርታት፡ $numbers';
+    return 'ካርቴላታት፡ $count · ቁፅርታት፡ $numbers';
   }
 
   @override
@@ -355,7 +340,7 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String deleteCardBody(int cartelaNo) {
-    return 'ካርቴላ ቁጽሪ $cartelaNo ካብዚ ጸወታ ክእለ እዩ።';
+    return 'ካርቴላ ቁፅሪ $cartelaNo ካብዚ ፀወታ ክእለ እዩ።';
   }
 
   @override
@@ -369,20 +354,20 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get newRoundBody =>
-      'እዚ ኩሎም ምልክት ዝተገብረሎም ቁጽርታት የጽሪ እሞ ታሪኽ ጻውዒት ዳግማይ ይጅምር፣ ካርቴላታትካ ግና ይሕዝ።';
+      'እዚ ኩሎም ምልክት ዝተገብረሎም ቁፅርታት የፅሪ እሞ ታሪኽ ፃውዒት ዳግማይ ይጅምር፣ ካርቴላታትካ ግና ይሕዝ።';
 
   @override
-  String get resetGameTitle => 'ጸወታ ዳግማይ ይጀመር?';
+  String get resetGameTitle => 'ፀወታ ዳግማይ ይጀመር?';
 
   @override
   String get resetGameBody =>
-      'እዚ ኩሎም ምልክት ዝተገብረሎም ቁጽርታት የጽሪ እሞ ብተመሳሳሊ ካርቴላታት ሓድሽ ጸወታ ይጅምር።';
+      'እዚ ኩሎም ምልክት ዝተገብረሎም ቁፅርታት የፅሪ እሞ ብተመሳሳሊ ካርቴላታት ሓድሽ ፀወታ ይጅምር።';
 
   @override
-  String get resetGameAction => 'ጸወታ ዳግማይ ጀምር';
+  String get resetGameAction => 'ፀወታ ዳግማይ ጀምር';
 
   @override
-  String get resetGameDone => 'ጸወታ ዳግማይ ተጀሚሩ — ምልክታት ተደምሲሶም';
+  String get resetGameDone => 'ፀወታ ዳግማይ ተጀሚሩ — ምልክታት ተደምሲሶም';
 
   @override
   String get enterPassword => 'መሕለፊ ቃል ኣእቱ';
@@ -395,12 +380,12 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String qrTitle(int cartelaNo) {
-    return 'QR ቁጽሪ ካርድ ($cartelaNo)';
+    return 'QR ቁፅሪ ካርድ ($cartelaNo)';
   }
 
   @override
   String cartelaNoLabel(int cartelaNo) {
-    return 'ካርቴላ ቁጽሪ $cartelaNo';
+    return 'ካርቴላ ቁፅሪ $cartelaNo';
   }
 
   @override
@@ -413,7 +398,7 @@ class AppLocalizationsTi extends AppLocalizations {
   }
 
   @override
-  String get freeCell => 'ነጻ';
+  String get freeCell => 'ነፃ';
 
   @override
   String get bingo => 'BINGO';
@@ -425,7 +410,7 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String cellSemanticsFree(int cartelaNo) {
-    return 'ካርቴላ $cartelaNo፣ ነጻ ቦታ';
+    return 'ካርቴላ $cartelaNo፣ ነፃ ቦታ';
   }
 
   @override
@@ -448,37 +433,37 @@ class AppLocalizationsTi extends AppLocalizations {
   String get gameModeHorizontalAny => 'ጋድም - ዝኾነ';
 
   @override
-  String get gameModeHorizontalTouchingFree => 'ጋድም - ነጻ ዝትንክፍ';
+  String get gameModeHorizontalTouchingFree => 'ጋድም - ነፃ ዝትንክፍ';
 
   @override
-  String get gameModeHorizontalNotTouchingFree => 'ጋድም - ነጻ ዘይትንክፍ';
+  String get gameModeHorizontalNotTouchingFree => 'ጋድም - ነፃ ዘይትንክፍ';
 
   @override
   String get gameModeVerticalAny => 'ትኹል - ዝኾነ';
 
   @override
-  String get gameModeVerticalTouchingFree => 'ትኹል - ነጻ ዝትንክፍ';
+  String get gameModeVerticalTouchingFree => 'ትኹል - ነፃ ዝትንክፍ';
 
   @override
-  String get gameModeVerticalNotTouchingFree => 'ትኹል - ነጻ ዘይትንክፍ';
+  String get gameModeVerticalNotTouchingFree => 'ትኹል - ነፃ ዘይትንክፍ';
 
   @override
   String get gameModeSquaresAny => 'ካሬታት - ዝኾነ';
 
   @override
-  String get gameModeSquaresTouchingFree => 'ካሬታት - ነጻ ዝትንክፍ';
+  String get gameModeSquaresTouchingFree => 'ካሬታት - ነፃ ዝትንክፍ';
 
   @override
-  String get gameModeSquaresNotTouchingFree => 'ካሬታት - ነጻ ዘይትንክፍ';
+  String get gameModeSquaresNotTouchingFree => 'ካሬታት - ነፃ ዘይትንክፍ';
 
   @override
   String get gameModeRectanglesAny => 'ሪክታንግላት - ዝኾነ';
 
   @override
-  String get gameModeRectanglesTouchingFree => 'ሪክታንግላት - ነጻ ዝትንክፍ';
+  String get gameModeRectanglesTouchingFree => 'ሪክታንግላት - ነፃ ዝትንክፍ';
 
   @override
-  String get gameModeRectanglesNotTouchingFree => 'ሪክታንግላት - ነጻ ዘይትንክፍ';
+  String get gameModeRectanglesNotTouchingFree => 'ሪክታንግላት - ነፃ ዘይትንክፍ';
 
   @override
   String get gameModeDiagonal => 'ዲያጎናል';
@@ -652,58 +637,58 @@ class AppLocalizationsTi extends AppLocalizations {
   String get gameModeOneHAndOneLine => '1 ኤች + 1 መስመር';
 
   @override
-  String get gameModeHorizontalAnyDesc => 'ዝኾነ ምሉእ 5 ሳጹን መስመር';
+  String get gameModeHorizontalAnyDesc => 'ዝኾነ ምሉእ 5 ሳፁን መስመር';
 
   @override
-  String get gameModeHorizontalTouchingFreeDesc => 'ብነጻ ማእከል ዝሓልፍ ማእከላይ መስመር';
+  String get gameModeHorizontalTouchingFreeDesc => 'ብነፃ ማእከል ዝሓልፍ ማእከላይ መስመር';
 
   @override
   String get gameModeHorizontalNotTouchingFreeDesc =>
-      'ካብ ማእከላይ መስመር ወጻኢ ዝኾነ መስመር';
+      'ካብ ማእከላይ መስመር ወፃኢ ዝኾነ መስመር';
 
   @override
-  String get gameModeVerticalAnyDesc => 'ዝኾነ ምሉእ 5 ሳጹን ኣምድ';
+  String get gameModeVerticalAnyDesc => 'ዝኾነ ምሉእ 5 ሳፁን ኣምድ';
 
   @override
-  String get gameModeVerticalTouchingFreeDesc => 'ብነጻ ማእከል ዝሓልፍ ኣምድ N';
+  String get gameModeVerticalTouchingFreeDesc => 'ብነፃ ማእከል ዝሓልፍ ኣምድ N';
 
   @override
-  String get gameModeVerticalNotTouchingFreeDesc => 'ካብ ኣምድ N ወጻኢ ዝኾነ ኣምድ';
+  String get gameModeVerticalNotTouchingFreeDesc => 'ካብ ኣምድ N ወፃኢ ዝኾነ ኣምድ';
 
   @override
-  String get gameModeSquaresAnyDesc => 'ዝኾነ 2×2 ብሎክ ናይ 4 ሳጹናት';
+  String get gameModeSquaresAnyDesc => 'ዝኾነ 2×2 ብሎክ ናይ 4 ሳፁናት';
 
   @override
-  String get gameModeSquaresTouchingFreeDesc => 'ነጻ ማእከል ዘጠቓለለ 2×2 ብሎክ';
+  String get gameModeSquaresTouchingFreeDesc => 'ነፃ ማእከል ዘጠቓለለ 2×2 ብሎክ';
 
   @override
-  String get gameModeSquaresNotTouchingFreeDesc => 'ነጻ ማእከል ዘይጠቓለለ 2×2 ብሎክ';
+  String get gameModeSquaresNotTouchingFreeDesc => 'ነፃ ማእከል ዘይጠቓለለ 2×2 ብሎክ';
 
   @override
-  String get gameModeRectanglesAnyDesc => 'ዝኾነ 3×2 ወይ 2×3 ብሎክ ናይ 6 ሳጹናት';
+  String get gameModeRectanglesAnyDesc => 'ዝኾነ 3×2 ወይ 2×3 ብሎክ ናይ 6 ሳፁናት';
 
   @override
-  String get gameModeRectanglesTouchingFreeDesc => 'ነጻ ዘጠቓለለ 3×2 ወይ 2×3 ብሎክ';
+  String get gameModeRectanglesTouchingFreeDesc => 'ነፃ ዘጠቓለለ 3×2 ወይ 2×3 ብሎክ';
 
   @override
   String get gameModeRectanglesNotTouchingFreeDesc =>
-      'ነጻ ዘይጠቓለለ 3×2 ወይ 2×3 ብሎክ';
+      'ነፃ ዘይጠቓለለ 3×2 ወይ 2×3 ብሎክ';
 
   @override
   String get gameModeDiagonalDesc => 'ካብ ኩርናዕ ናብ ኩርናዕ ዝኸይድ ዝኾነ ዲያጎናል';
 
   @override
-  String get gameModeFourCornersDesc => 'ኩሎም 4 ናይ ደገ ኩርናዓት ሳጹናት';
+  String get gameModeFourCornersDesc => 'ኩሎም 4 ናይ ደገ ኩርናዓት ሳፁናት';
 
   @override
   String get gameModeAllLinesDesc => 'ኩሎም መስመራትን ኣምድታትን ምልክት ዝተገብረሎም';
 
   @override
-  String get gameModeFullHouseDesc => 'ኩሎም 25 ሳጹናት ኣብ ካርቴላ ምልክት ዝተገብረሎም';
+  String get gameModeFullHouseDesc => 'ኩሎም 25 ሳፁናት ኣብ ካርቴላ ምልክት ዝተገብረሎም';
 
   @override
   String get gameModeHalfHouseDesc =>
-      '24 ካብ 25 ሳጹናት ተገብሩ (ንግ ሳጽን ግማሽ ወርሒ Full House)';
+      '24 ካብ 25 ሳፁናት ተገብሩ (ንግ ሳፅን ግማሽ ወርሒ Full House)';
 
   @override
   String get gameModeThreeHorizontalLinesDesc => 'ቢያንስ 3 ምሉእ አግድም መስመር';
@@ -713,14 +698,14 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get gameModeThreeByFourRectangleDesc =>
-      'ዝኾነ 3×4 ወይ 4×3 ብሎክ ናይ 12 ሳጹናት';
+      'ዝኾነ 3×4 ወይ 4×3 ብሎክ ናይ 12 ሳፁናት';
 
   @override
-  String get gameModeThreeByThreeSquareBorderDesc => 'ምሉእ 3×3 ብሎክ (9 ሳጹናት)';
+  String get gameModeThreeByThreeSquareBorderDesc => 'ምሉእ 3×3 ብሎክ (9 ሳፁናት)';
 
   @override
   String get gameModeThreeByThreeSquareAndThreeCornersDesc =>
-      'ምሉእ 3×3 ስኴር + 3 ምልክት ዝተገብረሎም ኣንጎሎ ወጻኢ';
+      'ምሉእ 3×3 ስኴር + 3 ምልክት ዝተገብረሎም ኣንጎሎ ወፃኢ';
 
   @override
   String get gameModeFourSquaresDesc => '4 ኣብ መንጎኦም ዘይተራኽቡ 2×2 ስኴር';
@@ -733,7 +718,7 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get gameModeDiagonalFromCenterDesc =>
-      'ካብ 4 ካብ-ማእከል ዲያጎናል ዝቖሙ 13 ሳጹን ቅርጺ';
+      'ካብ 4 ካብ-ማእከል ዲያጎናል ዝቖሙ 13 ሳፁን ቅርፂ';
 
   @override
   String get gameModeBigIsoscelesTriangleDesc => 'ካብ 12 ዓበይቲ ሸዲድ ኣይሶስለስ ኩርናዕ';
@@ -742,14 +727,14 @@ class AppLocalizationsTi extends AppLocalizations {
   String get gameModeBigRightAngleTriangleDesc => 'ካብ 4 ዓበይቲ ዓባዪ ስሉስ ኩርናዕ';
 
   @override
-  String get gameModeBigFilledYShapeDesc => 'ካብ 4 ሸዲድ ኣይሶስለስ Y ቅርጺ';
+  String get gameModeBigFilledYShapeDesc => 'ካብ 4 ሸዲድ ኣይሶስለስ Y ቅርፂ';
 
   @override
   String get gameModeTwoRightAngleTrianglesDesc => '2 ዘይተራኽቡ ንእሽቶ ስሉስ ኩርናዕ';
 
   @override
   String get gameModeTwoTrianglesAndOneCornerDesc =>
-      '2 ዘይተራኽቡ ንእሽቶ ስሉስ ኩርናዕ + ምልክት ዝተገብረሉ ኣንጎሎ ወጻኢ';
+      '2 ዘይተራኽቡ ንእሽቶ ስሉስ ኩርናዕ + ምልክት ዝተገብረሉ ኣንጎሎ ወፃኢ';
 
   @override
   String get gameModeOneTriangleAndTwoSquaresDesc =>
@@ -764,47 +749,47 @@ class AppLocalizationsTi extends AppLocalizations {
       '4×4 ስሉስ ኩርናዕ + ዘይተራኽበ 2×2 ስኴር';
 
   @override
-  String get gameModeBigPlusDesc => 'ካብ 8 ሳጹናት ዝቖመ ዓቢ መስቀል (ነጻ ማእከል ኣይሓትትን)';
+  String get gameModeBigPlusDesc => 'ካብ 8 ሳፁናት ዝቖመ ዓቢ መስቀል (ነፃ ማእከል ኣይሓትትን)';
 
   @override
-  String get gameModeBigXDesc => 'ካብ 8 ሳጹናት ዝቖመ ዓቢ ኤክስ (ነጻ ማእከል ኣይሓትትን)';
+  String get gameModeBigXDesc => 'ካብ 8 ሳፁናት ዝቖመ ዓቢ ኤክስ (ነፃ ማእከል ኣይሓትትን)';
 
   @override
-  String get gameModeTwoXsOverlappingDesc => '2 ዘይተራኽቡ ናይ 5 ሳጹን ኤክስ ቅርጺ';
+  String get gameModeTwoXsOverlappingDesc => '2 ዘይተራኽቡ ናይ 5 ሳፁን ኤክስ ቅርፂ';
 
   @override
-  String get gameModeTwoPlusNoOverlapDesc => '2 ዘይተራኽቡ ናይ 5 ሳጹን መስቀል';
+  String get gameModeTwoPlusNoOverlapDesc => '2 ዘይተራኽቡ ናይ 5 ሳፁን መስቀል';
 
   @override
   String get gameModeTwoPlusAndTwoCornersDesc =>
-      '2 ዘይተራኽቡ መስቀል + 2 ምልክት ዝተገብረሎም ኣንጎሎ ወጻኢ';
+      '2 ዘይተራኽቡ መስቀል + 2 ምልክት ዝተገብረሎም ኣንጎሎ ወፃኢ';
 
   @override
-  String get gameModeBigTDesc => 'ካብ 4 ዓበይቲ ቲ ቅርጺ (9 ሳጹናት ነፍሲ ወከፍ)';
+  String get gameModeBigTDesc => 'ካብ 4 ዓበይቲ ቲ ቅርፂ (9 ሳፁናት ነፍሲ ወከፍ)';
 
   @override
-  String get gameModeTwoTsNoOverlapDesc => '2 ዘይተራኽቡ ናይ 5 ሳጹን ቲ ቅርጺ';
+  String get gameModeTwoTsNoOverlapDesc => '2 ዘይተራኽቡ ናይ 5 ሳፁን ቲ ቅርፂ';
 
   @override
   String get gameModeBigHDesc =>
-      'ካብ 12 ሳጹናት ዝቖመ ዓቢ ኤች (ማእከላይ መስመር ነጻ ማእከል ኣይጠቓለልን)';
+      'ካብ 12 ሳፁናት ዝቖመ ዓቢ ኤች (ማእከላይ መስመር ነፃ ማእከል ኣይጠቓለልን)';
 
   @override
-  String get gameModeBigLHuggingLDesc => 'ካብ 4 ዓበይቲ ድርብ ፊደል ገ ቅርጺ';
+  String get gameModeBigLHuggingLDesc => 'ካብ 4 ዓበይቲ ድርብ ፊደል ገ ቅርፂ';
 
   @override
   String get gameModeTwoSmallHsNoOverlapDesc =>
-      '2 ዘይተራኽቡ ንእሽቶ ኤች ቅርጺ (7 ሳጹናት ነፍሲ ወከፍ)';
+      '2 ዘይተራኽቡ ንእሽቶ ኤች ቅርፂ (7 ሳፁናት ነፍሲ ወከፍ)';
 
   @override
-  String get gameModeBigYShapeDesc => 'ካብ 4 ዓበይቲ Y ቅርጺ (7 ሳጹናት ነፍሲ ወከፍ)';
+  String get gameModeBigYShapeDesc => 'ካብ 4 ዓበይቲ Y ቅርፂ (7 ሳፁናት ነፍሲ ወከፍ)';
 
   @override
   String get gameModeFilledYAndOneCornerDesc =>
-      'ሸዲድ ኣይሶስለስ Y + ምልክት ዝተገብረሉ ኣንጎሎ ወጻኢ';
+      'ሸዲድ ኣይሶስለስ Y + ምልክት ዝተገብረሉ ኣንጎሎ ወፃኢ';
 
   @override
-  String get gameModeBigLDesc => 'ካብ 4 ዓበይቲ ነፀላ ፊደል ገ ቅርጺ (9 ሳጹናት ነፍሲ ወከፍ)';
+  String get gameModeBigLDesc => 'ካብ 4 ዓበይቲ ነፀላ ፊደል ገ ቅርፂ (9 ሳፁናት ነፍሲ ወከፍ)';
 
   @override
   String get gameModeBigIsoscelesAndSmallPlusDesc =>
@@ -823,11 +808,11 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get gameModeIsoTriangleAndTwoCornersDesc =>
-      'ዓቢ ኣይሶስለስ ኩርናዕ + 2 ምልክት ዝተገብረሎም ኣንጎሎ ወጻኢ';
+      'ዓቢ ኣይሶስለስ ኩርናዕ + 2 ምልክት ዝተገብረሎም ኣንጎሎ ወፃኢ';
 
   @override
   String get gameModeIsoTriangleAndThreeCornersDesc =>
-      'ዓቢ ኣይሶስለስ ኩርናዕ + 3 ምልክት ዝተገብረሎም ኣንጎሎ ወጻኢ';
+      'ዓቢ ኣይሶስለስ ኩርናዕ + 3 ምልክት ዝተገብረሎም ኣንጎሎ ወፃኢ';
 
   @override
   String get gameModeOneHAndOneSquareDesc => 'ንእሽቶ ኤች + ዘይተራኽበ 2×2 ስኴር';
@@ -866,18 +851,18 @@ class AppLocalizationsTi extends AppLocalizations {
   String get gameModeOneHAndOneRectangleDesc => 'ንእሽቶ ኤች + ዘይተራኽበ ርቡዕ ኩርናዕ';
 
   @override
-  String get gameModeTwoRectanglesDesc => '2 ዘይተራኽቡ ናይ 6 ሳጹን ርቡዕ ኩርናዕ';
+  String get gameModeTwoRectanglesDesc => '2 ዘይተራኽቡ ናይ 6 ሳፁን ርቡዕ ኩርናዕ';
 
   @override
   String get gameModeRectangleAndHDesc => 'ርቡዕ ኩርናዕ + ዘይተራኽበ ንእሽቶ ኤች';
 
   @override
   String get gameModeTwoRectanglesAndTwoCornersDesc =>
-      '2 ዘይተራኽቡ ርቡዕ ኩርናዕ + 2 ምልክት ዝተገብረሎም ኣንጎሎ ወጻኢ';
+      '2 ዘይተራኽቡ ርቡዕ ኩርናዕ + 2 ምልክት ዝተገብረሎም ኣንጎሎ ወፃኢ';
 
   @override
   String get gameModeTwoRectanglesAndOneCornerDesc =>
-      '2 ዘይተራኽቡ ርቡዕ ኩርናዕ + ምልክት ዝተገብረሉ ኣንጎሎ ወጻኢ';
+      '2 ዘይተራኽቡ ርቡዕ ኩርናዕ + ምልክት ዝተገብረሉ ኣንጎሎ ወፃኢ';
 
   @override
   String get gameModeOneHAndOneLineDesc => 'ንእሽቶ ኤች + ዘይተራኽበ መስመር';

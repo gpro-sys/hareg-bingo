@@ -181,41 +181,32 @@ class CardStorage {
 
   // ------------------------------ Session ---------------------------------
 
-  static int loadSelectedGameMode() =>
-      _prefs.getInt(kSelectedGameMode) ?? noGameModeIndex;
+  static int loadSelectedGameMode() {
+    final int? stored = _prefs.getInt(kSelectedGameMode);
+    if (stored != null) {
+      return stored;
+    }
+    // Migrate the previous multi-pattern list by keeping its first entry.
+    final List<String>? legacyList = _prefs.getStringList(kSelectedGameModes);
+    if (legacyList != null) {
+      for (final String raw in legacyList) {
+        final int? value = int.tryParse(raw);
+        if (value != null) {
+          return value;
+        }
+      }
+    }
+    return noGameModeIndex;
+  }
 
   static Future<void> saveSelectedGameMode(int index) async {
     await _prefs.setInt(kSelectedGameMode, index);
+    await _prefs.remove(kSelectedGameModes);
   }
 
   static Future<void> clearSelectedGameMode() async {
     await _prefs.remove(kSelectedGameMode);
-  }
-
-  /// Win-pattern indexes currently active. Falls back to the legacy
-  /// single-pattern key so upgrades keep the previously selected pattern.
-  static Set<int> loadSelectedGameModes() {
-    final List<String>? stored = _prefs.getStringList(kSelectedGameModes);
-    if (stored != null) {
-      return <int>{
-        for (final String raw in stored)
-          if (int.tryParse(raw) case final int value) value,
-      };
-    }
-    final int legacy = loadSelectedGameMode();
-    return legacy == noGameModeIndex ? <int>{} : <int>{legacy};
-  }
-
-  static Future<void> saveSelectedGameModes(Iterable<int> indexes) async {
-    await _prefs.setStringList(kSelectedGameModes, <String>[
-      for (final int index in indexes) '$index',
-    ]);
-    await _prefs.remove(kSelectedGameMode);
-  }
-
-  static Future<void> clearSelectedGameModes() async {
     await _prefs.remove(kSelectedGameModes);
-    await _prefs.remove(kSelectedGameMode);
   }
 
   static double loadCardNumberFontSize() =>

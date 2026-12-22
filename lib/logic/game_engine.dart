@@ -1440,6 +1440,24 @@ class GameEngine {
     return analysis.missing;
   }
 
+  /// Canonical winning cells used to render a small pattern thumbnail.
+  ///
+  /// The witness comes from evaluating the real engine on a fully marked
+  /// board, so previews always match the mode's win predicate.
+  static final Map<GameMode, List<int>> _previewCache = <GameMode, List<int>>{};
+
+  static List<int> previewCells(GameMode mode) {
+    return _previewCache.putIfAbsent(mode, () {
+      final List<int> cells = List<int>.of(
+        check(
+          mode,
+          marked: List<bool>.filled(BingoCard.cellCount, true),
+        ).winningCells,
+      )..sort();
+      return List<int>.unmodifiable(cells);
+    });
+  }
+
   /// Evaluate [mode] and describe the win (used to highlight winning cells).
   static WinCheckResult check(GameMode mode, {required List<bool> marked}) {
     final _Analysis analysis = _analyze(mode, marked);

@@ -67,8 +67,7 @@
   },
 
   "selectWinPattern": "Select win pattern",
-  "gameModeSheetTitle": "Select Win Patterns",
-  "gameModeMultiHint": "Select one or more patterns. A cartela wins when any selected pattern is complete.",
+  "gameModeSheetTitle": "Select Win Pattern",
   "noGame": "No game",
   "noGameDescription": "Disable win detection",
   "noGamePattern": "No game pattern",
@@ -80,12 +79,6 @@
   },
   "nearWinCount": "Near win: {count}",
   "@nearWinCount": {
-    "placeholders": {
-      "count": { "type": "int" }
-    }
-  },
-  "winPatternsCount": "{count, plural, =1{1 Win Pattern} other{{count} Win Patterns}}",
-  "@winPatternsCount": {
     "placeholders": {
       "count": { "type": "int" }
     }

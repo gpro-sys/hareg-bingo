@@ -165,63 +165,57 @@ void main() {
       expect(controller.hasRoundProgress, isFalse);
     });
 
-    test('multiple win patterns are evaluated together', () async {
+    test('selecting a new win pattern replaces the previous one', () async {
       final BingoController controller = BingoController(
         libraryLoader: () async => library,
       );
       await controller.loadState();
-      await controller.setGameModes(<int>{
-        GameMode.horizontalAny.index,
-        GameMode.verticalAny.index,
-      });
+      await controller.setGameMode(GameMode.horizontalAny.index);
       await controller.addCartelas(<int>[1]);
 
-      // Pre-mark row 0 and column 0 except the shared corner (index 0).
-      for (final int index in <int>[1, 2, 3, 4, 5, 10, 15, 20]) {
+      for (final int index in <int>[0, 1, 2, 3, 4]) {
         controller.toggleCell(library[0], index);
       }
+      expect(controller.winningCardsCount, 1);
+
+      await controller.setGameMode(GameMode.verticalAny.index);
+      expect(controller.selectedMode, GameMode.verticalAny);
       expect(controller.winningCardsCount, 0);
 
-      // The shared corner completes both patterns at once.
-      final ToggleNumberResult? winningTap = controller.toggleCell(
-        library[0],
-        0,
-      );
-      expect(winningTap, isNotNull);
-      expect(winningTap!.newWins, hasLength(1));
-      final CardWinAnnouncement announcement = winningTap.newWins.single;
-      expect(announcement.allResults, hasLength(2));
-      expect(
-        announcement.allResults.map((WinCheckResult r) => r.mode).toSet(),
-        <GameMode>{GameMode.horizontalAny, GameMode.verticalAny},
-      );
-      expect(
-        controller.winningCellsFor(1),
-        containsAll(<int>[0, 1, 2, 3, 4, 5, 10, 15, 20]),
-      );
+      for (final int index in <int>[5, 10, 15, 20]) {
+        controller.toggleCell(library[0], index);
+      }
+      expect(controller.winningCardsCount, 1);
     });
 
     test(
-      'selected win patterns persist and migrate from the legacy key',
+      'selected win pattern persists and migrates from the multi-pattern key',
       () async {
         final BingoController controller = BingoController(
           libraryLoader: () async => library,
         );
         await controller.loadState();
-        await controller.setGameModes(<int>{
-          GameMode.horizontalAny.index,
-          GameMode.fourCorners.index,
-        });
+        await controller.setGameMode(GameMode.fourCorners.index);
 
         final BingoController restored = BingoController(
           libraryLoader: () async => library,
         );
         await restored.loadState();
-        expect(restored.selectedModeIndexes, <int>{
-          GameMode.horizontalAny.index,
-          GameMode.fourCorners.index,
+        expect(restored.selectedModeIndex, GameMode.fourCorners.index);
+        expect(restored.selectedMode, GameMode.fourCorners);
+
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          CardStorage.kSelectedGameModes: <String>[
+            '${GameMode.horizontalAny.index}',
+            '${GameMode.fourCorners.index}',
+          ],
         });
-        expect(restored.selectedModes, hasLength(2));
+        await CardStorage.setup();
+        final BingoController migrated = BingoController(
+          libraryLoader: () async => library,
+        );
+        await migrated.loadState();
+        expect(migrated.selectedModeIndex, GameMode.horizontalAny.index);
 
         SharedPreferences.setMockInitialValues(<String, Object>{
           CardStorage.kSelectedGameMode: GameMode.diagonal.index,
@@ -231,7 +225,7 @@ void main() {
           libraryLoader: () async => library,
         );
         await legacy.loadState();
-        expect(legacy.selectedModeIndexes, <int>{GameMode.diagonal.index});
+        expect(legacy.selectedModeIndex, GameMode.diagonal.index);
       },
     );
   });

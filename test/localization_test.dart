@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hareg_bingo/controllers/bingo_controller.dart';
@@ -89,6 +91,18 @@ void main() {
     },
   );
 
+  test('Amharic and Tigrinya translations use the ፀ family', () {
+    for (final String path in <String>[
+      'lib/l10n/app_am.arb',
+      'lib/l10n/app_ti.arb',
+    ]) {
+      final String content = File(path).readAsStringSync();
+      for (final String char in 'ጸጹጺጻጼጽጾጿ'.split('')) {
+        expect(content.contains(char), isFalse, reason: '$path contains $char');
+      }
+    }
+  });
+
   test('Tigrinya win patterns use Hbret Bingo dropdown names', () async {
     final AppLocalizations ti = await AppLocalizations.delegate.load(
       const Locale('ti'),
@@ -163,7 +177,7 @@ void main() {
 
     await controller.setLanguageCode('ti');
     await tester.pumpAndSettle();
-    expect(find.text('ካርቴላታትካ ምረጽ'), findsOneWidget);
+    expect(find.text('ካርቴላታትካ ምረፅ'), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('letter-mark-B')), findsOneWidget);
     expect(find.text('Select Your Cartelas'), findsNothing);
 
@@ -189,7 +203,7 @@ void main() {
 
     expect(controller.languageCode, 'ti');
     expect(CardStorage.loadLanguageCode(), 'ti');
-    expect(find.text('ካርቴላታትካ ምረጽ'), findsOneWidget);
+    expect(find.text('ካርቴላታትካ ምረፅ'), findsOneWidget);
   });
 
   test('appearance defaults to system, persists, and restores', () async {
@@ -251,7 +265,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    final BuildContext context = tester.element(find.text('ካርቴላታትካ ምረጽ'));
+    final BuildContext context = tester.element(find.text('ካርቴላታትካ ምረፅ'));
     expect(AppLocalizations.of(context).languageTigrinya, 'ትግርኛ');
     expect(MaterialLocalizations.of(context), isNotNull);
   });

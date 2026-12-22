@@ -157,11 +157,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get selectWinPattern => 'Select win pattern';
 
   @override
-  String get gameModeSheetTitle => 'Select Win Patterns';
-
-  @override
-  String get gameModeMultiHint =>
-      'Select one or more patterns. A cartela wins when any selected pattern is complete.';
+  String get gameModeSheetTitle => 'Select Win Pattern';
 
   @override
   String get noGame => 'No game';
@@ -180,17 +176,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String nearWinCount(int count) {
     return 'Near win: $count';
-  }
-
-  @override
-  String winPatternsCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Win Patterns',
-      one: '1 Win Pattern',
-    );
-    return '$_temp0';
   }
 
   @override

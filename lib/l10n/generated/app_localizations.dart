@@ -385,14 +385,8 @@ abstract class AppLocalizations {
   /// No description provided for @gameModeSheetTitle.
   ///
   /// In en, this message translates to:
-  /// **'Select Win Patterns'**
+  /// **'Select Win Pattern'**
   String get gameModeSheetTitle;
-
-  /// No description provided for @gameModeMultiHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Select one or more patterns. A cartela wins when any selected pattern is complete.'**
-  String get gameModeMultiHint;
 
   /// No description provided for @noGame.
   ///
@@ -423,12 +417,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Near win: {count}'**
   String nearWinCount(int count);
-
-  /// No description provided for @winPatternsCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 Win Pattern} other{{count} Win Patterns}}'**
-  String winPatternsCount(int count);
 
   /// No description provided for @cartelaCount.
   ///

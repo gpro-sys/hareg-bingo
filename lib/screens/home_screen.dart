@@ -19,6 +19,7 @@ import '../widgets/bingo_card_widget.dart';
 import '../widgets/bingo_celebration.dart';
 import '../widgets/letter_mark_bar.dart';
 import '../widgets/number_pad_sheet.dart';
+import '../widgets/pattern_preview.dart';
 
 enum _MenuAction {
   addCards,
@@ -149,11 +150,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final String detail;
     if (wins.length == 1) {
       final CardWinAnnouncement win = wins.first;
-      final String patterns = win.allResults
-          .map((WinCheckResult r) => r.mode.localizedLabel(l10n))
-          .toSet()
-          .join(', ');
-      detail = '${l10n.cartelaHeader('${win.card.cartelaNo}')}\n$patterns';
+      detail =
+          '${l10n.cartelaHeader('${win.card.cartelaNo}')}\n'
+          '${win.result.mode.localizedLabel(l10n)}';
     } else {
       final String numbers = wins
           .map((CardWinAnnouncement w) => '#${w.card.cartelaNo}')
@@ -197,15 +196,15 @@ class _HomeScreenState extends State<HomeScreen> {
   // ---------------------------- Sheets & Pickers --------------------------
 
   Future<void> _showGameTypeSheet() async {
-    final Set<int>? result = await showGameModeSelector(
+    final int? result = await showGameModeSelector(
       context,
-      currentIndexes: _controller.selectedModeIndexes,
+      currentIndex: _controller.selectedModeIndex,
     );
     if (result == null || !mounted) {
       return;
     }
-    await _controller.setGameModes(result);
-    if (mounted && result.isEmpty) {
+    await _controller.setGameMode(result);
+    if (mounted && result < 0) {
       _showSnack(AppLocalizations.of(context).noGamePattern);
     }
   }
@@ -687,6 +686,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final AppLocalizations l10n = AppLocalizations.of(context);
         final List<BingoCard> cards = _controller.cards;
         final bool wide = MediaQuery.sizeOf(context).width >= 620;
+        final ColorScheme scheme = Theme.of(context).colorScheme;
 
         return Scaffold(
           appBar: AppBar(
@@ -715,26 +715,40 @@ class _HomeScreenState extends State<HomeScreen> {
               if (wide)
                 Padding(
                   padding: const EdgeInsets.only(right: 4),
-                  child: FilledButton.icon(
-                    onPressed: _showAddCardModal,
-                    icon: const Icon(Icons.add_rounded, size: 18),
-                    label: Text(l10n.addCardsShort),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 38),
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      visualDensity: VisualDensity.compact,
-                      textStyle: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13.5,
+                  child: Badge.count(
+                    key: const ValueKey<String>('cartela-count-badge'),
+                    count: cards.length,
+                    isLabelVisible: cards.isNotEmpty,
+                    backgroundColor: scheme.primary,
+                    textColor: scheme.onPrimary,
+                    child: FilledButton.icon(
+                      onPressed: _showAddCardModal,
+                      icon: const Icon(Icons.add_rounded, size: 18),
+                      label: Text(l10n.addCardsShort),
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 38),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        visualDensity: VisualDensity.compact,
+                        textStyle: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 13.5,
+                        ),
                       ),
                     ),
                   ),
                 )
               else
-                IconButton(
-                  tooltip: l10n.addCardsShort,
-                  onPressed: _showAddCardModal,
-                  icon: const Icon(Icons.add_card_outlined),
+                Badge.count(
+                  key: const ValueKey<String>('cartela-count-badge'),
+                  count: cards.length,
+                  isLabelVisible: cards.isNotEmpty,
+                  backgroundColor: scheme.primary,
+                  textColor: scheme.onPrimary,
+                  child: IconButton(
+                    tooltip: l10n.addCardsShort,
+                    onPressed: _showAddCardModal,
+                    icon: const Icon(Icons.add_card_outlined),
+                  ),
                 ),
               IconButton(
                 tooltip: l10n.tooltipMoreOptions,
@@ -814,13 +828,9 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildSessionBar(BuildContext context, ColorScheme scheme) {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    final List<GameMode> modes = _controller.selectedModes;
-    final bool hasMode = modes.isNotEmpty;
-    final String modeText = !hasMode
-        ? l10n.selectWinPattern
-        : modes.length == 1
-        ? modes.first.localizedLabel(l10n)
-        : l10n.winPatternsCount(modes.length);
+    final GameMode? mode = _controller.selectedMode;
+    final bool hasMode = mode != null;
+    final String modeText = mode?.localizedLabel(l10n) ?? l10n.selectWinPattern;
     final bool hasWins = _controller.winningCardsCount > 0;
     final int nearWinCount = _nearWinCount();
 
@@ -841,16 +851,14 @@ class _HomeScreenState extends State<HomeScreen> {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: <Widget>[
-            if (_controller.cards.isNotEmpty) ...<Widget>[
-              _buildCountPill(context, scheme, l10n),
-              const SizedBox(width: 8),
-            ],
             ActionChip(
-              avatar: Icon(
-                hasMode ? Icons.emoji_events_outlined : Icons.tune_rounded,
-                size: 16,
-                color: hasMode ? scheme.primary : scheme.onSurfaceVariant,
-              ),
+              avatar: mode != null
+                  ? GamePatternPreview(mode: mode, size: 22)
+                  : Icon(
+                      Icons.tune_rounded,
+                      size: 16,
+                      color: scheme.onSurfaceVariant,
+                    ),
               label: Text(
                 modeText,
                 style: TextStyle(
@@ -882,47 +890,6 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildCountPill(
-    BuildContext context,
-    ColorScheme scheme,
-    AppLocalizations l10n,
-  ) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: isDark
-            ? Colors.white.withValues(alpha: 0.10)
-            : Colors.white.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark
-              ? Colors.white.withValues(alpha: 0.16)
-              : const Color(0xFFD9CCF5),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(
-            Icons.grid_view_rounded,
-            size: 14,
-            color: scheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 5),
-          Text(
-            l10n.cartelaCount(_controller.cards.length),
-            style: TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w700,
-              color: scheme.onSurfaceVariant,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -1001,7 +968,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   int _nearWinCount() {
-    if (_controller.selectedModes.isEmpty) {
+    if (_controller.selectedMode == null) {
       return 0;
     }
     int count = 0;
@@ -1023,13 +990,11 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     final AppLocalizations l10n = AppLocalizations.of(context);
-    final String patterns = _controller.selectedModes
-        .map((GameMode mode) => mode.localizedLabel(l10n))
-        .toSet()
-        .join(', ');
+    final GameMode? mode = _controller.selectedMode;
+    final String pattern = mode?.localizedLabel(l10n) ?? '';
     final String detail = winners.length == 1
         ? '${l10n.cartelaHeader('${winners.first}')}'
-              '${patterns.isEmpty ? '' : '\n$patterns'}'
+              '${pattern.isEmpty ? '' : '\n$pattern'}'
         : l10n.bingoMulti(
             winners.length,
             winners.map((int n) => '#$n').join(', '),
@@ -1068,7 +1033,7 @@ class _HomeScreenState extends State<HomeScreen> {
           _controller.sortConditions.map((c) => c.index).toList(),
           _controller.cardNumberFontSize,
         );
-        final bool hasMode = _controller.selectedModes.isNotEmpty;
+        final bool hasMode = _controller.selectedMode != null;
 
         return CustomScrollView(
           slivers: <Widget>[
