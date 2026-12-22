@@ -1119,26 +1119,21 @@ class _HomeScreenState extends State<HomeScreen> {
                           : nearWin
                           ? l10n.toGo(distance)
                           : '${_controller.markedCount(card)}/24';
-                      return GestureDetector(
-                        onLongPress: () {
-                          HapticFeedback.mediumImpact();
-                          _confirmDeleteCard(card);
-                        },
-                        child: BingoCardWidget(
-                          key: ValueKey<int>(card.cartelaNo),
-                          card: card,
-                          marked: _controller.marksFor(card.cartelaNo),
-                          numberFontSize: _controller.cardNumberFontSize,
-                          markingColor: _controller.markingColor,
-                          winningCells: _controller.winningCellsFor(
-                            card.cartelaNo,
-                          ),
-                          statText: statText,
-                          nearWin: nearWin,
-                          compact: compact,
-                          onCellTap: (int cellIndex) =>
-                              _onCellTap(card, cellIndex),
+                      return BingoCardWidget(
+                        key: ValueKey<int>(card.cartelaNo),
+                        card: card,
+                        marked: _controller.marksFor(card.cartelaNo),
+                        numberFontSize: _controller.cardNumberFontSize,
+                        markingColor: _controller.markingColor,
+                        winningCells: _controller.winningCellsFor(
+                          card.cartelaNo,
                         ),
+                        statText: statText,
+                        nearWin: nearWin,
+                        compact: compact,
+                        onCellTap: (int cellIndex) =>
+                            _onCellTap(card, cellIndex),
+                        onDelete: () => _confirmDeleteCard(card),
                       );
                     },
                     childCount: cards.length,

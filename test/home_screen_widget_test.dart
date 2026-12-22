@@ -434,7 +434,7 @@ void main() {
     expect(find.text('Closest to Game'), findsOneWidget);
   });
 
-  testWidgets('long-press a cartela opens the remove confirmation', (
+  testWidgets('delete button on a cartela opens the remove confirmation', (
     WidgetTester tester,
   ) async {
     final BingoController controller = buildController();
@@ -444,7 +444,7 @@ void main() {
     await tester.pumpWidget(HaregBingoApp(controller: controller));
     await tester.pumpAndSettle();
 
-    await tester.longPress(find.byType(BingoCardWidget).first);
+    await tester.tap(find.byTooltip('Remove cartela 20000'));
     await tester.pumpAndSettle();
 
     expect(find.text('Delete Card?'), findsOneWidget);

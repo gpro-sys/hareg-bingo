@@ -495,6 +495,169 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameModeFullHouse => 'Full House';
 
   @override
+  String get gameModeHalfHouse => 'Half House';
+
+  @override
+  String get gameModeThreeHorizontalLines => 'Three Horizontal Lines';
+
+  @override
+  String get gameModeThreeVerticalLines => 'Three Vertical Lines';
+
+  @override
+  String get gameModeThreeByFourRectangle => '3×4 Rectangle';
+
+  @override
+  String get gameModeThreeByThreeSquareBorder => '3×3 Square Border';
+
+  @override
+  String get gameModeThreeByThreeSquareAndThreeCorners =>
+      '3×3 Square + Three Corners';
+
+  @override
+  String get gameModeFourSquares => 'Four Squares';
+
+  @override
+  String get gameModeTwoSquares => 'Two Squares';
+
+  @override
+  String get gameModeThreeSquares => 'Three Squares';
+
+  @override
+  String get gameModeDiagonalFromCenter => 'Diagonal from Center';
+
+  @override
+  String get gameModeBigIsoscelesTriangle => 'Big Isosceles Triangle';
+
+  @override
+  String get gameModeBigRightAngleTriangle => 'Big Right-Angle Triangle';
+
+  @override
+  String get gameModeBigFilledYShape => 'Big Filled Y Shape';
+
+  @override
+  String get gameModeTwoRightAngleTriangles => 'Two Right-Angle Triangles';
+
+  @override
+  String get gameModeTwoTrianglesAndOneCorner => 'Two Triangles + One Corner';
+
+  @override
+  String get gameModeOneTriangleAndTwoSquares => 'One Triangle + Two Squares';
+
+  @override
+  String get gameModeFourByFourRightAngleTriangle => '4×4 Right-Angle Triangle';
+
+  @override
+  String get gameModeFourByFourTriangleAndSquare => '4×4 Triangle + Square';
+
+  @override
+  String get gameModeBigPlus => 'Big Plus';
+
+  @override
+  String get gameModeBigX => 'Big X';
+
+  @override
+  String get gameModeTwoXsOverlapping => 'Two Overlapping Xs';
+
+  @override
+  String get gameModeTwoPlusNoOverlap => 'Two Pluses, No Overlap';
+
+  @override
+  String get gameModeTwoPlusAndTwoCorners => 'Two Pluses + Two Corners';
+
+  @override
+  String get gameModeBigT => 'Big T';
+
+  @override
+  String get gameModeTwoTsNoOverlap => 'Two Ts, No Overlap';
+
+  @override
+  String get gameModeBigH => 'Big H';
+
+  @override
+  String get gameModeBigLHuggingL => 'Big L Hugging L';
+
+  @override
+  String get gameModeTwoSmallHsNoOverlap => 'Two Small Hs, No Overlap';
+
+  @override
+  String get gameModeBigYShape => 'Big Y Shape';
+
+  @override
+  String get gameModeFilledYAndOneCorner => 'Filled Y + One Corner';
+
+  @override
+  String get gameModeBigL => 'Big L';
+
+  @override
+  String get gameModeBigIsoscelesAndSmallPlus => 'Big Isosceles + Small Plus';
+
+  @override
+  String get gameModeBigIsoscelesAndSmallT => 'Big Isosceles + Small T';
+
+  @override
+  String get gameModeBigIsoscelesAndSquare => 'Big Isosceles + Square';
+
+  @override
+  String get gameModeBigIsoscelesAndLine => 'Big Isosceles + Line';
+
+  @override
+  String get gameModeIsoTriangleAndTwoCorners =>
+      'Isosceles Triangle + Two Corners';
+
+  @override
+  String get gameModeIsoTriangleAndThreeCorners =>
+      'Isosceles Triangle + Three Corners';
+
+  @override
+  String get gameModeOneHAndOneSquare => 'One H + One Square';
+
+  @override
+  String get gameModeOneHAndTwoSquares => 'One H + Two Squares';
+
+  @override
+  String get gameModeOneTAndTwoSquares => 'One T + Two Squares';
+
+  @override
+  String get gameModeTwoSquaresAndOnePlus => 'Two Squares + One Plus';
+
+  @override
+  String get gameModeRectangleAnd3x3Triangle => 'Rectangle + 3×3 Triangle';
+
+  @override
+  String get gameModePlusAnd3x3Triangle => 'Plus + 3×3 Triangle';
+
+  @override
+  String get gameModeLineAnd3x3Square => 'Line + 3×3 Square';
+
+  @override
+  String get gameModeHAndPlus => 'H + Plus';
+
+  @override
+  String get gameModeHAndT => 'H + T';
+
+  @override
+  String get gameModeHAnd3x3Triangle => 'H + 3×3 Triangle';
+
+  @override
+  String get gameModeOneHAndOneRectangle => 'One H + One Rectangle';
+
+  @override
+  String get gameModeTwoRectangles => 'Two Rectangles';
+
+  @override
+  String get gameModeRectangleAndH => 'Rectangle + H';
+
+  @override
+  String get gameModeTwoRectanglesAndTwoCorners =>
+      'Two Rectangles + Two Corners';
+
+  @override
+  String get gameModeTwoRectanglesAndOneCorner => 'Two Rectangles + One Corner';
+
+  @override
+  String get gameModeOneHAndOneLine => 'One H + One Line';
+
+  @override
   String get gameModeHorizontalAnyDesc => 'Any complete 5-cell row';
 
   @override
@@ -549,4 +712,212 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameModeFullHouseDesc => 'All 25 cells on the cartela marked';
+
+  @override
+  String get gameModeHalfHouseDesc =>
+      '24 of 25 cells marked (one cell short of Full House)';
+
+  @override
+  String get gameModeThreeHorizontalLinesDesc =>
+      'At least three complete horizontal rows';
+
+  @override
+  String get gameModeThreeVerticalLinesDesc =>
+      'At least three complete vertical columns';
+
+  @override
+  String get gameModeThreeByFourRectangleDesc =>
+      'Any 3×4 or 4×3 block of 12 cells';
+
+  @override
+  String get gameModeThreeByThreeSquareBorderDesc =>
+      'Any complete 3×3 block of 9 cells';
+
+  @override
+  String get gameModeThreeByThreeSquareAndThreeCornersDesc =>
+      'A complete 3×3 block plus three marked corners outside it';
+
+  @override
+  String get gameModeFourSquaresDesc =>
+      'Four pairwise non-overlapping 2×2 squares';
+
+  @override
+  String get gameModeTwoSquaresDesc =>
+      'Two pairwise non-overlapping 2×2 squares';
+
+  @override
+  String get gameModeThreeSquaresDesc =>
+      'Three pairwise non-overlapping 2×2 squares';
+
+  @override
+  String get gameModeDiagonalFromCenterDesc =>
+      'Any of the 4 diagonal-from-center 13-cell shapes';
+
+  @override
+  String get gameModeBigIsoscelesTriangleDesc =>
+      'Any of the 12 large isosceles triangles';
+
+  @override
+  String get gameModeBigRightAngleTriangleDesc =>
+      'Any of the 4 large right-angle triangles';
+
+  @override
+  String get gameModeBigFilledYShapeDesc => 'Any of the 4 filled Y shapes';
+
+  @override
+  String get gameModeTwoRightAngleTrianglesDesc =>
+      'Two non-overlapping small right-angle triangles';
+
+  @override
+  String get gameModeTwoTrianglesAndOneCornerDesc =>
+      'Two non-overlapping small right-angle triangles plus a marked corner outside them';
+
+  @override
+  String get gameModeOneTriangleAndTwoSquaresDesc =>
+      'A small right-angle triangle plus two non-overlapping 2×2 squares';
+
+  @override
+  String get gameModeFourByFourRightAngleTriangleDesc =>
+      'Any of the 16 right-angle triangles in a 4×4 region';
+
+  @override
+  String get gameModeFourByFourTriangleAndSquareDesc =>
+      'A 4×4 right-angle triangle plus a disjoint 2×2 square';
+
+  @override
+  String get gameModeBigPlusDesc =>
+      '8-cell big plus (the FREE centre is not required)';
+
+  @override
+  String get gameModeBigXDesc =>
+      '8-cell big X (the FREE centre is not required)';
+
+  @override
+  String get gameModeTwoXsOverlappingDesc =>
+      'Two non-overlapping 5-cell X shapes';
+
+  @override
+  String get gameModeTwoPlusNoOverlapDesc =>
+      'Two non-overlapping 5-cell plus shapes';
+
+  @override
+  String get gameModeTwoPlusAndTwoCornersDesc =>
+      'Two non-overlapping plus shapes plus two marked corners outside them';
+
+  @override
+  String get gameModeBigTDesc => 'Any of the 4 large T shapes (9 cells each)';
+
+  @override
+  String get gameModeTwoTsNoOverlapDesc =>
+      'Two non-overlapping 5-cell T shapes';
+
+  @override
+  String get gameModeBigHDesc =>
+      '12-cell big H (middle bar excludes the FREE centre)';
+
+  @override
+  String get gameModeBigLHuggingLDesc =>
+      'Any of the 4 large L-hugging-L shapes';
+
+  @override
+  String get gameModeTwoSmallHsNoOverlapDesc =>
+      'Two non-overlapping small H shapes (7 cells each)';
+
+  @override
+  String get gameModeBigYShapeDesc =>
+      'Any of the 4 large Y shapes (7 cells each)';
+
+  @override
+  String get gameModeFilledYAndOneCornerDesc =>
+      'A filled Y shape plus a marked corner outside it';
+
+  @override
+  String get gameModeBigLDesc => 'Any of the 4 large L shapes (9 cells each)';
+
+  @override
+  String get gameModeBigIsoscelesAndSmallPlusDesc =>
+      'A big isosceles triangle plus a disjoint small plus';
+
+  @override
+  String get gameModeBigIsoscelesAndSmallTDesc =>
+      'A big isosceles triangle plus a disjoint small T';
+
+  @override
+  String get gameModeBigIsoscelesAndSquareDesc =>
+      'A big isosceles triangle plus a disjoint 2×2 square';
+
+  @override
+  String get gameModeBigIsoscelesAndLineDesc =>
+      'A big isosceles triangle plus a disjoint line';
+
+  @override
+  String get gameModeIsoTriangleAndTwoCornersDesc =>
+      'A big isosceles triangle plus two marked corners outside it';
+
+  @override
+  String get gameModeIsoTriangleAndThreeCornersDesc =>
+      'A big isosceles triangle plus three marked corners outside it';
+
+  @override
+  String get gameModeOneHAndOneSquareDesc =>
+      'A small H shape plus a disjoint 2×2 square';
+
+  @override
+  String get gameModeOneHAndTwoSquaresDesc =>
+      'A small H shape plus two non-overlapping 2×2 squares';
+
+  @override
+  String get gameModeOneTAndTwoSquaresDesc =>
+      'A small T shape plus two non-overlapping 2×2 squares';
+
+  @override
+  String get gameModeTwoSquaresAndOnePlusDesc =>
+      'Two non-overlapping 2×2 squares plus a disjoint small plus';
+
+  @override
+  String get gameModeRectangleAnd3x3TriangleDesc =>
+      'A small rectangle plus a disjoint small right-angle triangle';
+
+  @override
+  String get gameModePlusAnd3x3TriangleDesc =>
+      'A small plus plus a disjoint small right-angle triangle';
+
+  @override
+  String get gameModeLineAnd3x3SquareDesc =>
+      'A complete line plus a disjoint 3×3 block';
+
+  @override
+  String get gameModeHAndPlusDesc =>
+      'A small H shape plus a disjoint small plus';
+
+  @override
+  String get gameModeHAndTDesc => 'A small H shape plus a disjoint small T';
+
+  @override
+  String get gameModeHAnd3x3TriangleDesc =>
+      'A small H shape plus a disjoint small right-angle triangle';
+
+  @override
+  String get gameModeOneHAndOneRectangleDesc =>
+      'A small H shape plus a disjoint rectangle';
+
+  @override
+  String get gameModeTwoRectanglesDesc =>
+      'Two non-overlapping 6-cell rectangles';
+
+  @override
+  String get gameModeRectangleAndHDesc =>
+      'A small rectangle plus a disjoint small H shape';
+
+  @override
+  String get gameModeTwoRectanglesAndTwoCornersDesc =>
+      'Two non-overlapping rectangles plus two marked corners outside them';
+
+  @override
+  String get gameModeTwoRectanglesAndOneCornerDesc =>
+      'Two non-overlapping rectangles plus a marked corner outside them';
+
+  @override
+  String get gameModeOneHAndOneLineDesc =>
+      'A small H shape plus a disjoint line';
 }

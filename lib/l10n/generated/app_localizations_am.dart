@@ -493,6 +493,167 @@ class AppLocalizationsAm extends AppLocalizations {
   String get gameModeFullHouse => 'ሙሉ ካርቴላ';
 
   @override
+  String get gameModeHalfHouse => 'ግማሽ ካርቴላ';
+
+  @override
+  String get gameModeThreeHorizontalLines => 'ሦስት አግድም ረድፎች';
+
+  @override
+  String get gameModeThreeVerticalLines => 'ሦስት አቀባዊ ረድፎች';
+
+  @override
+  String get gameModeThreeByFourRectangle => '3×4 ወይም 4×3 ሬክታንግል';
+
+  @override
+  String get gameModeThreeByThreeSquareBorder => '3×3 ኳርንች የዙሪያ መሠረት';
+
+  @override
+  String get gameModeThreeByThreeSquareAndThreeCorners =>
+      'ሙሉ 3×3 ኳርንች + ሦስት ውጭ ኮነሮች';
+
+  @override
+  String get gameModeFourSquares => 'አራት ማረብ ኳርንች';
+
+  @override
+  String get gameModeTwoSquares => 'ሁለት ማረብ ኳርንች';
+
+  @override
+  String get gameModeThreeSquares => 'ሦስት ማረብ ኳርንች';
+
+  @override
+  String get gameModeDiagonalFromCenter => 'ከመሃል የሚወጡ ዲያጎናላት';
+
+  @override
+  String get gameModeBigIsoscelesTriangle => 'ትልቅ እኩል ሁለት ስር ስርቤት';
+
+  @override
+  String get gameModeBigRightAngleTriangle => 'ትልቅ ቀንድ ስርቤት';
+
+  @override
+  String get gameModeBigFilledYShape => 'ተሞልቶ የተሰበረ Y ስርጣት';
+
+  @override
+  String get gameModeTwoRightAngleTriangles => 'ሁለት ቀንድ ስርቤቶች';
+
+  @override
+  String get gameModeTwoTrianglesAndOneCorner => 'ሁለት ስርቤቶች + አንድ ኮነር';
+
+  @override
+  String get gameModeOneTriangleAndTwoSquares => 'አንድ ስርቤት + ሁለት ኳርንች';
+
+  @override
+  String get gameModeFourByFourRightAngleTriangle => '4×4 ቀንድ ስርቤት';
+
+  @override
+  String get gameModeFourByFourTriangleAndSquare => '4×4 ስርቤት + ኳርንች';
+
+  @override
+  String get gameModeBigPlus => 'ትልቅ ሰብሰብ';
+
+  @override
+  String get gameModeBigX => 'ትልቅ ኤክስ';
+
+  @override
+  String get gameModeTwoXsOverlapping => 'ተጣይተው ሁለት X ስርጣት';
+
+  @override
+  String get gameModeTwoPlusNoOverlap => 'ያልተጣይቱ ሁለት ሰብሰቦች';
+
+  @override
+  String get gameModeTwoPlusAndTwoCorners => 'ሁለት ሰብሰቦች + ሁለት ኮነሮች';
+
+  @override
+  String get gameModeBigT => 'ትልቅ ቲ';
+
+  @override
+  String get gameModeTwoTsNoOverlap => 'ያልተጣይቱ ሁለት ቲ ስርጣት';
+
+  @override
+  String get gameModeBigH => 'ትልቅ ኤች';
+
+  @override
+  String get gameModeBigLHuggingL => 'ተጣይተው ሁለት ኤል ስርጣት';
+
+  @override
+  String get gameModeTwoSmallHsNoOverlap => 'ያልተጣይቱ ሁለት ጥቂት ኤች ስርጣት';
+
+  @override
+  String get gameModeBigYShape => 'ትልቅ Y ስርጣት';
+
+  @override
+  String get gameModeFilledYAndOneCorner => 'ተሞልቶ Y + አንድ ኮነር';
+
+  @override
+  String get gameModeBigL => 'ትልቅ ኤል';
+
+  @override
+  String get gameModeBigIsoscelesAndSmallPlus =>
+      'ትልቅ እኩል ሁለት ስር ስርቤት + ጥቂት ሰብሰብ';
+
+  @override
+  String get gameModeBigIsoscelesAndSmallT => 'ትልቅ እኩል ሁለት ስር ስርቤት + ጥቂት ቲ';
+
+  @override
+  String get gameModeBigIsoscelesAndSquare => 'ትልቅ እኩል ሁለት ስር ስርቤት + ኳርንች';
+
+  @override
+  String get gameModeBigIsoscelesAndLine => 'ትልቅ እኩል ሁለት ስር ስርቤት + ረድፍ';
+
+  @override
+  String get gameModeIsoTriangleAndTwoCorners => 'እኩል ሁለት ስር ስርቤት + ሁለት ኮነሮች';
+
+  @override
+  String get gameModeIsoTriangleAndThreeCorners => 'እኩል ሁለት ስር ስርቤት + ሦስት ኮነሮች';
+
+  @override
+  String get gameModeOneHAndOneSquare => 'አንድ ኤች + አንድ ኳርንች';
+
+  @override
+  String get gameModeOneHAndTwoSquares => 'አንድ ኤች + ሁለት ኳርንች';
+
+  @override
+  String get gameModeOneTAndTwoSquares => 'አንድ ቲ + ሁለት ኳርንች';
+
+  @override
+  String get gameModeTwoSquaresAndOnePlus => 'ሁለት ኳርንች + አንድ ሰብሰብ';
+
+  @override
+  String get gameModeRectangleAnd3x3Triangle => 'ሬክታንግል + 3×3 ስርቤት';
+
+  @override
+  String get gameModePlusAnd3x3Triangle => 'ሰብሰብ + 3×3 ስርቤት';
+
+  @override
+  String get gameModeLineAnd3x3Square => 'ረድፍ + 3×3 ኳርንች';
+
+  @override
+  String get gameModeHAndPlus => 'ኤች + ሰብሰብ';
+
+  @override
+  String get gameModeHAndT => 'ኤች + ቲ';
+
+  @override
+  String get gameModeHAnd3x3Triangle => 'ኤች + 3×3 ስርቤት';
+
+  @override
+  String get gameModeOneHAndOneRectangle => 'አንድ ኤች + አንድ ሬክታንግል';
+
+  @override
+  String get gameModeTwoRectangles => 'ሁለት ሬክታንግሎች';
+
+  @override
+  String get gameModeRectangleAndH => 'ሬክታንግል + ኤች';
+
+  @override
+  String get gameModeTwoRectanglesAndTwoCorners => 'ሁለት ሬክታንግሎች + ሁለት ኮነሮች';
+
+  @override
+  String get gameModeTwoRectanglesAndOneCorner => 'ሁለት ሬክታንግሎች + አንድ ኮነር';
+
+  @override
+  String get gameModeOneHAndOneLine => 'አንድ ኤች + አንድ መስመር';
+
+  @override
   String get gameModeHorizontalAnyDesc => 'ማንኛውም የተሟላ 5 ሳጥን ረድፍ';
 
   @override
@@ -542,4 +703,186 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get gameModeFullHouseDesc => 'ሁሉም 25 ሳጥኖች በካርቴላ ላይ ምልክት የተደረገባቸው';
+
+  @override
+  String get gameModeHalfHouseDesc =>
+      '25 ከዚያ 24 ሳጥኖች ተቀመጡ (አንድ ሳጥን የቀረ Full House ድረስ)';
+
+  @override
+  String get gameModeThreeHorizontalLinesDesc => 'ቢያንስ ሦስት የተሟሉ አግድም ረድፎች';
+
+  @override
+  String get gameModeThreeVerticalLinesDesc => 'ቢያንስ ሦስት የተሟሉ አቀባዊ ረድፎች';
+
+  @override
+  String get gameModeThreeByFourRectangleDesc =>
+      'ማንኛውም 3×4 ወይም 4×3 12 ሳጥኖች የሚያስፈልገው ብሎክ';
+
+  @override
+  String get gameModeThreeByThreeSquareBorderDesc => 'ሙሉ 3×3 ብሎክ (9 ሳጥኖች)';
+
+  @override
+  String get gameModeThreeByThreeSquareAndThreeCornersDesc =>
+      'ሙሉ 3×3 ብሎክ + ሦስት ምልክት የተደረገባቸው ከውጭ ኮነሮች';
+
+  @override
+  String get gameModeFourSquaresDesc => 'ያልተጣዩ አራት 2×2 ኳርንች';
+
+  @override
+  String get gameModeTwoSquaresDesc => 'ያልተጣዩ ሁለት 2×2 ኳርንች';
+
+  @override
+  String get gameModeThreeSquaresDesc => 'ያልተጣዩ ሦስት 2×2 ኳርንች';
+
+  @override
+  String get gameModeDiagonalFromCenterDesc =>
+      'ከ4 ከመሃል የሚወጡ ዲያጎናል 13 ሳጥን ስርጣቶች';
+
+  @override
+  String get gameModeBigIsoscelesTriangleDesc => 'ከ12 ትልልቅ እኩል ሁለት ስር ስርቤቶች';
+
+  @override
+  String get gameModeBigRightAngleTriangleDesc => 'ከ4 ትልልቅ ቀንድ ስርቤቶች';
+
+  @override
+  String get gameModeBigFilledYShapeDesc => 'ከ4 የተሞሉ Y ስርጣቶች';
+
+  @override
+  String get gameModeTwoRightAngleTrianglesDesc => 'ሁለት የማይጣበቁ ትናንሽ ቀንድ ስርቤቶች';
+
+  @override
+  String get gameModeTwoTrianglesAndOneCornerDesc =>
+      'ሁለት የማይጣበቁ ትናንሽ ቀንድ ስርቤቶች + ምልክት የተደረገበት ከውጭ ኮነር';
+
+  @override
+  String get gameModeOneTriangleAndTwoSquaresDesc =>
+      'አንድ ትንሽ ቀንድ ስርቤት + ሁለት የማይጣበቁ 2×2 ኳርንች';
+
+  @override
+  String get gameModeFourByFourRightAngleTriangleDesc =>
+      'ከ16 በ4×4 ክፍል ውስጥ የሚገኙ ቀንድ ስርቤቶች';
+
+  @override
+  String get gameModeFourByFourTriangleAndSquareDesc =>
+      '4×4 ቀንድ ስርቤት + የማይጣበቅ 2×2 ኳርንች';
+
+  @override
+  String get gameModeBigPlusDesc => '8 ሳጥን ትልቅ ሰብሰብ (ነጻው መሃል አያስፈልግም)';
+
+  @override
+  String get gameModeBigXDesc => '8 ሳጥን ትልቅ ኤክስ (ነጻው መሃል አያስፈልግም)';
+
+  @override
+  String get gameModeTwoXsOverlappingDesc => 'ሁለት የማይጣበቁ 5 ሳጥን X ስርጣቶች';
+
+  @override
+  String get gameModeTwoPlusNoOverlapDesc => 'ሁለት የማይጣበቁ 5 ሳጥን ሰብሰቦች';
+
+  @override
+  String get gameModeTwoPlusAndTwoCornersDesc =>
+      'ሁለት የማይጣበቁ ሰብሰቦች + ሁለት ምልክት የተደረገባቸው ከውጭ ኮነሮች';
+
+  @override
+  String get gameModeBigTDesc => 'ከ4 ትልልቅ ቲ ስርጣቶች (እያንዳንዱ 9 ሳጥኖች)';
+
+  @override
+  String get gameModeTwoTsNoOverlapDesc => 'ሁለት የማይጣበቁ 5 ሳጥን ቲ ስርጣቶች';
+
+  @override
+  String get gameModeBigHDesc => '12 ሳጥን ትልቅ ኤች (የመሃል ረድፍ ነጻውን መሃል አያካትትም)';
+
+  @override
+  String get gameModeBigLHuggingLDesc => 'ከ4 ትልልቅ L-የሚተባበሩ-L ስርጣቶች';
+
+  @override
+  String get gameModeTwoSmallHsNoOverlapDesc =>
+      'ሁለት የማይጣበቁ ትናንሽ ኤች ስርጣቶች (እያንዳንዱ 7 ሳጥኖች)';
+
+  @override
+  String get gameModeBigYShapeDesc => 'ከ4 ትልልቅ Y ስርጣቶች (እያንዳንዱ 7 ሳጥኖች)';
+
+  @override
+  String get gameModeFilledYAndOneCornerDesc => 'የተሞላ Y + ምልክት የተደረገበት ከውጭ ኮነር';
+
+  @override
+  String get gameModeBigLDesc => 'ከ4 ትልልቅ L ስርጣቶች (እያንዳንዱ 9 ሳጥኖች)';
+
+  @override
+  String get gameModeBigIsoscelesAndSmallPlusDesc =>
+      'ትልቅ እኩል ሁለት ስር ስርቤት + የማይጣበቅ ትንሽ ሰብሰብ';
+
+  @override
+  String get gameModeBigIsoscelesAndSmallTDesc =>
+      'ትልቅ እኩል ሁለት ስር ስርቤት + የማይጣበቅ ትንሽ ቲ';
+
+  @override
+  String get gameModeBigIsoscelesAndSquareDesc =>
+      'ትልቅ እኩል ሁለት ስር ስርቤት + የማይጣበቅ 2×2 ኳርንች';
+
+  @override
+  String get gameModeBigIsoscelesAndLineDesc =>
+      'ትልቅ እኩል ሁለት ስር ስርቤት + የማይጣበቅ መስመር';
+
+  @override
+  String get gameModeIsoTriangleAndTwoCornersDesc =>
+      'ትልቅ እኩል ሁለት ስር ስርቤት + ሁለት ምልክት የተደረገባቸው ከውጭ ኮነሮች';
+
+  @override
+  String get gameModeIsoTriangleAndThreeCornersDesc =>
+      'ትልቅ እኩል ሁለት ስር ስርቤት + ሦስት ምልክት የተደረገባቸው ከውጭ ኮነሮች';
+
+  @override
+  String get gameModeOneHAndOneSquareDesc => 'ትንሽ ኤች ስርጣት + የማይጣበቅ 2×2 ኳርንች';
+
+  @override
+  String get gameModeOneHAndTwoSquaresDesc =>
+      'ትንሽ ኤች ስርጣት + ሁለት የማይጣበቁ 2×2 ኳርንች';
+
+  @override
+  String get gameModeOneTAndTwoSquaresDesc =>
+      'ትንሽ ቲ ስርጣት + ሁለት የማይጣበቁ 2×2 ኳርንች';
+
+  @override
+  String get gameModeTwoSquaresAndOnePlusDesc =>
+      'ሁለት የማይጣበቁ 2×2 ኳርንች + የማይጣበቅ ትንሽ ሰብሰብ';
+
+  @override
+  String get gameModeRectangleAnd3x3TriangleDesc =>
+      'ትንሽ ሬክታንግል + የማይጣበቅ ትንሽ ቀንድ ስርቤት';
+
+  @override
+  String get gameModePlusAnd3x3TriangleDesc => 'ትንሽ ሰብሰብ + የማይጣበቅ ትንሽ ቀንድ ስርቤት';
+
+  @override
+  String get gameModeLineAnd3x3SquareDesc => 'ሙሉ መስመር + የማይጣበቅ 3×3 ብሎክ';
+
+  @override
+  String get gameModeHAndPlusDesc => 'ትንሽ ኤች ስርጣት + የማይጣበቅ ትንሽ ሰብሰብ';
+
+  @override
+  String get gameModeHAndTDesc => 'ትንሽ ኤች ስርጣት + የማይጣበቅ ትንሽ ቲ';
+
+  @override
+  String get gameModeHAnd3x3TriangleDesc => 'ትንሽ ኤች ስርጣት + የማይጣበቅ ትንሽ ቀንድ ስርቤት';
+
+  @override
+  String get gameModeOneHAndOneRectangleDesc =>
+      'አንድ ትንሽ ኤች ስርጣት + የማይጣበቅ ሬክታንግል';
+
+  @override
+  String get gameModeTwoRectanglesDesc => 'ሁለት የማይጣበቁ 6 ሳጥን ሬክታንግሎች';
+
+  @override
+  String get gameModeRectangleAndHDesc => 'አንድ ትንሽ ሬክታንግል + የማይጣበቅ ትንሽ ኤች ስርጣት';
+
+  @override
+  String get gameModeTwoRectanglesAndTwoCornersDesc =>
+      'ሁለት የማይጣበቁ ሬክታንግሎች + ሁለት ምልክት የተደረገባቸው ከውጭ ኮነሮች';
+
+  @override
+  String get gameModeTwoRectanglesAndOneCornerDesc =>
+      'ሁለት የማይጣበቁ ሬክታንግሎች + ምልክት የተደረገበት ከውጭ ኮነር';
+
+  @override
+  String get gameModeOneHAndOneLineDesc => 'አንድ ትንሽ ኤች ስርጣት + የማይጣበቅ መስመር';
 }

@@ -891,6 +891,324 @@ abstract class AppLocalizations {
   /// **'Full House'**
   String get gameModeFullHouse;
 
+  /// No description provided for @gameModeHalfHouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Half House'**
+  String get gameModeHalfHouse;
+
+  /// No description provided for @gameModeThreeHorizontalLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Three Horizontal Lines'**
+  String get gameModeThreeHorizontalLines;
+
+  /// No description provided for @gameModeThreeVerticalLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Three Vertical Lines'**
+  String get gameModeThreeVerticalLines;
+
+  /// No description provided for @gameModeThreeByFourRectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'3×4 Rectangle'**
+  String get gameModeThreeByFourRectangle;
+
+  /// No description provided for @gameModeThreeByThreeSquareBorder.
+  ///
+  /// In en, this message translates to:
+  /// **'3×3 Square Border'**
+  String get gameModeThreeByThreeSquareBorder;
+
+  /// No description provided for @gameModeThreeByThreeSquareAndThreeCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'3×3 Square + Three Corners'**
+  String get gameModeThreeByThreeSquareAndThreeCorners;
+
+  /// No description provided for @gameModeFourSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'Four Squares'**
+  String get gameModeFourSquares;
+
+  /// No description provided for @gameModeTwoSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'Two Squares'**
+  String get gameModeTwoSquares;
+
+  /// No description provided for @gameModeThreeSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'Three Squares'**
+  String get gameModeThreeSquares;
+
+  /// No description provided for @gameModeDiagonalFromCenter.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagonal from Center'**
+  String get gameModeDiagonalFromCenter;
+
+  /// No description provided for @gameModeBigIsoscelesTriangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Big Isosceles Triangle'**
+  String get gameModeBigIsoscelesTriangle;
+
+  /// No description provided for @gameModeBigRightAngleTriangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Big Right-Angle Triangle'**
+  String get gameModeBigRightAngleTriangle;
+
+  /// No description provided for @gameModeBigFilledYShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Big Filled Y Shape'**
+  String get gameModeBigFilledYShape;
+
+  /// No description provided for @gameModeTwoRightAngleTriangles.
+  ///
+  /// In en, this message translates to:
+  /// **'Two Right-Angle Triangles'**
+  String get gameModeTwoRightAngleTriangles;
+
+  /// No description provided for @gameModeTwoTrianglesAndOneCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'Two Triangles + One Corner'**
+  String get gameModeTwoTrianglesAndOneCorner;
+
+  /// No description provided for @gameModeOneTriangleAndTwoSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'One Triangle + Two Squares'**
+  String get gameModeOneTriangleAndTwoSquares;
+
+  /// No description provided for @gameModeFourByFourRightAngleTriangle.
+  ///
+  /// In en, this message translates to:
+  /// **'4×4 Right-Angle Triangle'**
+  String get gameModeFourByFourRightAngleTriangle;
+
+  /// No description provided for @gameModeFourByFourTriangleAndSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'4×4 Triangle + Square'**
+  String get gameModeFourByFourTriangleAndSquare;
+
+  /// No description provided for @gameModeBigPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Big Plus'**
+  String get gameModeBigPlus;
+
+  /// No description provided for @gameModeBigX.
+  ///
+  /// In en, this message translates to:
+  /// **'Big X'**
+  String get gameModeBigX;
+
+  /// No description provided for @gameModeTwoXsOverlapping.
+  ///
+  /// In en, this message translates to:
+  /// **'Two Overlapping Xs'**
+  String get gameModeTwoXsOverlapping;
+
+  /// No description provided for @gameModeTwoPlusNoOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Two Pluses, No Overlap'**
+  String get gameModeTwoPlusNoOverlap;
+
+  /// No description provided for @gameModeTwoPlusAndTwoCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'Two Pluses + Two Corners'**
+  String get gameModeTwoPlusAndTwoCorners;
+
+  /// No description provided for @gameModeBigT.
+  ///
+  /// In en, this message translates to:
+  /// **'Big T'**
+  String get gameModeBigT;
+
+  /// No description provided for @gameModeTwoTsNoOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Two Ts, No Overlap'**
+  String get gameModeTwoTsNoOverlap;
+
+  /// No description provided for @gameModeBigH.
+  ///
+  /// In en, this message translates to:
+  /// **'Big H'**
+  String get gameModeBigH;
+
+  /// No description provided for @gameModeBigLHuggingL.
+  ///
+  /// In en, this message translates to:
+  /// **'Big L Hugging L'**
+  String get gameModeBigLHuggingL;
+
+  /// No description provided for @gameModeTwoSmallHsNoOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'Two Small Hs, No Overlap'**
+  String get gameModeTwoSmallHsNoOverlap;
+
+  /// No description provided for @gameModeBigYShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Big Y Shape'**
+  String get gameModeBigYShape;
+
+  /// No description provided for @gameModeFilledYAndOneCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'Filled Y + One Corner'**
+  String get gameModeFilledYAndOneCorner;
+
+  /// No description provided for @gameModeBigL.
+  ///
+  /// In en, this message translates to:
+  /// **'Big L'**
+  String get gameModeBigL;
+
+  /// No description provided for @gameModeBigIsoscelesAndSmallPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Big Isosceles + Small Plus'**
+  String get gameModeBigIsoscelesAndSmallPlus;
+
+  /// No description provided for @gameModeBigIsoscelesAndSmallT.
+  ///
+  /// In en, this message translates to:
+  /// **'Big Isosceles + Small T'**
+  String get gameModeBigIsoscelesAndSmallT;
+
+  /// No description provided for @gameModeBigIsoscelesAndSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'Big Isosceles + Square'**
+  String get gameModeBigIsoscelesAndSquare;
+
+  /// No description provided for @gameModeBigIsoscelesAndLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Big Isosceles + Line'**
+  String get gameModeBigIsoscelesAndLine;
+
+  /// No description provided for @gameModeIsoTriangleAndTwoCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'Isosceles Triangle + Two Corners'**
+  String get gameModeIsoTriangleAndTwoCorners;
+
+  /// No description provided for @gameModeIsoTriangleAndThreeCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'Isosceles Triangle + Three Corners'**
+  String get gameModeIsoTriangleAndThreeCorners;
+
+  /// No description provided for @gameModeOneHAndOneSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'One H + One Square'**
+  String get gameModeOneHAndOneSquare;
+
+  /// No description provided for @gameModeOneHAndTwoSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'One H + Two Squares'**
+  String get gameModeOneHAndTwoSquares;
+
+  /// No description provided for @gameModeOneTAndTwoSquares.
+  ///
+  /// In en, this message translates to:
+  /// **'One T + Two Squares'**
+  String get gameModeOneTAndTwoSquares;
+
+  /// No description provided for @gameModeTwoSquaresAndOnePlus.
+  ///
+  /// In en, this message translates to:
+  /// **'Two Squares + One Plus'**
+  String get gameModeTwoSquaresAndOnePlus;
+
+  /// No description provided for @gameModeRectangleAnd3x3Triangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangle + 3×3 Triangle'**
+  String get gameModeRectangleAnd3x3Triangle;
+
+  /// No description provided for @gameModePlusAnd3x3Triangle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plus + 3×3 Triangle'**
+  String get gameModePlusAnd3x3Triangle;
+
+  /// No description provided for @gameModeLineAnd3x3Square.
+  ///
+  /// In en, this message translates to:
+  /// **'Line + 3×3 Square'**
+  String get gameModeLineAnd3x3Square;
+
+  /// No description provided for @gameModeHAndPlus.
+  ///
+  /// In en, this message translates to:
+  /// **'H + Plus'**
+  String get gameModeHAndPlus;
+
+  /// No description provided for @gameModeHAndT.
+  ///
+  /// In en, this message translates to:
+  /// **'H + T'**
+  String get gameModeHAndT;
+
+  /// No description provided for @gameModeHAnd3x3Triangle.
+  ///
+  /// In en, this message translates to:
+  /// **'H + 3×3 Triangle'**
+  String get gameModeHAnd3x3Triangle;
+
+  /// No description provided for @gameModeOneHAndOneRectangle.
+  ///
+  /// In en, this message translates to:
+  /// **'One H + One Rectangle'**
+  String get gameModeOneHAndOneRectangle;
+
+  /// No description provided for @gameModeTwoRectangles.
+  ///
+  /// In en, this message translates to:
+  /// **'Two Rectangles'**
+  String get gameModeTwoRectangles;
+
+  /// No description provided for @gameModeRectangleAndH.
+  ///
+  /// In en, this message translates to:
+  /// **'Rectangle + H'**
+  String get gameModeRectangleAndH;
+
+  /// No description provided for @gameModeTwoRectanglesAndTwoCorners.
+  ///
+  /// In en, this message translates to:
+  /// **'Two Rectangles + Two Corners'**
+  String get gameModeTwoRectanglesAndTwoCorners;
+
+  /// No description provided for @gameModeTwoRectanglesAndOneCorner.
+  ///
+  /// In en, this message translates to:
+  /// **'Two Rectangles + One Corner'**
+  String get gameModeTwoRectanglesAndOneCorner;
+
+  /// No description provided for @gameModeOneHAndOneLine.
+  ///
+  /// In en, this message translates to:
+  /// **'One H + One Line'**
+  String get gameModeOneHAndOneLine;
+
   /// No description provided for @gameModeHorizontalAnyDesc.
   ///
   /// In en, this message translates to:
@@ -986,6 +1304,324 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All 25 cells on the cartela marked'**
   String get gameModeFullHouseDesc;
+
+  /// No description provided for @gameModeHalfHouseDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'24 of 25 cells marked (one cell short of Full House)'**
+  String get gameModeHalfHouseDesc;
+
+  /// No description provided for @gameModeThreeHorizontalLinesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'At least three complete horizontal rows'**
+  String get gameModeThreeHorizontalLinesDesc;
+
+  /// No description provided for @gameModeThreeVerticalLinesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'At least three complete vertical columns'**
+  String get gameModeThreeVerticalLinesDesc;
+
+  /// No description provided for @gameModeThreeByFourRectangleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Any 3×4 or 4×3 block of 12 cells'**
+  String get gameModeThreeByFourRectangleDesc;
+
+  /// No description provided for @gameModeThreeByThreeSquareBorderDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Any complete 3×3 block of 9 cells'**
+  String get gameModeThreeByThreeSquareBorderDesc;
+
+  /// No description provided for @gameModeThreeByThreeSquareAndThreeCornersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A complete 3×3 block plus three marked corners outside it'**
+  String get gameModeThreeByThreeSquareAndThreeCornersDesc;
+
+  /// No description provided for @gameModeFourSquaresDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Four pairwise non-overlapping 2×2 squares'**
+  String get gameModeFourSquaresDesc;
+
+  /// No description provided for @gameModeTwoSquaresDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Two pairwise non-overlapping 2×2 squares'**
+  String get gameModeTwoSquaresDesc;
+
+  /// No description provided for @gameModeThreeSquaresDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Three pairwise non-overlapping 2×2 squares'**
+  String get gameModeThreeSquaresDesc;
+
+  /// No description provided for @gameModeDiagonalFromCenterDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Any of the 4 diagonal-from-center 13-cell shapes'**
+  String get gameModeDiagonalFromCenterDesc;
+
+  /// No description provided for @gameModeBigIsoscelesTriangleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Any of the 12 large isosceles triangles'**
+  String get gameModeBigIsoscelesTriangleDesc;
+
+  /// No description provided for @gameModeBigRightAngleTriangleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Any of the 4 large right-angle triangles'**
+  String get gameModeBigRightAngleTriangleDesc;
+
+  /// No description provided for @gameModeBigFilledYShapeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Any of the 4 filled Y shapes'**
+  String get gameModeBigFilledYShapeDesc;
+
+  /// No description provided for @gameModeTwoRightAngleTrianglesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Two non-overlapping small right-angle triangles'**
+  String get gameModeTwoRightAngleTrianglesDesc;
+
+  /// No description provided for @gameModeTwoTrianglesAndOneCornerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Two non-overlapping small right-angle triangles plus a marked corner outside them'**
+  String get gameModeTwoTrianglesAndOneCornerDesc;
+
+  /// No description provided for @gameModeOneTriangleAndTwoSquaresDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A small right-angle triangle plus two non-overlapping 2×2 squares'**
+  String get gameModeOneTriangleAndTwoSquaresDesc;
+
+  /// No description provided for @gameModeFourByFourRightAngleTriangleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Any of the 16 right-angle triangles in a 4×4 region'**
+  String get gameModeFourByFourRightAngleTriangleDesc;
+
+  /// No description provided for @gameModeFourByFourTriangleAndSquareDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A 4×4 right-angle triangle plus a disjoint 2×2 square'**
+  String get gameModeFourByFourTriangleAndSquareDesc;
+
+  /// No description provided for @gameModeBigPlusDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'8-cell big plus (the FREE centre is not required)'**
+  String get gameModeBigPlusDesc;
+
+  /// No description provided for @gameModeBigXDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'8-cell big X (the FREE centre is not required)'**
+  String get gameModeBigXDesc;
+
+  /// No description provided for @gameModeTwoXsOverlappingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Two non-overlapping 5-cell X shapes'**
+  String get gameModeTwoXsOverlappingDesc;
+
+  /// No description provided for @gameModeTwoPlusNoOverlapDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Two non-overlapping 5-cell plus shapes'**
+  String get gameModeTwoPlusNoOverlapDesc;
+
+  /// No description provided for @gameModeTwoPlusAndTwoCornersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Two non-overlapping plus shapes plus two marked corners outside them'**
+  String get gameModeTwoPlusAndTwoCornersDesc;
+
+  /// No description provided for @gameModeBigTDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Any of the 4 large T shapes (9 cells each)'**
+  String get gameModeBigTDesc;
+
+  /// No description provided for @gameModeTwoTsNoOverlapDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Two non-overlapping 5-cell T shapes'**
+  String get gameModeTwoTsNoOverlapDesc;
+
+  /// No description provided for @gameModeBigHDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'12-cell big H (middle bar excludes the FREE centre)'**
+  String get gameModeBigHDesc;
+
+  /// No description provided for @gameModeBigLHuggingLDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Any of the 4 large L-hugging-L shapes'**
+  String get gameModeBigLHuggingLDesc;
+
+  /// No description provided for @gameModeTwoSmallHsNoOverlapDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Two non-overlapping small H shapes (7 cells each)'**
+  String get gameModeTwoSmallHsNoOverlapDesc;
+
+  /// No description provided for @gameModeBigYShapeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Any of the 4 large Y shapes (7 cells each)'**
+  String get gameModeBigYShapeDesc;
+
+  /// No description provided for @gameModeFilledYAndOneCornerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A filled Y shape plus a marked corner outside it'**
+  String get gameModeFilledYAndOneCornerDesc;
+
+  /// No description provided for @gameModeBigLDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Any of the 4 large L shapes (9 cells each)'**
+  String get gameModeBigLDesc;
+
+  /// No description provided for @gameModeBigIsoscelesAndSmallPlusDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A big isosceles triangle plus a disjoint small plus'**
+  String get gameModeBigIsoscelesAndSmallPlusDesc;
+
+  /// No description provided for @gameModeBigIsoscelesAndSmallTDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A big isosceles triangle plus a disjoint small T'**
+  String get gameModeBigIsoscelesAndSmallTDesc;
+
+  /// No description provided for @gameModeBigIsoscelesAndSquareDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A big isosceles triangle plus a disjoint 2×2 square'**
+  String get gameModeBigIsoscelesAndSquareDesc;
+
+  /// No description provided for @gameModeBigIsoscelesAndLineDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A big isosceles triangle plus a disjoint line'**
+  String get gameModeBigIsoscelesAndLineDesc;
+
+  /// No description provided for @gameModeIsoTriangleAndTwoCornersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A big isosceles triangle plus two marked corners outside it'**
+  String get gameModeIsoTriangleAndTwoCornersDesc;
+
+  /// No description provided for @gameModeIsoTriangleAndThreeCornersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A big isosceles triangle plus three marked corners outside it'**
+  String get gameModeIsoTriangleAndThreeCornersDesc;
+
+  /// No description provided for @gameModeOneHAndOneSquareDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A small H shape plus a disjoint 2×2 square'**
+  String get gameModeOneHAndOneSquareDesc;
+
+  /// No description provided for @gameModeOneHAndTwoSquaresDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A small H shape plus two non-overlapping 2×2 squares'**
+  String get gameModeOneHAndTwoSquaresDesc;
+
+  /// No description provided for @gameModeOneTAndTwoSquaresDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A small T shape plus two non-overlapping 2×2 squares'**
+  String get gameModeOneTAndTwoSquaresDesc;
+
+  /// No description provided for @gameModeTwoSquaresAndOnePlusDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Two non-overlapping 2×2 squares plus a disjoint small plus'**
+  String get gameModeTwoSquaresAndOnePlusDesc;
+
+  /// No description provided for @gameModeRectangleAnd3x3TriangleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A small rectangle plus a disjoint small right-angle triangle'**
+  String get gameModeRectangleAnd3x3TriangleDesc;
+
+  /// No description provided for @gameModePlusAnd3x3TriangleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A small plus plus a disjoint small right-angle triangle'**
+  String get gameModePlusAnd3x3TriangleDesc;
+
+  /// No description provided for @gameModeLineAnd3x3SquareDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A complete line plus a disjoint 3×3 block'**
+  String get gameModeLineAnd3x3SquareDesc;
+
+  /// No description provided for @gameModeHAndPlusDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A small H shape plus a disjoint small plus'**
+  String get gameModeHAndPlusDesc;
+
+  /// No description provided for @gameModeHAndTDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A small H shape plus a disjoint small T'**
+  String get gameModeHAndTDesc;
+
+  /// No description provided for @gameModeHAnd3x3TriangleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A small H shape plus a disjoint small right-angle triangle'**
+  String get gameModeHAnd3x3TriangleDesc;
+
+  /// No description provided for @gameModeOneHAndOneRectangleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A small H shape plus a disjoint rectangle'**
+  String get gameModeOneHAndOneRectangleDesc;
+
+  /// No description provided for @gameModeTwoRectanglesDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Two non-overlapping 6-cell rectangles'**
+  String get gameModeTwoRectanglesDesc;
+
+  /// No description provided for @gameModeRectangleAndHDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A small rectangle plus a disjoint small H shape'**
+  String get gameModeRectangleAndHDesc;
+
+  /// No description provided for @gameModeTwoRectanglesAndTwoCornersDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Two non-overlapping rectangles plus two marked corners outside them'**
+  String get gameModeTwoRectanglesAndTwoCornersDesc;
+
+  /// No description provided for @gameModeTwoRectanglesAndOneCornerDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Two non-overlapping rectangles plus a marked corner outside them'**
+  String get gameModeTwoRectanglesAndOneCornerDesc;
+
+  /// No description provided for @gameModeOneHAndOneLineDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A small H shape plus a disjoint line'**
+  String get gameModeOneHAndOneLineDesc;
 }
 
 class _AppLocalizationsDelegate

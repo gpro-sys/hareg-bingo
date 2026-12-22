@@ -90,23 +90,22 @@ class _GameModeSelectorSheetState extends State<_GameModeSelectorSheet> {
                     onChanged: (_) => setState(_working.clear),
                   ),
                   const Divider(height: 1),
-                  for (int index = 0; index < GameMode.values.length; index++)
-                    CheckboxListTile(
-                      value: _working.contains(index),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      secondary: Icon(
-                        Icons.emoji_events_outlined,
-                        color: _working.contains(index)
-                            ? scheme.primary
-                            : scheme.outline,
+                  for (final GameMode mode in GameMode.values)
+                    if (mode.isSelectable)
+                      CheckboxListTile(
+                        value: _working.contains(mode.index),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        secondary: Icon(
+                          Icons.emoji_events_outlined,
+                          color: _working.contains(mode.index)
+                              ? scheme.primary
+                              : scheme.outline,
+                        ),
+                        title: Text(mode.localizedLabel(l10n)),
+                        subtitle: Text(mode.localizedDescription(l10n)),
+                        onChanged: (bool? selected) =>
+                            _toggle(mode.index, selected ?? false),
                       ),
-                      title: Text(GameMode.values[index].localizedLabel(l10n)),
-                      subtitle: Text(
-                        GameMode.values[index].localizedDescription(l10n),
-                      ),
-                      onChanged: (bool? selected) =>
-                          _toggle(index, selected ?? false),
-                    ),
                 ],
               ),
             ),
