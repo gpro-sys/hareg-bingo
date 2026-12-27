@@ -2,6 +2,7 @@
   "@@locale": "ti",
   "appTitle": "ሃረግ ቢንጎ",
   "cancel": "ሰርዝ",
+  "dismiss": "ሰርዝ",
   "apply": "ተግብር",
   "delete": "ሰርዝ",
   "add": "ወስኽ",
@@ -24,9 +25,6 @@
 
   "markingColorTitle": "ሕብሪ ምልክት",
   "languageTitle": "ቋንቋ",
-  "languageEnglish": "እንግሊዝኛ",
-  "languageTigrinya": "ትግርኛ",
-  "languageAmharic": "ኣምሓርኛ",
 
   "tooltipSortingMode": "ኣገባብ መስርዕ",
   "tooltipMoreOptions": "ተወሳኺ ኣማራፂታት",
@@ -47,7 +45,8 @@
   "sectionGame": "ፀወታ",
   "sectionAppearance": "ገፅታ",
   "sectionDanger": "ዞባ ሓደጋ",
-  "longPressRemoveHint": "ካርቴላ ንምውጋድ ነዊሕ ጠውቕ።",
+  "sectionAbout": "ብዛዕባ",
+  "developedBy": "ብCHURA LABS ዝተሰርሐ",
   "menuSort": "ካርቴላታት ስረዕ",
   "sortRulesCount": "{count} ሕግታት",
   "@sortRulesCount": {
@@ -98,12 +97,8 @@
   "unlockedQr": "ተኸፊቱ! QR ባህሪ ተኸፊቱ።",
   "addCardsFirst": "መጀመርታ ካርቴላታት ቢንጎ ወስኽ",
 
-  "addCardTitle": "ካርቴላ(ታት) ቢንጎ ወስኽ",
   "addCardHint": "ኣብነት 12 ወይ 40-68",
-  "addCardLabel": "ቁፅሪ ካርቴላ(ታት)",
   "addCardError": "ቅኑዕ ቁፅርታት ወይ ገደባት ካርቴላ (1–20000) ኣእቱ",
-  "addCardHelp": "ቁፅሪ ካርቴላ ወይ ገደብ ኣእቱ፣ ድሕሪኡ ወስኽ ተንክፍ። ምስ ወዳእኩም ውድእ ተንክፍ።",
-  "finish": "ውድእ",
   "cartelaRowLabel": "ካርቴላ {index}",
   "@cartelaRowLabel": {
     "placeholders": {

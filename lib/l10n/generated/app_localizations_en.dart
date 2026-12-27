@@ -15,6 +15,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get dismiss => 'Dismiss';
+
+  @override
   String get apply => 'Apply';
 
   @override
@@ -77,15 +80,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageTitle => 'Language';
 
   @override
-  String get languageEnglish => 'English';
-
-  @override
-  String get languageTigrinya => 'Tigrinya';
-
-  @override
-  String get languageAmharic => 'Amharic';
-
-  @override
   String get tooltipSortingMode => 'Sorting Mode';
 
   @override
@@ -143,7 +137,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionDanger => 'Danger zone';
 
   @override
-  String get longPressRemoveHint => 'Long-press a cartela to remove it.';
+  String get sectionAbout => 'About';
+
+  @override
+  String get developedBy => 'Developed by CHURA LABS';
 
   @override
   String get menuSort => 'Sort cartelas';
@@ -307,23 +304,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addCardsFirst => 'Add bingo cards first';
 
   @override
-  String get addCardTitle => 'Add Bingo Card(s)';
-
-  @override
   String get addCardHint => 'e.g. 12 or 40-68';
 
   @override
-  String get addCardLabel => 'Cartela number(s)';
-
-  @override
   String get addCardError => 'Enter valid cartela numbers or ranges (1–20000)';
-
-  @override
-  String get addCardHelp =>
-      'Enter a cartela number or range, then tap Add. Tap Finish when done.';
-
-  @override
-  String get finish => 'Finish';
 
   @override
   String cartelaRowLabel(int index) {

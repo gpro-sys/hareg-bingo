@@ -15,6 +15,9 @@ class AppLocalizationsTi extends AppLocalizations {
   String get cancel => 'ሰርዝ';
 
   @override
+  String get dismiss => 'ሰርዝ';
+
+  @override
   String get apply => 'ተግብር';
 
   @override
@@ -77,15 +80,6 @@ class AppLocalizationsTi extends AppLocalizations {
   String get languageTitle => 'ቋንቋ';
 
   @override
-  String get languageEnglish => 'እንግሊዝኛ';
-
-  @override
-  String get languageTigrinya => 'ትግርኛ';
-
-  @override
-  String get languageAmharic => 'ኣምሓርኛ';
-
-  @override
   String get tooltipSortingMode => 'ኣገባብ መስርዕ';
 
   @override
@@ -143,7 +137,10 @@ class AppLocalizationsTi extends AppLocalizations {
   String get sectionDanger => 'ዞባ ሓደጋ';
 
   @override
-  String get longPressRemoveHint => 'ካርቴላ ንምውጋድ ነዊሕ ጠውቕ።';
+  String get sectionAbout => 'ብዛዕባ';
+
+  @override
+  String get developedBy => 'ብCHURA LABS ዝተሰርሐ';
 
   @override
   String get menuSort => 'ካርቴላታት ስረዕ';
@@ -307,23 +304,10 @@ class AppLocalizationsTi extends AppLocalizations {
   String get addCardsFirst => 'መጀመርታ ካርቴላታት ቢንጎ ወስኽ';
 
   @override
-  String get addCardTitle => 'ካርቴላ(ታት) ቢንጎ ወስኽ';
-
-  @override
   String get addCardHint => 'ኣብነት 12 ወይ 40-68';
 
   @override
-  String get addCardLabel => 'ቁፅሪ ካርቴላ(ታት)';
-
-  @override
   String get addCardError => 'ቅኑዕ ቁፅርታት ወይ ገደባት ካርቴላ (1–20000) ኣእቱ';
-
-  @override
-  String get addCardHelp =>
-      'ቁፅሪ ካርቴላ ወይ ገደብ ኣእቱ፣ ድሕሪኡ ወስኽ ተንክፍ። ምስ ወዳእኩም ውድእ ተንክፍ።';
-
-  @override
-  String get finish => 'ውድእ';
 
   @override
   String cartelaRowLabel(int index) {

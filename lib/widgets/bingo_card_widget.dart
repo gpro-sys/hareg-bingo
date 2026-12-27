@@ -76,11 +76,13 @@ class BingoCardWidget extends StatelessWidget {
     final double cardPadding = compact ? 7 : 10;
     final Color paper = AppTheme.paper(theme.brightness);
     final Color cellBase = AppTheme.paperCell(theme.brightness);
+    final Color paperLine = AppTheme.paperLine(theme.brightness);
 
     return _GlowFrame(
       enabled: pulse,
       builder: (double t) {
         return Container(
+          key: ValueKey<String>('cartela-surface-${card.cartelaNo}'),
           padding: EdgeInsets.all(cardPadding),
           decoration: BoxDecoration(
             color: paper,
@@ -90,12 +92,12 @@ class BingoCardWidget extends StatelessWidget {
                   ? AppTheme.winGoldBorder
                   : pulse
                   ? AppTheme.winGoldBorder.withValues(alpha: 0.55 + 0.35 * t)
-                  : AppTheme.paperLine.withValues(alpha: 0.9),
+                  : paperLine.withValues(alpha: 0.9),
               width: hasWin ? 2.2 : (pulse ? 1.8 : 1),
             ),
             boxShadow: <BoxShadow>[
               BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.34 : 0.10),
+                color: Colors.black.withValues(alpha: isDark ? 0.42 : 0.10),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               ),
@@ -154,9 +156,14 @@ class BingoCardWidget extends StatelessWidget {
 
   Widget _buildHeader(BuildContext context, bool hasWin, bool pulse) {
     final AppLocalizations l10n = AppLocalizations.of(context);
+    final Brightness brightness = Theme.of(context).brightness;
+    final bool isDark = brightness == Brightness.dark;
+    final Color ink = AppTheme.paperInk(brightness);
+    final Color muted = AppTheme.paperMuted(brightness);
+    final Color line = AppTheme.paperLine(brightness);
     final Color badgeText = hasWin || pulse
-        ? const Color(0xFF7A5000)
-        : AppTheme.paperMuted;
+        ? (isDark ? AppTheme.winGoldBorder : const Color(0xFF7A5000))
+        : muted;
     return SizedBox(
       height: 30,
       child: Row(
@@ -171,11 +178,12 @@ class BingoCardWidget extends StatelessWidget {
                   compact
                       ? '#${card.cartelaNo}'
                       : l10n.cartelaHeader('${card.cartelaNo}'),
+                  key: ValueKey<String>('cartela-header-${card.cartelaNo}'),
                   maxLines: 1,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w900,
                     letterSpacing: -0.2,
-                    color: AppTheme.paperInk,
+                    color: ink,
                   ),
                 ),
               ),
@@ -197,32 +205,28 @@ class BingoCardWidget extends StatelessWidget {
                         ? AppTheme.winGoldBorder.withValues(
                             alpha: hasWin ? 0.26 : 0.18,
                           )
-                        : AppTheme.paperLine.withValues(alpha: 0.38),
+                        : line.withValues(alpha: 0.38),
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
                       color: hasWin || pulse
                           ? AppTheme.winGoldBorder.withValues(
                               alpha: hasWin ? 0.95 : 0.7,
                             )
-                          : AppTheme.paperLine.withValues(alpha: 0.7),
+                          : line.withValues(alpha: 0.7),
                     ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
                       if (hasWin) ...<Widget>[
-                        const Icon(
+                        Icon(
                           Icons.emoji_events_rounded,
                           size: 11,
-                          color: Color(0xFF7A5000),
+                          color: badgeText,
                         ),
                         const SizedBox(width: 2),
                       ] else if (pulse) ...<Widget>[
-                        const Icon(
-                          Icons.bolt_rounded,
-                          size: 12,
-                          color: Color(0xFF7A5000),
-                        ),
+                        Icon(Icons.bolt_rounded, size: 12, color: badgeText),
                         const SizedBox(width: 1),
                       ],
                       Text(
@@ -245,7 +249,7 @@ class BingoCardWidget extends StatelessWidget {
               tooltip: l10n.removeCartelaTooltip(card.cartelaNo),
               icon: const Icon(Icons.close_rounded),
               iconSize: 18,
-              color: AppTheme.paperMuted,
+              color: muted,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
               style: IconButton.styleFrom(
@@ -260,6 +264,7 @@ class BingoCardWidget extends StatelessWidget {
   }
 
   Widget _buildLetterStrip(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: <Widget>[
         for (final BingoLetter letter in BingoLetter.values)
@@ -269,10 +274,14 @@ class BingoCardWidget extends StatelessWidget {
               child: Container(
                 height: compact ? 22 : 26,
                 decoration: BoxDecoration(
-                  color: ballColor(letter).withValues(alpha: 0.16),
+                  color: ballColor(
+                    letter,
+                  ).withValues(alpha: isDark ? 0.24 : 0.16),
                   borderRadius: BorderRadius.circular(6),
                   border: Border.all(
-                    color: ballColor(letter).withValues(alpha: 0.28),
+                    color: ballColor(
+                      letter,
+                    ).withValues(alpha: isDark ? 0.55 : 0.28),
                   ),
                 ),
                 alignment: Alignment.center,
@@ -281,10 +290,12 @@ class BingoCardWidget extends StatelessWidget {
                   child: Text(
                     letter.label,
                     style: TextStyle(
-                      color: Color.alphaBlend(
-                        Colors.black.withValues(alpha: 0.18),
-                        ballColor(letter),
-                      ),
+                      color: isDark
+                          ? Color.lerp(ballColor(letter), Colors.white, 0.55)
+                          : Color.alphaBlend(
+                              Colors.black.withValues(alpha: 0.18),
+                              ballColor(letter),
+                            ),
                       fontFamily: AppTheme.displayFont,
                       fontWeight: FontWeight.w700,
                       fontSize: compact ? 14 : 16,
@@ -403,26 +414,31 @@ class _BingoCellState extends State<_BingoCell>
     final bool marked = widget.isMarked;
     final bool free = widget.isFree;
     final bool winner = widget.isWinner;
+    final Brightness brightness = Theme.of(context).brightness;
+    final bool isDark = brightness == Brightness.dark;
+    final Color paperFree = AppTheme.paperFree(brightness);
+    final Color paperInk = AppTheme.paperInk(brightness);
+    final Color paperLine = AppTheme.paperLine(brightness);
     final Color fill = marked
         ? (free
-              ? AppTheme.paperFree.withValues(alpha: 0.16)
+              ? paperFree.withValues(alpha: isDark ? 0.20 : 0.16)
               : widget.markingColor)
         : widget.cellBase;
     final Color ink = free
-        ? AppTheme.paperFree
+        ? paperFree
         : marked
         ? AppTheme.contrastOnColor(widget.markingColor)
-        : AppTheme.paperInk;
+        : paperInk;
     final Color line = winner
         ? AppTheme.winGoldBorder
         : free
-        ? AppTheme.paperFree.withValues(alpha: 0.5)
+        ? paperFree.withValues(alpha: isDark ? 0.65 : 0.5)
         : marked
         ? Color.alphaBlend(
             Colors.black.withValues(alpha: 0.22),
             widget.markingColor,
           )
-        : AppTheme.paperLine.withValues(alpha: 0.78);
+        : paperLine.withValues(alpha: 0.78);
     final double radius = widget.compact ? 6 : 8;
 
     final Animation<double> pop = Tween<double>(
@@ -479,10 +495,12 @@ class _BingoCellState extends State<_BingoCell>
                     }
                   : null,
               borderRadius: BorderRadius.circular(radius),
-              splashColor: (marked ? Colors.white : AppTheme.paperFree)
-                  .withValues(alpha: 0.18),
-              highlightColor: (marked ? Colors.white : AppTheme.paperFree)
-                  .withValues(alpha: 0.08),
+              splashColor: (marked ? Colors.white : paperFree).withValues(
+                alpha: 0.18,
+              ),
+              highlightColor: (marked ? Colors.white : paperFree).withValues(
+                alpha: 0.08,
+              ),
               child: Stack(
                 fit: StackFit.expand,
                 children: <Widget>[
@@ -493,7 +511,9 @@ class _BingoCellState extends State<_BingoCell>
                       child: Icon(
                         Icons.auto_awesome_rounded,
                         size: widget.compact ? 8 : 10,
-                        color: const Color(0xFF7A5000),
+                        color: isDark
+                            ? AppTheme.winGoldBorder
+                            : const Color(0xFF7A5000),
                       ),
                     ),
                   Center(
@@ -511,14 +531,14 @@ class _BingoCellState extends State<_BingoCell>
                                   Icon(
                                     Icons.star_rounded,
                                     size: widget.compact ? 13 : 16,
-                                    color: AppTheme.paperFree,
+                                    color: paperFree,
                                   ),
                                   Text(
                                     widget.label,
                                     style: TextStyle(
                                       fontSize: widget.compact ? 8 : 9.5,
                                       fontWeight: FontWeight.w900,
-                                      color: AppTheme.paperFree,
+                                      color: paperFree,
                                       height: 1.0,
                                     ),
                                   ),

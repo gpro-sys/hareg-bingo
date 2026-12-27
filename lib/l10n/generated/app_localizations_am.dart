@@ -15,6 +15,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get cancel => 'ይቅር';
 
   @override
+  String get dismiss => 'ዝጋ';
+
+  @override
   String get apply => 'ተግብር';
 
   @override
@@ -77,15 +80,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get languageTitle => 'ቋንቋ';
 
   @override
-  String get languageEnglish => 'እንግሊዝኛ';
-
-  @override
-  String get languageTigrinya => 'ትግርኛ';
-
-  @override
-  String get languageAmharic => 'አማርኛ';
-
-  @override
   String get tooltipSortingMode => 'የደረጃ አሰጣጥ ዘዴ';
 
   @override
@@ -143,7 +137,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get sectionDanger => 'አደገኛ ክፍል';
 
   @override
-  String get longPressRemoveHint => 'ካርቴላን ለማስወገድ ረጅም ጊዜ ይጫኑ።';
+  String get sectionAbout => 'ስለ';
+
+  @override
+  String get developedBy => 'በCHURA LABS የተሰራ';
 
   @override
   String get menuSort => 'ካርቴላዎችን ደርድር';
@@ -307,23 +304,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get addCardsFirst => 'መጀመሪያ የቢንጎ ካርዶችን ያክሉ';
 
   @override
-  String get addCardTitle => 'የቢንጎ ካርቴላ(ዎች) አክል';
-
-  @override
   String get addCardHint => 'ለምሳሌ 12 ወይም 40-68';
 
   @override
-  String get addCardLabel => 'የካርቴላ ቁጥር(ቁጥሮች)';
-
-  @override
   String get addCardError => 'ትክክለኛ የካርቴላ ቁጥሮች ወይም ክልሎች (1–20000) ያስገቡ';
-
-  @override
-  String get addCardHelp =>
-      'የካርቴላ ቁጥር ወይም ክልል ያስገቡ፣ ከዚያ አክል ይንኩ። ሲጨርሱ ጨርስ ይንኩ።';
-
-  @override
-  String get finish => 'ጨርስ';
 
   @override
   String cartelaRowLabel(int index) {

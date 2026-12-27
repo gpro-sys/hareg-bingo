@@ -2,6 +2,7 @@
   "@@locale": "am",
   "appTitle": "ሃረግ ቢንጎ",
   "cancel": "ይቅር",
+  "dismiss": "ዝጋ",
   "apply": "ተግብር",
   "delete": "ሰርዝ",
   "add": "አክል",
@@ -24,9 +25,6 @@
 
   "markingColorTitle": "የምልክት ቀለም",
   "languageTitle": "ቋንቋ",
-  "languageEnglish": "እንግሊዝኛ",
-  "languageTigrinya": "ትግርኛ",
-  "languageAmharic": "አማርኛ",
 
   "tooltipSortingMode": "የደረጃ አሰጣጥ ዘዴ",
   "tooltipMoreOptions": "ተጨማሪ አማራጮች",
@@ -47,7 +45,8 @@
   "sectionGame": "ጨዋታ",
   "sectionAppearance": "ገፅታ",
   "sectionDanger": "አደገኛ ክፍል",
-  "longPressRemoveHint": "ካርቴላን ለማስወገድ ረጅም ጊዜ ይጫኑ።",
+  "sectionAbout": "ስለ",
+  "developedBy": "በCHURA LABS የተሰራ",
   "menuSort": "ካርቴላዎችን ደርድር",
   "sortRulesCount": "{count} ደንቦች",
   "@sortRulesCount": {
@@ -99,12 +98,8 @@
   "unlockedQr": "ተከፍቷል! የQR ባህሪ ነቅቷል።",
   "addCardsFirst": "መጀመሪያ የቢንጎ ካርዶችን ያክሉ",
 
-  "addCardTitle": "የቢንጎ ካርቴላ(ዎች) አክል",
   "addCardHint": "ለምሳሌ 12 ወይም 40-68",
-  "addCardLabel": "የካርቴላ ቁጥር(ቁጥሮች)",
   "addCardError": "ትክክለኛ የካርቴላ ቁጥሮች ወይም ክልሎች (1–20000) ያስገቡ",
-  "addCardHelp": "የካርቴላ ቁጥር ወይም ክልል ያስገቡ፣ ከዚያ አክል ይንኩ። ሲጨርሱ ጨርስ ይንኩ።",
-  "finish": "ጨርስ",
   "cartelaRowLabel": "ካርቴላ {index}",
   "@cartelaRowLabel": {
     "placeholders": {

@@ -26,11 +26,15 @@ class AddCardsResult {
     required this.addedCount,
     required this.alreadyActiveCount,
     this.firstInvalidCartela,
+    this.addedCartelaNumbers = const <int>[],
   });
 
   final int addedCount;
   final int alreadyActiveCount;
   final int? firstInvalidCartela;
+
+  /// Cartela numbers that were actually added by this operation.
+  final List<int> addedCartelaNumbers;
 }
 
 /// Newly announced win for a single card.
@@ -297,6 +301,7 @@ class BingoController extends ChangeNotifier {
     int addedCount = 0;
     int alreadyActiveCount = 0;
     int? firstInvalid;
+    final List<int> addedCartelaNumbers = <int>[];
 
     for (final int cartelaNo in cartelaNumbers) {
       if (existing.contains(cartelaNo)) {
@@ -313,6 +318,7 @@ class BingoController extends ChangeNotifier {
       _marks[cartelaNo] = <int>{BingoCard.freeCellIndex};
       _recheckWin(candidate, silent: true);
       addedCount++;
+      addedCartelaNumbers.add(cartelaNo);
     }
 
     if (addedCount > 0) {
@@ -325,6 +331,7 @@ class BingoController extends ChangeNotifier {
       addedCount: addedCount,
       alreadyActiveCount: alreadyActiveCount,
       firstInvalidCartela: firstInvalid,
+      addedCartelaNumbers: List<int>.unmodifiable(addedCartelaNumbers),
     );
   }
 

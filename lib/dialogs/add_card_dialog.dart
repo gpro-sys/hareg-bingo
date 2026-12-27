@@ -2,7 +2,9 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
+import '../controllers/bingo_controller.dart';
 import '../l10n/l10n.dart';
 
 /// Parses free-form cartela input: single numbers, comma/plain lists and
@@ -111,15 +113,23 @@ CartelaRowsResult parseCartelaRows(Iterable<String> rows) {
   );
 }
 
-/// Modal that collects one or many cartela numbers from a single input field.
-class AddCardDialog extends StatefulWidget {
-  const AddCardDialog({super.key});
+typedef AddCartelasCallback =
+    Future<AddCardsResult> Function(List<int> cartelaNumbers);
 
-  /// Pops with the collected cartela numbers, or null when cancelled.
-  static Future<List<int>?> show(BuildContext context) {
-    return showDialog<List<int>>(
+/// Compact modal that adds cartelas live while keeping the board visible.
+class AddCardDialog extends StatefulWidget {
+  const AddCardDialog({super.key, required this.onAdd});
+
+  final AddCartelasCallback onAdd;
+
+  static Future<void> show(
+    BuildContext context, {
+    required AddCartelasCallback onAdd,
+  }) {
+    return showDialog<void>(
       context: context,
-      builder: (_) => const AddCardDialog(),
+      barrierColor: Colors.black.withValues(alpha: 0.22),
+      builder: (_) => AddCardDialog(onAdd: onAdd),
     );
   }
 
@@ -128,9 +138,14 @@ class AddCardDialog extends StatefulWidget {
 }
 
 class _AddCardDialogState extends State<AddCardDialog> {
+  static final List<TextInputFormatter> _inputFormatters = <TextInputFormatter>[
+    FilteringTextInputFormatter.allow(RegExp(r'[0-9,\-]')),
+  ];
+
   final TextEditingController _inputController = TextEditingController();
   final FocusNode _focusNode = FocusNode();
-  final Set<int> _selected = <int>{};
+  final Set<int> _added = <int>{};
+  bool _isAdding = false;
   String? _inputError;
 
   @override
@@ -150,7 +165,7 @@ class _AddCardDialogState extends State<AddCardDialog> {
     super.dispose();
   }
 
-  List<int> get _sortedSelected => _selected.toList(growable: false)..sort();
+  List<int> get _sortedAdded => _added.toList(growable: false)..sort();
 
   void _handleChanged(String _) {
     if (_inputError != null) {
@@ -158,7 +173,10 @@ class _AddCardDialogState extends State<AddCardDialog> {
     }
   }
 
-  void _addFromInput() {
+  Future<void> _addFromInput() async {
+    if (_isAdding) {
+      return;
+    }
     final AppLocalizations l10n = AppLocalizations.of(context);
     final String input = _inputController.text.trim();
     if (input.isEmpty) {
@@ -172,40 +190,59 @@ class _AddCardDialogState extends State<AddCardDialog> {
       _focusNode.requestFocus();
       return;
     }
-    setState(() {
-      _selected.addAll(parsed);
-      _inputError = null;
-    });
-    _inputController.clear();
-    _focusNode.requestFocus();
-  }
 
-  void _finish() {
-    final AppLocalizations l10n = AppLocalizations.of(context);
-    final String input = _inputController.text.trim();
-    if (input.isNotEmpty) {
-      final List<int>? parsed = parseCartelaInput(input);
-      if (parsed == null) {
-        setState(() => _inputError = l10n.addCardError);
-        _focusNode.requestFocus();
+    setState(() => _isAdding = true);
+    final AddCardsResult result;
+    try {
+      result = await widget.onAdd(parsed);
+    } catch (_) {
+      if (!mounted) {
         return;
       }
-      _selected.addAll(parsed);
-    }
-    if (_selected.isEmpty) {
-      setState(() => _inputError = l10n.addCardError);
+      setState(() {
+        _isAdding = false;
+        _inputError = l10n.addCardError;
+      });
       _focusNode.requestFocus();
       return;
     }
-    Navigator.of(context).pop(_sortedSelected);
+    if (!mounted) {
+      return;
+    }
+
+    if (result.addedCartelaNumbers.isNotEmpty) {
+      setState(() {
+        _added.addAll(result.addedCartelaNumbers);
+        _isAdding = false;
+        _inputError = null;
+      });
+      _inputController.clear();
+      _focusNode.requestFocus();
+      return;
+    }
+
+    final String? message = result.firstInvalidCartela != null
+        ? l10n.missingCartela(result.firstInvalidCartela!)
+        : result.alreadyActiveCount > 0
+        ? l10n.alreadyActive(result.alreadyActiveCount)
+        : null;
+    setState(() {
+      _isAdding = false;
+      _inputError = message ?? l10n.addCardError;
+    });
+    _focusNode.requestFocus();
   }
 
-  Widget _buildSelectedList(
+  void _dismiss() {
+    Navigator.of(context).pop();
+  }
+
+  Widget _buildAddedList(
     BuildContext context,
     AppLocalizations l10n,
     ColorScheme scheme,
   ) {
-    final List<int> values = _sortedSelected;
+    final List<int> values = _sortedAdded;
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     return AnimatedSize(
       duration: const Duration(milliseconds: 180),
@@ -215,10 +252,10 @@ class _AddCardDialogState extends State<AddCardDialog> {
           ? const SizedBox.shrink()
           : Padding(
               key: const ValueKey<String>('cartela-list'),
-              padding: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.only(top: 10),
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
                 decoration: BoxDecoration(
                   color: scheme.primaryContainer.withValues(
                     alpha: isDark ? 0.24 : 0.42,
@@ -291,67 +328,45 @@ class _AddCardDialogState extends State<AddCardDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 480, maxHeight: maxHeight),
+        constraints: BoxConstraints(maxWidth: 420, maxHeight: maxHeight),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+          padding: const EdgeInsets.all(16),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              Row(
-                children: <Widget>[
-                  Expanded(
-                    child: Text(
-                      l10n.addCardTitle,
-                      textAlign: TextAlign.left,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+              TextField(
+                key: const ValueKey<String>('cartela-input'),
+                controller: _inputController,
+                focusNode: _focusNode,
+                keyboardType: const TextInputType.numberWithOptions(
+                  signed: true,
+                  decimal: true,
+                ),
+                inputFormatters: _inputFormatters,
+                textInputAction: TextInputAction.done,
+                decoration: InputDecoration(
+                  hintText: l10n.addCardHint,
+                  errorText: _inputError,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  IconButton(
-                    key: const ValueKey<String>('cartela-close-button'),
-                    tooltip: l10n.cancel,
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded),
-                  ),
-                ],
+                ),
+                onChanged: _handleChanged,
+                onSubmitted: (_) => _addFromInput(),
               ),
-              const SizedBox(height: 8),
+              _buildAddedList(context, l10n, Theme.of(context).colorScheme),
+              const SizedBox(height: 12),
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
                   Expanded(
-                    child: TextField(
-                      key: const ValueKey<String>('cartela-input'),
-                      controller: _inputController,
-                      focusNode: _focusNode,
-                      keyboardType: TextInputType.text,
-                      textInputAction: TextInputAction.done,
-                      decoration: InputDecoration(
-                        labelText: l10n.addCardLabel,
-                        hintText: l10n.addCardHint,
-                        errorText: _inputError,
-                        prefixIcon: const Icon(Icons.library_add_outlined),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                      onChanged: _handleChanged,
-                      onSubmitted: (_) => _addFromInput(),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  SizedBox(
-                    height: 56,
-                    child: FilledButton.tonalIcon(
+                    child: FilledButton.icon(
                       key: const ValueKey<String>('cartela-add-button'),
-                      onPressed: _addFromInput,
+                      onPressed: _isAdding ? null : _addFromInput,
                       icon: const Icon(Icons.add_rounded, size: 18),
                       label: Text(l10n.add),
                       style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 56),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        minimumSize: const Size(0, 48),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -359,31 +374,20 @@ class _AddCardDialogState extends State<AddCardDialog> {
                       ),
                     ),
                   ),
-                ],
-              ),
-              _buildSelectedList(context, l10n, Theme.of(context).colorScheme),
-              const SizedBox(height: 10),
-              Text(
-                l10n.addCardHelp,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: <Widget>[
-                  TextButton(
-                    key: const ValueKey<String>('cartela-cancel-button'),
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: Text(l10n.cancel),
-                  ),
-                  const SizedBox(width: 8),
-                  FilledButton.icon(
-                    key: const ValueKey<String>('cartela-finish-button'),
-                    onPressed: _finish,
-                    icon: const Icon(Icons.check_rounded, size: 18),
-                    label: Text(l10n.finish),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: OutlinedButton(
+                      key: const ValueKey<String>('cartela-dismiss-button'),
+                      onPressed: _dismiss,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 48),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        textStyle: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      child: Text(l10n.dismiss),
+                    ),
                   ),
                 ],
               ),

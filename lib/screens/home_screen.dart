@@ -73,32 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // ---------------------------- Card actions ------------------------------
 
   Future<void> _showAddCardModal() async {
-    final List<int>? cartelas = await AddCardDialog.show(context);
-    if (cartelas == null || !mounted) {
-      return;
-    }
-
-    final AddCardsResult result = await _controller.addCartelas(cartelas);
-    if (!mounted) {
-      return;
-    }
-    final AppLocalizations l10n = AppLocalizations.of(context);
-
-    if (result.firstInvalidCartela != null && result.addedCount == 0) {
-      _showSnack(l10n.errorParsingCard(result.firstInvalidCartela!));
-      return;
-    }
-
-    final List<String> parts = <String>[
-      if (result.addedCount > 0) l10n.addedCount(result.addedCount),
-      if (result.alreadyActiveCount > 0)
-        l10n.alreadyActive(result.alreadyActiveCount),
-      if (result.firstInvalidCartela != null)
-        l10n.missingCartela(result.firstInvalidCartela!),
-    ];
-    if (parts.isNotEmpty) {
-      _showSnack(parts.join(' · '));
-    }
+    await AddCardDialog.show(context, onAdd: _controller.addCartelas);
   }
 
   Future<void> _confirmDeleteCard(BingoCard card) async {
@@ -403,13 +378,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 8),
                 for (final String code in appLanguageCodes)
                   ListTile(
+                    key: ValueKey<String>('language-option-$code'),
                     leading: Icon(
                       Icons.translate_rounded,
                       color: _controller.languageCode == code
                           ? scheme.primary
                           : scheme.outline,
                     ),
-                    title: Text(languageName(l10n, code)),
+                    title: Text(languageName(code)),
                     trailing: _controller.languageCode == code
                         ? Icon(Icons.check_rounded, color: scheme.primary)
                         : null,
@@ -532,7 +508,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   leading: const Icon(Icons.translate_rounded),
                   title: Text(l10n.menuLanguage),
                   trailing: Text(
-                    languageName(l10n, _controller.languageCode),
+                    languageName(_controller.languageCode),
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -577,13 +553,26 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   onTap: () => Navigator.of(context).pop(_MenuAction.deleteAll),
                 ),
+                _moreSectionHeader(context, l10n.sectionAbout),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                  child: Text(
-                    l10n.longPressRemoveHint,
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: scheme.onSurfaceVariant,
-                    ),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                  child: Row(
+                    children: <Widget>[
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 18,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.developedBy,
+                          key: const ValueKey<String>('about-developed-by'),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -851,6 +840,10 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
+              if (cartelaCount > 0) ...<Widget>[
+                _buildCartelaCountPill(context, l10n, cartelaCount),
+                const SizedBox(width: 8),
+              ],
               ActionChip(
                 avatar: mode != null
                     ? GamePatternPreview(mode: mode, size: 22)
@@ -880,10 +873,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 visualDensity: VisualDensity.compact,
                 onPressed: _showGameTypeSheet,
               ),
-              if (cartelaCount > 0) ...<Widget>[
-                const SizedBox(width: 8),
-                _buildCartelaCountPill(context, l10n, cartelaCount),
-              ],
               if (hasWins) ...<Widget>[
                 const SizedBox(width: 8),
                 _buildWinBadge(context, l10n),

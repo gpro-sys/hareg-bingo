@@ -20,12 +20,17 @@ export 'generated/app_localizations.dart';
 /// Language codes supported by the in-app picker, in display order.
 const List<String> appLanguageCodes = CardStorage.supportedLanguageCodes;
 
-/// Localized display name for a language [code].
-String languageName(AppLocalizations l10n, String code) => switch (code) {
-  'ti' => l10n.languageTigrinya,
-  'am' => l10n.languageAmharic,
-  _ => l10n.languageEnglish,
+/// Native display names for language [code], intentionally identical in every
+/// app locale (e.g. "English" is never translated).
+const Map<String, String> _languageNames = <String, String>{
+  'en': 'English',
+  'ti': 'ትግርኛ',
+  'am': 'አማርኛ',
 };
+
+/// Fixed native display name for a language [code].
+String languageName(String code) =>
+    _languageNames[code] ?? _languageNames[CardStorage.defaultLanguageCode]!;
 
 /// Localized labels for the "Sorting Mode" conditions.
 extension SortConditionL10nX on SortCondition {

@@ -276,7 +276,7 @@ class _LetterOrbState extends State<_LetterOrb> {
                   color: enabled
                       ? (isDark
                             ? Colors.white.withValues(alpha: 0.78)
-                            : AppTheme.paperInk.withValues(alpha: 0.78))
+                            : AppTheme.paperInkLight.withValues(alpha: 0.78))
                       : scheme.outline,
                   fontWeight: FontWeight.w700,
                   fontSize: 10.5,

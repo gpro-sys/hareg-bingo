@@ -2,7 +2,7 @@
 ///
 /// The signature look is a "Neo-Arcade Bingo Hall": a deep indigo/plum
 /// backdrop, warm gold win moments, glossy letter orbs, and cream-paper
-/// cartelas that stay highly readable under bright or dim light.
+/// cartelas in light mode that switch to deep indigo cards in dark mode.
 library;
 
 import 'package:flutter/material.dart';
@@ -30,14 +30,21 @@ class AppTheme {
   static const Color arcadeBottomLight = Color(0xFFF9F6FF);
 
   // ---------------------------- Paper cartelas ----------------------------
+  // Light mode cartelas use warm cream paper with dark ink.
   static const Color paperLight = Color(0xFFFFFDF6);
-  static const Color paperDark = Color(0xFFF7F0DF);
-  static const Color paperInk = Color(0xFF282043);
-  static const Color paperMuted = Color(0xFF6C6480);
-  static const Color paperLine = Color(0xFFD8CCB2);
+  static const Color paperInkLight = Color(0xFF282043);
+  static const Color paperMutedLight = Color(0xFF6C6480);
+  static const Color paperLineLight = Color(0xFFD8CCB2);
   static const Color paperCellLight = Color(0xFFF1E9D7);
-  static const Color paperCellDark = Color(0xFFE9DEC6);
-  static const Color paperFree = Color(0xFF0F5C36);
+  static const Color paperFreeLight = Color(0xFF0F5C36);
+
+  // Dark mode cartelas use deep indigo paper with light ink.
+  static const Color paperDark = Color(0xFF21173F);
+  static const Color paperInkDark = Color(0xFFF7F2FF);
+  static const Color paperMutedDark = Color(0xFFBCB0D9);
+  static const Color paperLineDark = Color(0xFF4B3A82);
+  static const Color paperCellDark = Color(0xFF2B2050);
+  static const Color paperFreeDark = Color(0xFF6FE7A4);
 
   /// Full-screen background gradient behind the card grid.
   static LinearGradient backdropGradient(Brightness brightness) {
@@ -105,6 +112,18 @@ class AppTheme {
   static Color paperCell(Brightness brightness) =>
       brightness == Brightness.dark ? paperCellDark : paperCellLight;
 
+  static Color paperInk(Brightness brightness) =>
+      brightness == Brightness.dark ? paperInkDark : paperInkLight;
+
+  static Color paperMuted(Brightness brightness) =>
+      brightness == Brightness.dark ? paperMutedDark : paperMutedLight;
+
+  static Color paperLine(Brightness brightness) =>
+      brightness == Brightness.dark ? paperLineDark : paperLineLight;
+
+  static Color paperFree(Brightness brightness) =>
+      brightness == Brightness.dark ? paperFreeDark : paperFreeLight;
+
   static ThemeData light() {
     final ColorScheme scheme = ColorScheme.fromSeed(
       seedColor: brandPrimary,
@@ -118,7 +137,7 @@ class AppTheme {
       scaffoldBackgroundColor: arcadeBottomLight,
       appBarTheme: const AppBarTheme(
         backgroundColor: Color(0xFFFFFBFF),
-        foregroundColor: paperInk,
+        foregroundColor: paperInkLight,
         elevation: 0,
         scrolledUnderElevation: 1,
         surfaceTintColor: Colors.transparent,

@@ -76,7 +76,7 @@ class CardStorage {
   static const List<String> supportedLanguageCodes = <String>['en', 'ti', 'am'];
 
   /// Fallback language code when nothing (or an unknown code) was persisted.
-  static const String defaultLanguageCode = 'en';
+  static const String defaultLanguageCode = 'ti';
 
   /// Theme modes offered by the picker, in display order.
   static const List<String> supportedThemeModeCodes = <String>[

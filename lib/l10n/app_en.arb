@@ -2,6 +2,7 @@
   "@@locale": "en",
   "appTitle": "Hareg Bingo",
   "cancel": "Cancel",
+  "dismiss": "Dismiss",
   "apply": "Apply",
   "delete": "Delete",
   "add": "Add",
@@ -34,9 +35,6 @@
 
   "markingColorTitle": "Marking Color",
   "languageTitle": "Language",
-  "languageEnglish": "English",
-  "languageTigrinya": "Tigrinya",
-  "languageAmharic": "Amharic",
 
   "tooltipSortingMode": "Sorting Mode",
   "tooltipMoreOptions": "More options",
@@ -57,7 +55,8 @@
   "sectionGame": "Game",
   "sectionAppearance": "Appearance",
   "sectionDanger": "Danger zone",
-  "longPressRemoveHint": "Long-press a cartela to remove it.",
+  "sectionAbout": "About",
+  "developedBy": "Developed by CHURA LABS",
   "menuSort": "Sort cartelas",
   "sortRulesCount": "{count} rules",
   "@sortRulesCount": {
@@ -176,12 +175,8 @@
   "unlockedQr": "Unlocked! QR feature enabled.",
   "addCardsFirst": "Add bingo cards first",
 
-  "addCardTitle": "Add Bingo Card(s)",
   "addCardHint": "e.g. 12 or 40-68",
-  "addCardLabel": "Cartela number(s)",
   "addCardError": "Enter valid cartela numbers or ranges (1–20000)",
-  "addCardHelp": "Enter a cartela number or range, then tap Add. Tap Finish when done.",
-  "finish": "Finish",
   "cartelaRowLabel": "Cartela {index}",
   "@cartelaRowLabel": {
     "placeholders": {

@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hareg_bingo/controllers/bingo_controller.dart';
+import 'package:hareg_bingo/dialogs/add_card_dialog.dart';
 import 'package:hareg_bingo/logic/game_engine.dart';
 import 'package:hareg_bingo/main.dart';
 import 'package:hareg_bingo/models/bingo_card.dart';
 import 'package:hareg_bingo/services/card_storage.dart';
+import 'package:hareg_bingo/theme/app_theme.dart';
 import 'package:hareg_bingo/widgets/bingo_card_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -37,8 +39,12 @@ void main() {
     ];
   });
 
-  BingoController buildController() {
-    return BingoController(libraryLoader: () async => sampleLibrary);
+  Future<BingoController> buildController({String language = 'en'}) async {
+    final BingoController controller = BingoController(
+      libraryLoader: () async => sampleLibrary,
+    );
+    await controller.setLanguageCode(language);
+    return controller;
   }
 
   Finder numberBalls() => find.byWidgetPredicate((Widget widget) {
@@ -49,7 +55,7 @@ void main() {
   testWidgets('starts with empty onboarding and BINGO letter dock', (
     WidgetTester tester,
   ) async {
-    final BingoController controller = buildController();
+    final BingoController controller = await buildController();
     await tester.pumpWidget(HaregBingoApp(controller: controller));
     await tester.pumpAndSettle();
 
@@ -65,10 +71,43 @@ void main() {
     expect(find.text('61–75'), findsOneWidget);
   });
 
+  testWidgets('Add dialog adds a cartela live and board updates behind it', (
+    WidgetTester tester,
+  ) async {
+    final BingoController controller = await buildController();
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey<String>('empty-add-cards')));
+    await tester.pumpAndSettle();
+    expect(find.byType(AddCardDialog), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('cartela-input')),
+      '2',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey<String>('cartela-add-button')));
+    await tester.pumpAndSettle();
+
+    // Dialog remains open while the added card appears on the board behind it.
+    expect(find.byType(AddCardDialog), findsOneWidget);
+    expect(controller.cards.map((BingoCard c) => c.cartelaNo), contains(2));
+    expect(find.byType(BingoCardWidget), findsOneWidget);
+    expect(find.text('Select Your Cartelas'), findsNothing);
+
+    await tester.tap(
+      find.byKey(const ValueKey<String>('cartela-dismiss-button')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(AddCardDialog), findsNothing);
+    expect(find.byType(BingoCardWidget), findsOneWidget);
+  });
+
   testWidgets(
     'responsive grid places 2 cards side-by-side on phone and 4 on wide screen',
     (WidgetTester tester) async {
-      final BingoController controller = buildController();
+      final BingoController controller = await buildController();
       await controller.loadState();
       await controller.addCartelas(<int>[20000, 2, 3, 4]);
 
@@ -105,7 +144,7 @@ void main() {
   testWidgets(
     'tapping a number on one card marks it across all matching cards',
     (WidgetTester tester) async {
-      final BingoController controller = buildController();
+      final BingoController controller = await buildController();
       await controller.loadState();
       await controller.addCartelas(<int>[20000, 2]);
 
@@ -138,7 +177,7 @@ void main() {
   testWidgets(
     'renders cleanly in dark mode with win highlight and zero overflow',
     (WidgetTester tester) async {
-      final BingoController controller = buildController();
+      final BingoController controller = await buildController();
       await controller.loadState();
       await controller.setGameMode(0); // Horizontal - Any
       await controller.addCartelas(<int>[20000, 2]);
@@ -176,7 +215,7 @@ void main() {
   testWidgets('Quick Mark marks, closes the sheet, and toggles back off', (
     WidgetTester tester,
   ) async {
-    final BingoController controller = buildController();
+    final BingoController controller = await buildController();
     await controller.loadState();
     await controller.addCartelas(<int>[20000, 2]);
 
@@ -227,7 +266,7 @@ void main() {
   testWidgets('picking a number absent from the cartelas reports it', (
     WidgetTester tester,
   ) async {
-    final BingoController controller = buildController();
+    final BingoController controller = await buildController();
     await controller.loadState();
     await controller.addCartelas(<int>[20000]);
 
@@ -247,7 +286,7 @@ void main() {
   testWidgets('each BINGO letter opens only its own number range', (
     WidgetTester tester,
   ) async {
-    final BingoController controller = buildController();
+    final BingoController controller = await buildController();
     await controller.loadState();
     await controller.addCartelas(<int>[20000]);
 
@@ -272,7 +311,7 @@ void main() {
   testWidgets('Quick Mark prompts to add cards when none are active', (
     WidgetTester tester,
   ) async {
-    final BingoController controller = buildController();
+    final BingoController controller = await buildController();
     await controller.loadState();
 
     await tester.pumpWidget(HaregBingoApp(controller: controller));
@@ -288,7 +327,7 @@ void main() {
   testWidgets('menu omits QR and font size, and offers Reset Game', (
     WidgetTester tester,
   ) async {
-    final BingoController controller = buildController();
+    final BingoController controller = await buildController();
     await controller.loadState();
 
     await tester.pumpWidget(HaregBingoApp(controller: controller));
@@ -306,7 +345,7 @@ void main() {
   testWidgets('Reset Game clears marks from the menu', (
     WidgetTester tester,
   ) async {
-    final BingoController controller = buildController();
+    final BingoController controller = await buildController();
     await controller.loadState();
     await controller.addCartelas(<int>[20000]);
 
@@ -334,7 +373,7 @@ void main() {
   testWidgets('win pattern picker selects one pattern at a time', (
     WidgetTester tester,
   ) async {
-    final BingoController controller = buildController();
+    final BingoController controller = await buildController();
     await controller.loadState();
 
     await tester.pumpWidget(HaregBingoApp(controller: controller));
@@ -376,7 +415,7 @@ void main() {
   testWidgets('cartela count pill lives in the pinned session bar', (
     WidgetTester tester,
   ) async {
-    final BingoController controller = buildController();
+    final BingoController controller = await buildController();
     await controller.loadState();
     await controller.addCartelas(<int>[20000, 2]);
 
@@ -408,12 +447,16 @@ void main() {
     );
     expect(find.text('2 cartelas'), findsNothing);
     expect(find.text('Select win pattern'), findsOneWidget);
+    expect(
+      tester.getTopRight(badge).dx,
+      lessThan(tester.getTopLeft(find.text('Select win pattern')).dx),
+    );
   });
 
   testWidgets('session bar stays pinned while the board scrolls', (
     WidgetTester tester,
   ) async {
-    final BingoController controller = buildController();
+    final BingoController controller = await buildController();
     await controller.loadState();
     await controller.addCartelas(<int>[20000, 2, 3, 4]);
 
@@ -442,7 +485,7 @@ void main() {
   testWidgets('sorting lives in the More sheet and defaults to closest', (
     WidgetTester tester,
   ) async {
-    final BingoController controller = buildController();
+    final BingoController controller = await buildController();
     await controller.loadState();
 
     await tester.pumpWidget(HaregBingoApp(controller: controller));
@@ -477,10 +520,53 @@ void main() {
     expect(find.text('Cartela No'), findsOneWidget);
   });
 
+  testWidgets('cartela cards switch to dark styling in dark mode', (
+    WidgetTester tester,
+  ) async {
+    final BingoController controller = await buildController();
+    await controller.loadState();
+    await controller.addCartelas(<int>[2]);
+    await controller.setThemeModeCode('light');
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    Color surfaceColor() {
+      final Container surface = tester.widget<Container>(
+        find.byKey(const ValueKey<String>('cartela-surface-2')),
+      );
+      return (surface.decoration! as BoxDecoration).color!;
+    }
+
+    final Color lightSurface = surfaceColor();
+    expect(lightSurface, AppTheme.paperLight);
+
+    await controller.setThemeModeCode('dark');
+    await tester.pumpAndSettle();
+
+    final Color darkSurface = surfaceColor();
+    expect(darkSurface, AppTheme.paperDark);
+    expect(darkSurface, isNot(lightSurface));
+    expect(darkSurface.computeLuminance(), lessThan(0.1));
+    expect(
+      AppTheme.paperCell(Brightness.dark),
+      isNot(AppTheme.paperCell(Brightness.light)),
+    );
+    expect(
+      AppTheme.paperInk(Brightness.dark),
+      isNot(AppTheme.paperInk(Brightness.light)),
+    );
+
+    final Text header = tester.widget<Text>(
+      find.byKey(const ValueKey<String>('cartela-header-2')),
+    );
+    expect(header.style?.color, AppTheme.paperInkDark);
+  });
+
   testWidgets('more sheet groups actions and shows current preferences', (
     WidgetTester tester,
   ) async {
-    final BingoController controller = buildController();
+    final BingoController controller = await buildController();
     await controller.loadState();
 
     await tester.pumpWidget(HaregBingoApp(controller: controller));
@@ -498,12 +584,15 @@ void main() {
     expect(find.text('Add bingo card(s)'), findsOneWidget);
     expect(find.text('Sort cartelas'), findsOneWidget);
     expect(find.text('Closest to Game'), findsOneWidget);
+    expect(find.text('ABOUT'), findsOneWidget);
+    expect(find.text('Developed by CHURA LABS'), findsOneWidget);
+    expect(find.text('Long-press a cartela to remove it.'), findsNothing);
   });
 
   testWidgets('delete button on a cartela opens the remove confirmation', (
     WidgetTester tester,
   ) async {
-    final BingoController controller = buildController();
+    final BingoController controller = await buildController();
     await controller.loadState();
     await controller.addCartelas(<int>[20000]);
 
@@ -521,7 +610,7 @@ void main() {
   testWidgets('near-win header badge is removed while card shows distance', (
     WidgetTester tester,
   ) async {
-    final BingoController controller = buildController();
+    final BingoController controller = await buildController();
     await controller.loadState();
     await controller.setGameMode(0); // Horizontal - Any
     await controller.addCartelas(<int>[20000]);
@@ -558,7 +647,7 @@ void main() {
         ),
       );
 
-      final BingoController controller = buildController();
+      final BingoController controller = await buildController();
       await controller.loadState();
       await controller.setGameMode(0); // Horizontal - Any
       await controller.addCartelas(<int>[20000]);

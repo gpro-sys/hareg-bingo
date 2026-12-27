@@ -112,6 +112,12 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
+  /// No description provided for @dismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get dismiss;
+
   /// No description provided for @apply.
   ///
   /// In en, this message translates to:
@@ -225,24 +231,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language'**
   String get languageTitle;
-
-  /// No description provided for @languageEnglish.
-  ///
-  /// In en, this message translates to:
-  /// **'English'**
-  String get languageEnglish;
-
-  /// No description provided for @languageTigrinya.
-  ///
-  /// In en, this message translates to:
-  /// **'Tigrinya'**
-  String get languageTigrinya;
-
-  /// No description provided for @languageAmharic.
-  ///
-  /// In en, this message translates to:
-  /// **'Amharic'**
-  String get languageAmharic;
 
   /// No description provided for @tooltipSortingMode.
   ///
@@ -358,11 +346,17 @@ abstract class AppLocalizations {
   /// **'Danger zone'**
   String get sectionDanger;
 
-  /// No description provided for @longPressRemoveHint.
+  /// No description provided for @sectionAbout.
   ///
   /// In en, this message translates to:
-  /// **'Long-press a cartela to remove it.'**
-  String get longPressRemoveHint;
+  /// **'About'**
+  String get sectionAbout;
+
+  /// No description provided for @developedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Developed by CHURA LABS'**
+  String get developedBy;
 
   /// No description provided for @menuSort.
   ///
@@ -586,41 +580,17 @@ abstract class AppLocalizations {
   /// **'Add bingo cards first'**
   String get addCardsFirst;
 
-  /// No description provided for @addCardTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Add Bingo Card(s)'**
-  String get addCardTitle;
-
   /// No description provided for @addCardHint.
   ///
   /// In en, this message translates to:
   /// **'e.g. 12 or 40-68'**
   String get addCardHint;
 
-  /// No description provided for @addCardLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Cartela number(s)'**
-  String get addCardLabel;
-
   /// No description provided for @addCardError.
   ///
   /// In en, this message translates to:
   /// **'Enter valid cartela numbers or ranges (1–20000)'**
   String get addCardError;
-
-  /// No description provided for @addCardHelp.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a cartela number or range, then tap Add. Tap Finish when done.'**
-  String get addCardHelp;
-
-  /// No description provided for @finish.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish'**
-  String get finish;
 
   /// No description provided for @cartelaRowLabel.
   ///

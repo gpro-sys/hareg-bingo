@@ -20,21 +20,25 @@ void main() {
     await CardStorage.setup();
   });
 
-  test('language choice defaults to English, persists, and restores', () async {
-    final BingoController controller = _emptyController();
-    await controller.loadState();
-    expect(controller.languageCode, 'en');
+  test(
+    'language choice defaults to Tigrinya, persists, and restores',
+    () async {
+      final BingoController controller = _emptyController();
+      await controller.loadState();
+      expect(controller.languageCode, 'ti');
+      expect(CardStorage.loadLanguageCode(), 'ti');
 
-    await controller.setLanguageCode('am');
-    expect(controller.languageCode, 'am');
-    expect(CardStorage.loadLanguageCode(), 'am');
+      await controller.setLanguageCode('en');
+      expect(controller.languageCode, 'en');
+      expect(CardStorage.loadLanguageCode(), 'en');
 
-    final BingoController restored = _emptyController();
-    await restored.loadState();
-    expect(restored.languageCode, 'am');
-  });
+      final BingoController restored = _emptyController();
+      await restored.loadState();
+      expect(restored.languageCode, 'en');
+    },
+  );
 
-  test('unknown persisted language falls back to English', () async {
+  test('unknown persisted language falls back to Tigrinya', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       CardStorage.kLanguageCode: 'xx',
     });
@@ -42,7 +46,27 @@ void main() {
 
     final BingoController controller = _emptyController();
     await controller.loadState();
-    expect(controller.languageCode, 'en');
+    expect(controller.languageCode, 'ti');
+  });
+
+  test('language names stay untranslated across all locales', () async {
+    const Map<String, String> expected = <String, String>{
+      'en': 'English',
+      'ti': 'ትግርኛ',
+      'am': 'አማርኛ',
+    };
+    expected.forEach((String code, String name) {
+      expect(languageName(code), name);
+    });
+    for (final String localeCode in appLanguageCodes) {
+      final AppLocalizations l10n = await AppLocalizations.delegate.load(
+        Locale(localeCode),
+      );
+      expect(l10n, isNotNull);
+      expect(languageName('en'), 'English');
+      expect(languageName('ti'), 'ትግርኛ');
+      expect(languageName('am'), 'አማርኛ');
+    }
   });
 
   test('every win mode has a localized label and description', () async {
@@ -167,13 +191,14 @@ void main() {
     await tester.pumpWidget(HaregBingoApp(controller: controller));
     await tester.pumpAndSettle();
 
-    expect(find.text('Select Your Cartelas'), findsOneWidget);
-
-    await controller.setLanguageCode('ti');
-    await tester.pumpAndSettle();
+    // Tigrinya is the default UI language.
     expect(find.text('ካርቴላታትካ ኣመዝግብ'), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('letter-mark-B')), findsOneWidget);
-    expect(find.text('Select Your Cartelas'), findsNothing);
+
+    await controller.setLanguageCode('en');
+    await tester.pumpAndSettle();
+    expect(find.text('Select Your Cartelas'), findsOneWidget);
+    expect(find.text('ካርቴላታትካ ኣመዝግብ'), findsNothing);
 
     await controller.setLanguageCode('am');
     await tester.pumpAndSettle();
@@ -181,7 +206,7 @@ void main() {
     expect(find.text('የቢንጎ ካርቴላ(ዎች) አክል'), findsOneWidget);
   });
 
-  testWidgets('language menu switches the UI and persists the choice', (
+  testWidgets('language menu switches the UI and keeps native language names', (
     WidgetTester tester,
   ) async {
     final BingoController controller = _emptyController();
@@ -190,14 +215,33 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.more_vert_rounded));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Language'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Tigrinya'));
+    await tester.tap(find.text('ቋንቋ'));
     await tester.pumpAndSettle();
 
-    expect(controller.languageCode, 'ti');
-    expect(CardStorage.loadLanguageCode(), 'ti');
-    expect(find.text('ካርቴላታትካ ኣመዝግብ'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('ትግርኛ'), findsWidgets);
+    expect(find.text('አማርኛ'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('language-option-en')));
+    await tester.pumpAndSettle();
+    expect(controller.languageCode, 'en');
+    expect(CardStorage.loadLanguageCode(), 'en');
+    expect(find.text('Select Your Cartelas'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.pumpAndSettle();
+    expect(find.text('English'), findsOneWidget);
+    await tester.tap(find.text('Language'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('ትግርኛ'), findsOneWidget);
+    expect(find.text('አማርኛ'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey<String>('language-option-am')));
+    await tester.pumpAndSettle();
+    expect(controller.languageCode, 'am');
+    expect(find.text('ካርቴላዎችዎን ይምረጡ'), findsOneWidget);
   });
 
   test('appearance defaults to system, persists, and restores', () async {
@@ -230,6 +274,7 @@ void main() {
     WidgetTester tester,
   ) async {
     final BingoController controller = _emptyController();
+    await controller.setLanguageCode('en');
     await tester.pumpWidget(HaregBingoApp(controller: controller));
     await tester.pumpAndSettle();
 
@@ -260,7 +305,7 @@ void main() {
 
     expect(tester.takeException(), isNull);
     final BuildContext context = tester.element(find.text('ካርቴላታትካ ኣመዝግብ'));
-    expect(AppLocalizations.of(context).languageTigrinya, 'ትግርኛ');
+    expect(AppLocalizations.of(context).languageTitle, 'ቋንቋ');
     expect(MaterialLocalizations.of(context), isNotNull);
   });
 }
