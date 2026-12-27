@@ -86,7 +86,7 @@
   "celebrationTapHint": "ለመቀጠል ይንኩ",
 
   "addedCount": "{count, plural, =1{1 ካርቴላ ተጨምሯል} other{{count} ካርቴላዎች ተጨምረዋል}}",
-  "alreadyActive": "{count, plural, =1{1 አስቀድሞ ንቁ ነው} other{{count} አስቀድመው ንቁ ናቸው}}",
+  "alreadyActive": "አስቀድመው ንቁ የሆኑ ካርቴላዎች፡ {numbers}",
   "missingCartela": "ያልተገኘ #{cartelaNo}",
   "removedCartela": "ካርቴላ #{cartelaNo} ተወግዷል",
   "noCardsToDelete": "የሚሰረዙ ካርዶች የሉም",

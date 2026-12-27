@@ -131,10 +131,10 @@
       "count": { "type": "int" }
     }
   },
-  "alreadyActive": "{count, plural, =1{1 already active} other{{count} already active}}",
+  "alreadyActive": "Already active: {numbers}",
   "@alreadyActive": {
     "placeholders": {
-      "count": { "type": "int" }
+      "numbers": { "type": "String" }
     }
   },
   "missingCartela": "missing #{cartelaNo}",

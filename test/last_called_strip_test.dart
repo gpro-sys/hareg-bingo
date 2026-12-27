@@ -47,11 +47,11 @@ void main() {
 
     expect(
       tester.getSize(find.byKey(const ValueKey<String>('last-called-strip'))),
-      const Size(92, 40),
+      const Size(83, 36),
     );
-    expect(_ballWidth(tester, 42), 36);
-    expect(_ballWidth(tester, 17), 28);
-    expect(_ballWidth(tester, 63), 22);
+    expect(_ballWidth(tester, 42), 32);
+    expect(_ballWidth(tester, 17), 25);
+    expect(_ballWidth(tester, 63), 20);
 
     final double newestX = tester
         .getTopLeft(find.byKey(const ValueKey<String>('last-called-ball-42')))
@@ -74,11 +74,11 @@ void main() {
 
       expect(
         tester.getSize(find.byKey(const ValueKey<String>('last-called-strip'))),
-        const Size(76, 34),
+        const Size(69, 32),
       );
-      expect(_ballWidth(tester, 42), 30);
-      expect(_ballWidth(tester, 17), 24);
-      expect(_ballWidth(tester, 63), 18);
+      expect(_ballWidth(tester, 42), 27);
+      expect(_ballWidth(tester, 17), 22);
+      expect(_ballWidth(tester, 63), 16);
     },
   );
 
@@ -94,16 +94,16 @@ void main() {
     final double newest = _ballWidth(tester, 27);
     final double middle = _ballWidth(tester, 42);
     final double oldest = _ballWidth(tester, 17);
-    expect(newest, inExclusiveRange(19.8, 36));
+    expect(newest, inExclusiveRange(17.6, 32));
     expect(newest, greaterThan(middle));
     expect(middle, greaterThan(oldest));
     expect(find.byKey(const ValueKey<String>('last-called-ball-63')), findsOne);
 
     await tester.pumpAndSettle();
 
-    expect(_ballWidth(tester, 27), 36);
-    expect(_ballWidth(tester, 42), 28);
-    expect(_ballWidth(tester, 17), 22);
+    expect(_ballWidth(tester, 27), 32);
+    expect(_ballWidth(tester, 42), 25);
+    expect(_ballWidth(tester, 17), 20);
     expect(
       find.byKey(const ValueKey<String>('last-called-ball-63')),
       findsNothing,
@@ -123,8 +123,8 @@ void main() {
       find.byKey(const ValueKey<String>('last-called-ball-17')),
       findsNothing,
     );
-    expect(_ballWidth(tester, 42), 36);
-    expect(_ballWidth(tester, 63), 28);
+    expect(_ballWidth(tester, 42), 32);
+    expect(_ballWidth(tester, 63), 25);
   });
 
   testWidgets('reduce motion jumps straight to final positions', (
@@ -136,9 +136,9 @@ void main() {
     await tester.pumpWidget(_harness(<int>[27, 42, 17], reduceMotion: true));
     await tester.pump();
 
-    expect(_ballWidth(tester, 27), 36);
-    expect(_ballWidth(tester, 42), 28);
-    expect(_ballWidth(tester, 17), 22);
+    expect(_ballWidth(tester, 27), 32);
+    expect(_ballWidth(tester, 42), 25);
+    expect(_ballWidth(tester, 17), 20);
     expect(
       find.byKey(const ValueKey<String>('last-called-ball-63')),
       findsNothing,

@@ -218,19 +218,19 @@ void main() {
       tester
           .getSize(find.byKey(const ValueKey<String>('last-called-ball-46')))
           .width,
-      36,
+      32,
     );
     expect(
       tester
           .getSize(find.byKey(const ValueKey<String>('last-called-ball-31')))
           .width,
-      28,
+      25,
     );
     expect(
       tester
           .getSize(find.byKey(const ValueKey<String>('last-called-ball-16')))
           .width,
-      22,
+      20,
     );
 
     // Unmarking 46 promotes 31 to the large leading slot.
@@ -245,7 +245,7 @@ void main() {
       tester
           .getSize(find.byKey(const ValueKey<String>('last-called-ball-31')))
           .width,
-      36,
+      32,
     );
   });
 

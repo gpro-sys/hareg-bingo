@@ -253,14 +253,8 @@ class AppLocalizationsTi extends AppLocalizations {
   }
 
   @override
-  String alreadyActive(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count ቀዲሞም ዝተመዝገቡ ካርቴላ እዮም',
-      one: '1 ቀዲሙ ዝተመዝገበ ካርቴላ እዩ',
-    );
-    return '$_temp0';
+  String alreadyActive(String numbers) {
+    return 'ቀዲሞም ዝተመዝገቡ ካርቴላታት፡ $numbers';
   }
 
   @override
@@ -280,7 +274,7 @@ class AppLocalizationsTi extends AppLocalizations {
   String get allCardsDeleted => 'ኩሎም ካርዳት ተሰሪዞም';
 
   @override
-  String get newRoundReset => 'ሓድሽ ዙር — ምልክታት ተመሊሶም';
+  String get newRoundReset => 'ሓድሽ ዙር — ምልክታት ጠፊኦ';
 
   @override
   String bingoAnnounce(int cartelaNo, String kind) {
@@ -310,7 +304,7 @@ class AppLocalizationsTi extends AppLocalizations {
   String get addCardHint => 'ኣብነት 12 ወይ 40-68';
 
   @override
-  String get addCardError => 'ቅኑዕ ቁፅርታት ወይ ገደባት ካርቴላ (1–20000) ኣእቱ';
+  String get addCardError => 'ትኽክለኛ ቁፅርታት ወይ ገደባት ካርቴላ (1–20000) ኣእቱ';
 
   @override
   String cartelaRowLabel(int index) {
@@ -384,7 +378,7 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String cartelaHeader(String cartelaNo) {
-    return 'ካርቴላ $cartelaNo';
+    return 'ካርቴላ #$cartelaNo';
   }
 
   @override

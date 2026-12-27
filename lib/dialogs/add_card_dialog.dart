@@ -210,11 +210,15 @@ class _AddCardDialogState extends State<AddCardDialog> {
       return;
     }
 
+    final String? duplicateMessage =
+        result.alreadyActiveCartelaNumbers.isNotEmpty
+        ? l10n.alreadyActive(result.alreadyActiveCartelaNumbers.join(', '))
+        : null;
     if (result.addedCartelaNumbers.isNotEmpty) {
       setState(() {
         _added.addAll(result.addedCartelaNumbers);
         _isAdding = false;
-        _inputError = null;
+        _inputError = duplicateMessage;
       });
       _inputController.clear();
       _focusNode.requestFocus();
@@ -223,9 +227,7 @@ class _AddCardDialogState extends State<AddCardDialog> {
 
     final String? message = result.firstInvalidCartela != null
         ? l10n.missingCartela(result.firstInvalidCartela!)
-        : result.alreadyActiveCount > 0
-        ? l10n.alreadyActive(result.alreadyActiveCount)
-        : null;
+        : duplicateMessage;
     setState(() {
       _isAdding = false;
       _inputError = message ?? l10n.addCardError;

@@ -253,14 +253,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String alreadyActive(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count already active',
-      one: '1 already active',
-    );
-    return '$_temp0';
+  String alreadyActive(String numbers) {
+    return 'Already active: $numbers';
   }
 
   @override

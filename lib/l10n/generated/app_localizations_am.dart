@@ -253,14 +253,8 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String alreadyActive(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count አስቀድመው ንቁ ናቸው',
-      one: '1 አስቀድሞ ንቁ ነው',
-    );
-    return '$_temp0';
+  String alreadyActive(String numbers) {
+    return 'አስቀድመው ንቁ የሆኑ ካርቴላዎች፡ $numbers';
   }
 
   @override

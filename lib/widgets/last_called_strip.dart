@@ -19,10 +19,10 @@ const Interval _travelInterval = Interval(
 const Interval _pulseInterval = Interval(0.08, 0.9, curve: Curves.easeOutCubic);
 
 List<double> _sizesFor(bool compact) =>
-    compact ? const <double>[30, 24, 18] : const <double>[36, 28, 22];
+    compact ? const <double>[27, 22, 16] : const <double>[32, 25, 20];
 
 double _gapFor(bool compact) => compact ? 2 : 3;
-double _heightFor(bool compact) => compact ? 34 : 40;
+double _heightFor(bool compact) => compact ? 32 : 36;
 
 double _widthFor(bool compact) {
   final List<double> sizes = _sizesFor(compact);

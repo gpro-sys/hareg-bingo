@@ -27,6 +27,7 @@ class AddCardsResult {
     required this.alreadyActiveCount,
     this.firstInvalidCartela,
     this.addedCartelaNumbers = const <int>[],
+    this.alreadyActiveCartelaNumbers = const <int>[],
   });
 
   final int addedCount;
@@ -35,6 +36,9 @@ class AddCardsResult {
 
   /// Cartela numbers that were actually added by this operation.
   final List<int> addedCartelaNumbers;
+
+  /// Cartela numbers that were already active before this operation.
+  final List<int> alreadyActiveCartelaNumbers;
 }
 
 /// Newly announced win for a single card.
@@ -72,7 +76,7 @@ class BingoController extends ChangeNotifier {
 
   /// Colour candidates offered by the Marking Color sheet.
   static const List<int> markingColorValues = <int>[
-    0xFFE53935,
+    0xFFFF9800,
     0xFFD81B60,
     0xFFF9A825,
     0xFF43A047,
@@ -320,10 +324,12 @@ class BingoController extends ChangeNotifier {
     int alreadyActiveCount = 0;
     int? firstInvalid;
     final List<int> addedCartelaNumbers = <int>[];
+    final List<int> alreadyActiveCartelaNumbers = <int>[];
 
     for (final int cartelaNo in cartelaNumbers) {
       if (existing.contains(cartelaNo)) {
         alreadyActiveCount++;
+        alreadyActiveCartelaNumbers.add(cartelaNo);
         continue;
       }
       final BingoCard? candidate = library[cartelaNo];
@@ -350,6 +356,9 @@ class BingoController extends ChangeNotifier {
       alreadyActiveCount: alreadyActiveCount,
       firstInvalidCartela: firstInvalid,
       addedCartelaNumbers: List<int>.unmodifiable(addedCartelaNumbers),
+      alreadyActiveCartelaNumbers: List<int>.unmodifiable(
+        alreadyActiveCartelaNumbers,
+      ),
     );
   }
 

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hareg_bingo/controllers/bingo_controller.dart';
 import 'package:hareg_bingo/logic/game_engine.dart';
@@ -127,6 +128,7 @@ void main() {
         await controller.loadState();
         expect(controller.selectedModeIndex, CardStorage.noGameModeIndex);
         expect(controller.selectedMode, isNull);
+        expect(controller.markingColor, const Color(0xFFFF9800));
 
         final AddCardsResult first = await controller.addCartelas(<int>[1, 2]);
         expect(first.addedCount, 2);
@@ -137,6 +139,7 @@ void main() {
         ]);
         expect(second.addedCount, 1);
         expect(second.alreadyActiveCount, 1);
+        expect(second.alreadyActiveCartelaNumbers, <int>[2]);
         expect(second.firstInvalidCartela, 9999);
       },
     );

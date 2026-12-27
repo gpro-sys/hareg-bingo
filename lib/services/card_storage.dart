@@ -67,8 +67,8 @@ class CardStorage {
   /// Default card-number font size used when nothing was saved.
   static const double defaultCardNumberFontSize = 18.0;
 
-  /// Default marking colour (material red).
-  static const int defaultMarkingColorValue = 0xFFE53935;
+  /// Default marking colour (material orange).
+  static const int defaultMarkingColorValue = 0xFFFF9800;
 
   /// Marker,-1 for the game-type selector meaning `No game`.
   static const int noGameModeIndex = -1;

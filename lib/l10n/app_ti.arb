@@ -85,7 +85,7 @@
   "celebrationTapHint": "ንምቕፃል ተንክፍ",
 
   "addedCount": "{count, plural, =1{1 ካርቴላ ተወሲኹ} other{{count} ካርቴላታት ተወሲኾም}}",
-  "alreadyActive": "{count, plural, =1{1 ቀዲሙ ዝተመዝገበ ካርቴላ እዩ} other{{count} ቀዲሞም ዝተመዝገቡ ካርቴላ እዮም}}",
+  "alreadyActive": "ቀዲሞም ዝተመዝገቡ ካርቴላታት፡ {numbers}",
   "missingCartela": "ዝጎደለ #{cartelaNo}",
   "removedCartela": "ካርቴላ #{cartelaNo} ተወጊዱ",
   "noCardsToDelete": "ዝስረዙ ካርዳት የለዉን",
@@ -97,6 +97,7 @@
   "unlockedQr": "ተኸፊቱ! QR ባህሪ ተኸፊቱ።",
   "addCardsFirst": "መጀመርታ ካርቴላታት ቢንጎ ወስኽ",
 
+  "addCardTitle": "ካርቴላ(ታት) ቢንጎ ወስኽ",
   "addCardHint": "ኣብነት 12 ወይ 40-68",
   "addCardError": "ትኽክለኛ ቁፅርታት ወይ ገደባት ካርቴላ (1–20000) ኣእቱ",
   "cartelaRowLabel": "ካርቴላ {index}",

@@ -48,7 +48,7 @@ AddCartelasCallback _recordingAdd(List<List<int>> calls, {Set<int>? active}) {
   return (List<int> cartelaNumbers) async {
     calls.add(List<int>.from(cartelaNumbers));
     final List<int> added = <int>[];
-    int alreadyActive = 0;
+    final List<int> alreadyActive = <int>[];
     int? firstInvalid;
     for (final int value in cartelaNumbers) {
       if (value <= 0 || value > 20000) {
@@ -56,16 +56,17 @@ AddCartelasCallback _recordingAdd(List<List<int>> calls, {Set<int>? active}) {
         continue;
       }
       if (!activeCartelas.add(value)) {
-        alreadyActive++;
+        alreadyActive.add(value);
         continue;
       }
       added.add(value);
     }
     return AddCardsResult(
       addedCount: added.length,
-      alreadyActiveCount: alreadyActive,
+      alreadyActiveCount: alreadyActive.length,
       firstInvalidCartela: firstInvalid,
       addedCartelaNumbers: List<int>.unmodifiable(added),
+      alreadyActiveCartelaNumbers: List<int>.unmodifiable(alreadyActive),
     );
   };
 }
@@ -202,21 +203,23 @@ void main() {
     expect(find.byType(AddCardDialog), findsNothing);
   });
 
-  testWidgets('adding an already-active cartela reports it inline', (
+  testWidgets('adding already-active cartelas lists the duplicates inline', (
     WidgetTester tester,
   ) async {
     final List<List<int>> calls = <List<int>>[];
     await _openDialog(tester, _recordingAdd(calls));
 
     await _addEntry(tester, '12');
-    await _addEntry(tester, '12');
+    await _addEntry(tester, '15');
+    await _addEntry(tester, '12, 15');
 
     expect(calls, <List<int>>[
       <int>[12],
-      <int>[12],
+      <int>[15],
+      <int>[12, 15],
     ]);
-    expect(find.text('1 already active'), findsOneWidget);
-    expect(tester.widget<Text>(_listValues()).data, '12');
+    expect(find.text('Already active: 12, 15'), findsOneWidget);
+    expect(tester.widget<Text>(_listValues()).data, '12, 15');
     expect(find.byType(AddCardDialog), findsOneWidget);
   });
 

@@ -517,8 +517,8 @@ abstract class AppLocalizations {
   /// No description provided for @alreadyActive.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 already active} other{{count} already active}}'**
-  String alreadyActive(int count);
+  /// **'Already active: {numbers}'**
+  String alreadyActive(String numbers);
 
   /// No description provided for @missingCartela.
   ///
