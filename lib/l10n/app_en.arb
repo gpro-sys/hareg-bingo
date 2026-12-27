@@ -175,6 +175,7 @@
   "unlockedQr": "Unlocked! QR feature enabled.",
   "addCardsFirst": "Add bingo cards first",
 
+  "addCardTitle": "Add Bingo Card(s)",
   "addCardHint": "e.g. 12 or 40-68",
   "addCardError": "Enter valid cartela numbers or ranges (1–20000)",
   "cartelaRowLabel": "Cartela {index}",
@@ -225,7 +226,7 @@
   },
   "qrHelp": "Scanning decodes the asset-layout JSON of this card (id, cartela_no, bingo_numbers).",
 
-  "cartelaHeader": "Cartela #{cartelaNo}",
+  "cartelaHeader": "Cartela {cartelaNo}",
   "@cartelaHeader": {
     "placeholders": {
       "cartelaNo": { "type": "String" }

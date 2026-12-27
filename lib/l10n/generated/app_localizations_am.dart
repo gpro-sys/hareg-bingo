@@ -304,6 +304,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get addCardsFirst => 'መጀመሪያ የቢንጎ ካርዶችን ያክሉ';
 
   @override
+  String get addCardTitle => 'የቢንጎ ካርቴላ(ዎች) አክል';
+
+  @override
   String get addCardHint => 'ለምሳሌ 12 ወይም 40-68';
 
   @override
@@ -381,7 +384,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String cartelaHeader(String cartelaNo) {
-    return 'ካርቴላ #$cartelaNo';
+    return 'ካርቴላ $cartelaNo';
   }
 
   @override

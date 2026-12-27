@@ -98,6 +98,7 @@
   "unlockedQr": "ተከፍቷል! የQR ባህሪ ነቅቷል።",
   "addCardsFirst": "መጀመሪያ የቢንጎ ካርዶችን ያክሉ",
 
+  "addCardTitle": "የቢንጎ ካርቴላ(ዎች) አክል",
   "addCardHint": "ለምሳሌ 12 ወይም 40-68",
   "addCardError": "ትክክለኛ የካርቴላ ቁጥሮች ወይም ክልሎች (1–20000) ያስገቡ",
   "cartelaRowLabel": "ካርቴላ {index}",
@@ -133,7 +134,7 @@
   "cartelaNoLabel": "ካርቴላ ቁጥር {cartelaNo}",
   "qrHelp": "መቃኘት የዚህን ካርድ የአሴት-አቀማመጥ JSON (id, cartela_no, bingo_numbers) ይፈታል።",
 
-  "cartelaHeader": "ካርቴላ #{cartelaNo}",
+  "cartelaHeader": "ካርቴላ {cartelaNo}",
   "freeCell": "ነፃ",
   "bingo": "BINGO",
   "removeCartelaTooltip": "ካርቴላ {cartelaNo} አስወግድ",

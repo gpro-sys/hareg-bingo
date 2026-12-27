@@ -66,6 +66,7 @@ class BingoController extends ChangeNotifier {
     : _libraryLoader = libraryLoader ?? CardLibraryLoader.loadPregenerated;
 
   static const int maxRecentBalls = 12;
+  static const int maxLastCalledNumbers = 3;
   static const double minCardFontSize = 12.0;
   static const double maxCardFontSize = 36.0;
 
@@ -99,6 +100,9 @@ class BingoController extends ChangeNotifier {
   /// Cards whose current win was already announced.
   final Set<int> _announcedWinCartelas = <int>{};
 
+  /// Most recently marked numbers, newest first (at most three).
+  final List<int> _lastCalledNumbers = <int>[];
+
   /// Serializes deferred mark writes so rapid taps persist in order.
   Future<void> _marksSaveChain = Future<void>.value();
 
@@ -127,6 +131,9 @@ class BingoController extends ChangeNotifier {
   String get languageCode => _languageCode;
   String get themeModeCode => _themeModeCode;
 
+  /// The last three numbers marked by the player, newest first.
+  List<int> get lastCalledNumbers => List<int>.unmodifiable(_lastCalledNumbers);
+
   int get winningCardsCount => _winningCells.length;
 
   bool get hasRoundProgress =>
@@ -150,6 +157,7 @@ class BingoController extends ChangeNotifier {
     final ({List<BingoCard> cards, int? firstBrokenCartela}) parsed =
         _parseSavedCards(CardStorage.loadActiveCardsRaw());
     final Map<int, Set<int>> savedMarks = CardStorage.loadCardMarks();
+    final List<int> savedLastCalled = CardStorage.loadLastCalledNumbers();
 
     int modeIndex = CardStorage.loadSelectedGameMode();
     if (modeIndex != CardStorage.noGameModeIndex &&
@@ -186,6 +194,14 @@ class BingoController extends ChangeNotifier {
       );
       cardMarks.add(BingoCard.freeCellIndex);
     }
+
+    _lastCalledNumbers
+      ..clear()
+      ..addAll(
+        savedLastCalled
+            .where(isNumberMarkedOnAnyCard)
+            .take(maxLastCalledNumbers),
+      );
 
     _selectedModeIndex = modeIndex;
     _cardNumberFontSize = fontSize;
@@ -262,12 +278,14 @@ class BingoController extends ChangeNotifier {
   Future<void> _saveSessionState() async {
     await CardStorage.saveActiveCards(_cards);
     await CardStorage.saveCardMarks(_marks);
+    await CardStorage.saveLastCalledNumbers(_lastCalledNumbers);
   }
 
   void _queueMarksSave() {
-    _marksSaveChain = _marksSaveChain
-        .catchError((Object _) {})
-        .then((_) => CardStorage.saveCardMarks(_marks));
+    _marksSaveChain = _marksSaveChain.catchError((Object _) {}).then((_) async {
+      await CardStorage.saveCardMarks(_marks);
+      await CardStorage.saveLastCalledNumbers(_lastCalledNumbers);
+    });
   }
 
   // ------------------------------- Cards ----------------------------------
@@ -341,6 +359,9 @@ class BingoController extends ChangeNotifier {
     _winningCells.remove(card.cartelaNo);
     _distanceCache.remove(card.cartelaNo);
     _announcedWinCartelas.remove(card.cartelaNo);
+    _lastCalledNumbers.removeWhere(
+      (int number) => !isNumberMarkedOnAnyCard(number),
+    );
     notifyListeners();
     await _saveSessionState();
   }
@@ -351,6 +372,7 @@ class BingoController extends ChangeNotifier {
     _winningCells.clear();
     _distanceCache.clear();
     _announcedWinCartelas.clear();
+    _lastCalledNumbers.clear();
     notifyListeners();
     await _saveSessionState();
   }
@@ -395,6 +417,19 @@ class BingoController extends ChangeNotifier {
       }
       if (touchedCard) {
         affected.add(card);
+      }
+    }
+
+    if (affected.isNotEmpty) {
+      _lastCalledNumbers.remove(value);
+      if (!unmarkAll) {
+        _lastCalledNumbers.insert(0, value);
+        if (_lastCalledNumbers.length > maxLastCalledNumbers) {
+          _lastCalledNumbers.removeRange(
+            maxLastCalledNumbers,
+            _lastCalledNumbers.length,
+          );
+        }
       }
     }
 
@@ -545,6 +580,7 @@ class BingoController extends ChangeNotifier {
     }
     _winningCells.clear();
     _announcedWinCartelas.clear();
+    _lastCalledNumbers.clear();
     _recomputeAllWins(silent: true);
     // All cards return to equal marks; re-apply so any active mark sort resets.
     _applyCombinedSort();

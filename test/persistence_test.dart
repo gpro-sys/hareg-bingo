@@ -132,6 +132,7 @@ void main() {
       SharedPreferences.setMockInitialValues(<String, Object>{
         CardStorage.kActiveCards: '{not-valid-json',
         CardStorage.kCardMarks: '{"bad": [1], "5": [0, 12, 99, -1], "0": [2]}',
+        CardStorage.kLastCalledNumbers: '{"bad": 1}',
       });
       await CardStorage.setup();
 
@@ -139,6 +140,21 @@ void main() {
       expect(CardStorage.loadCardMarks(), <int, Set<int>>{
         5: <int>{0, 12},
       });
+      expect(CardStorage.loadLastCalledNumbers(), isEmpty);
+    });
+
+    test('last called numbers round trip and ignore invalid values', () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        CardStorage.kLastCalledNumbers: '[42, 42, 0, 76, "x", 17]',
+      });
+      await CardStorage.setup();
+      expect(CardStorage.loadLastCalledNumbers(), <int>[42, 17]);
+
+      await CardStorage.saveLastCalledNumbers(<int>[63, 42, 17]);
+      expect(CardStorage.loadLastCalledNumbers(), <int>[63, 42, 17]);
+
+      await CardStorage.saveLastCalledNumbers(<int>[]);
+      expect(CardStorage.loadLastCalledNumbers(), isEmpty);
     });
   });
 

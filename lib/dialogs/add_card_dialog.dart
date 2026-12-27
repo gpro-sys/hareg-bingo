@@ -335,6 +335,16 @@ class _AddCardDialogState extends State<AddCardDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  l10n.addCardTitle,
+                  key: const ValueKey<String>('cartela-dialog-title'),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
               TextField(
                 key: const ValueKey<String>('cartela-input'),
                 controller: _inputController,

@@ -257,8 +257,8 @@ class AppLocalizationsTi extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count ድሮ ንጡፋት እዮም',
-      one: '1 ድሮ ንጡፍ እዩ',
+      other: '$count ቀዲሞም ዝተመዝገቡ ካርቴላ እዮም',
+      one: '1 ቀዲሙ ዝተመዝገበ ካርቴላ እዩ',
     );
     return '$_temp0';
   }
@@ -302,6 +302,9 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get addCardsFirst => 'መጀመርታ ካርቴላታት ቢንጎ ወስኽ';
+
+  @override
+  String get addCardTitle => 'ካርቴላ(ታት) ቢንጎ ወስኽ';
 
   @override
   String get addCardHint => 'ኣብነት 12 ወይ 40-68';
@@ -381,7 +384,7 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String cartelaHeader(String cartelaNo) {
-    return 'ካርቴላ #$cartelaNo';
+    return 'ካርቴላ $cartelaNo';
   }
 
   @override

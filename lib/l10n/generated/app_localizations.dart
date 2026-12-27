@@ -580,6 +580,12 @@ abstract class AppLocalizations {
   /// **'Add bingo cards first'**
   String get addCardsFirst;
 
+  /// No description provided for @addCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Bingo Card(s)'**
+  String get addCardTitle;
+
   /// No description provided for @addCardHint.
   ///
   /// In en, this message translates to:
@@ -709,7 +715,7 @@ abstract class AppLocalizations {
   /// No description provided for @cartelaHeader.
   ///
   /// In en, this message translates to:
-  /// **'Cartela #{cartelaNo}'**
+  /// **'Cartela {cartelaNo}'**
   String cartelaHeader(String cartelaNo);
 
   /// No description provided for @freeCell.

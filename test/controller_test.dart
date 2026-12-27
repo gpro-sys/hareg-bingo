@@ -163,7 +163,74 @@ void main() {
       expect(controller.markedCount(library[0]), 0);
       expect(controller.winningCardsCount, 0);
       expect(controller.hasRoundProgress, isFalse);
+      expect(controller.lastCalledNumbers, isEmpty);
     });
+
+    test(
+      'lastCalledNumbers keeps the three most recently marked values',
+      () async {
+        final BingoController controller = BingoController(
+          libraryLoader: () async => library,
+        );
+        await controller.loadState();
+        await controller.addCartelas(<int>[1, 2]);
+
+        controller.toggleNumberAcrossAllCards(7);
+        controller.toggleNumberAcrossAllCards(16);
+        controller.toggleNumberAcrossAllCards(31);
+        expect(controller.lastCalledNumbers, <int>[31, 16, 7]);
+
+        controller.toggleNumberAcrossAllCards(46);
+        expect(controller.lastCalledNumbers, <int>[46, 31, 16]);
+
+        // Unmarking removes the value; remarking moves it to the front.
+        controller.toggleNumberAcrossAllCards(31);
+        expect(controller.lastCalledNumbers, <int>[46, 16]);
+        controller.toggleNumberAcrossAllCards(31);
+        expect(controller.lastCalledNumbers, <int>[31, 46, 16]);
+      },
+    );
+
+    test(
+      'deleting a card drops last-called numbers no longer marked anywhere',
+      () async {
+        final BingoController controller = BingoController(
+          libraryLoader: () async => library,
+        );
+        await controller.loadState();
+        await controller.addCartelas(<int>[1, 2]);
+
+        controller.toggleNumberAcrossAllCards(12); // only on card 2
+        controller.toggleNumberAcrossAllCards(7); // on both cards
+        controller.toggleNumberAcrossAllCards(16); // on both cards
+        expect(controller.lastCalledNumbers, <int>[16, 7, 12]);
+
+        await controller.deleteCard(library[1]);
+        expect(controller.lastCalledNumbers, <int>[16, 7]);
+
+        await controller.deleteAllCards();
+        expect(controller.lastCalledNumbers, isEmpty);
+      },
+    );
+
+    test(
+      'lastCalledNumbers restores only values still marked and caps at three',
+      () async {
+        SharedPreferences.setMockInitialValues(<String, Object>{
+          CardStorage.kCardMarks: '{"1":[12,1,2,3,4]}',
+          CardStorage.kLastCalledNumbers: '[99, 61, 61, 31, 16, 4]',
+        });
+        await CardStorage.setup();
+        await CardStorage.saveActiveCards(<BingoCard>[library[0]]);
+
+        final BingoController restored = BingoController(
+          libraryLoader: () async => library,
+        );
+        await restored.loadState();
+
+        expect(restored.lastCalledNumbers, <int>[61, 31, 16]);
+      },
+    );
 
     test('selecting a new win pattern replaces the previous one', () async {
       final BingoController controller = BingoController(

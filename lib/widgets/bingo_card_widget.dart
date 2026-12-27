@@ -176,7 +176,7 @@ class BingoCardWidget extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(
                   compact
-                      ? '#${card.cartelaNo}'
+                      ? '${card.cartelaNo}'
                       : l10n.cartelaHeader('${card.cartelaNo}'),
                   key: ValueKey<String>('cartela-header-${card.cartelaNo}'),
                   maxLines: 1,
@@ -247,7 +247,7 @@ class BingoCardWidget extends StatelessWidget {
           if (onDelete != null)
             IconButton(
               tooltip: l10n.removeCartelaTooltip(card.cartelaNo),
-              icon: const Icon(Icons.close_rounded),
+              icon: const Icon(Icons.delete_outline_rounded),
               iconSize: 18,
               color: muted,
               padding: EdgeInsets.zero,

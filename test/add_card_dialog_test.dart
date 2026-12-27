@@ -91,6 +91,11 @@ void main() {
     final List<List<int>> calls = <List<int>>[];
     await _openDialog(tester, _recordingAdd(calls));
 
+    expect(
+      find.byKey(const ValueKey<String>('cartela-dialog-title')),
+      findsOneWidget,
+    );
+    expect(find.text('Add Bingo Card(s)'), findsOneWidget);
     expect(_inputField(), findsOneWidget);
     expect(_dismissButton(), findsOneWidget);
     expect(find.byType(AddCardDialog), findsOneWidget);
@@ -257,6 +262,7 @@ void main() {
       locale: const Locale('ti'),
     );
 
+    expect(find.text('ካርቴላ(ታት) ቢንጎ ወስኽ'), findsOneWidget);
     expect(find.text('ኣብነት 12 ወይ 40-68'), findsOneWidget);
     expect(find.text('ወስኽ'), findsOneWidget);
     expect(find.text('ሰርዝ'), findsOneWidget);

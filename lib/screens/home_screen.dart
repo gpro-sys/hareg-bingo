@@ -17,6 +17,7 @@ import '../services/card_storage.dart';
 import '../theme/app_theme.dart';
 import '../widgets/bingo_card_widget.dart';
 import '../widgets/bingo_celebration.dart';
+import '../widgets/last_called_strip.dart';
 import '../widgets/letter_mark_bar.dart';
 import '../widgets/number_pad_sheet.dart';
 import '../widgets/pattern_preview.dart';
@@ -674,7 +675,9 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (BuildContext context, _) {
         final AppLocalizations l10n = AppLocalizations.of(context);
         final List<BingoCard> cards = _controller.cards;
-        final bool wide = MediaQuery.sizeOf(context).width >= 620;
+        final Size viewport = MediaQuery.sizeOf(context);
+        final bool wide = viewport.width >= 620;
+        final bool compactHeader = viewport.width < 360;
         final ColorScheme scheme = Theme.of(context).colorScheme;
 
         return Scaffold(
@@ -699,6 +702,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       height: 1,
                     ),
                   ),
+                ),
+                const SizedBox(width: 6),
+                LastCalledStrip(
+                  numbers: _controller.lastCalledNumbers,
+                  compact: compactHeader,
                 ),
               ],
             ),

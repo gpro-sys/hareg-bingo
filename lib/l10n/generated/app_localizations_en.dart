@@ -304,6 +304,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addCardsFirst => 'Add bingo cards first';
 
   @override
+  String get addCardTitle => 'Add Bingo Card(s)';
+
+  @override
   String get addCardHint => 'e.g. 12 or 40-68';
 
   @override
@@ -381,7 +384,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cartelaHeader(String cartelaNo) {
-    return 'Cartela #$cartelaNo';
+    return 'Cartela $cartelaNo';
   }
 
   @override

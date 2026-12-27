@@ -53,6 +53,7 @@ class CardStorage {
 
   static const String kActiveCards = 'active_cards';
   static const String kCardMarks = 'card_marks';
+  static const String kLastCalledNumbers = 'last_called_numbers';
   static const String kSelectedGameMode = 'selected_game_mode';
   static const String kSelectedGameModes = 'selected_game_modes';
   static const String kCardNumberFontSize = 'card_number_font_size';
@@ -177,6 +178,37 @@ class CardStorage {
           '${entry.key}': entry.value.toList(growable: false),
       }),
     );
+  }
+
+  // --------------------------- Last called --------------------------------
+
+  /// Most recently marked numbers, newest first. Invalid entries are skipped.
+  static List<int> loadLastCalledNumbers() {
+    final Object? decoded = _tryDecodeJson(
+      _prefs.getString(kLastCalledNumbers),
+    );
+    if (decoded is! List<dynamic>) {
+      return const <int>[];
+    }
+    final List<int> values = <int>[];
+    for (final dynamic item in decoded) {
+      if (item is! num) {
+        continue;
+      }
+      final int value = item.toInt();
+      if (value >= 1 && value <= 75 && !values.contains(value)) {
+        values.add(value);
+      }
+    }
+    return values;
+  }
+
+  static Future<void> saveLastCalledNumbers(List<int> numbers) async {
+    if (numbers.isEmpty) {
+      await _prefs.remove(kLastCalledNumbers);
+      return;
+    }
+    await _prefs.setString(kLastCalledNumbers, jsonEncode(numbers));
   }
 
   // ------------------------------ Session ---------------------------------

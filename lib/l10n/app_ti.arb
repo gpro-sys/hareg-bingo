@@ -85,12 +85,12 @@
   "celebrationTapHint": "ንምቕፃል ተንክፍ",
 
   "addedCount": "{count, plural, =1{1 ካርቴላ ተወሲኹ} other{{count} ካርቴላታት ተወሲኾም}}",
-  "alreadyActive": "{count, plural, =1{1 ድሮ ንጡፍ እዩ} other{{count} ድሮ ንጡፋት እዮም}}",
+  "alreadyActive": "{count, plural, =1{1 ቀዲሙ ዝተመዝገበ ካርቴላ እዩ} other{{count} ቀዲሞም ዝተመዝገቡ ካርቴላ እዮም}}",
   "missingCartela": "ዝጎደለ #{cartelaNo}",
   "removedCartela": "ካርቴላ #{cartelaNo} ተወጊዱ",
   "noCardsToDelete": "ዝስረዙ ካርዳት የለዉን",
   "allCardsDeleted": "ኩሎም ካርዳት ተሰሪዞም",
-  "newRoundReset": "ሓድሽ ዙር — ምልክታት ተመሊሶም",
+  "newRoundReset": "ሓድሽ ዙር — ምልክታት ጠፊኦ",
   "bingoAnnounce": "ቢንጎ! ካርቴላ #{cartelaNo} ({kind})",
   "bingoMulti": "ኣብ {count} ካርቴላታት ቢንጎ፡ {numbers}",
   "errorParsingCard": "ካርድ {cartelaNo} ኣብ ምንባብ ጌጋ",
@@ -98,7 +98,7 @@
   "addCardsFirst": "መጀመርታ ካርቴላታት ቢንጎ ወስኽ",
 
   "addCardHint": "ኣብነት 12 ወይ 40-68",
-  "addCardError": "ቅኑዕ ቁፅርታት ወይ ገደባት ካርቴላ (1–20000) ኣእቱ",
+  "addCardError": "ትኽክለኛ ቁፅርታት ወይ ገደባት ካርቴላ (1–20000) ኣእቱ",
   "cartelaRowLabel": "ካርቴላ {index}",
   "@cartelaRowLabel": {
     "placeholders": {

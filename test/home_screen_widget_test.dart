@@ -158,8 +158,13 @@ void main() {
 
       expect(find.text('0/24'), findsNWidgets(2));
 
+      Finder sevenOnCard(int cartelaNo) => find.descendant(
+        of: find.byKey(ValueKey<int>(cartelaNo)),
+        matching: find.text('7'),
+      );
+
       // Number 7 appears on both Card #20000 and Card #2.
-      await tester.tap(find.text('7').first);
+      await tester.tap(sevenOnCard(20000));
       await tester.pumpAndSettle();
 
       expect(find.text('1/24'), findsNWidgets(2));
@@ -167,12 +172,82 @@ void main() {
       expect(controller.marksFor(2), contains(5));
 
       // Tapping 7 on the second card unmarks both.
-      await tester.tap(find.text('7').last);
+      await tester.tap(sevenOnCard(2));
       await tester.pumpAndSettle();
 
       expect(find.text('0/24'), findsNWidgets(2));
     },
   );
+
+  testWidgets('header last-called strip follows the three most recent marks', (
+    WidgetTester tester,
+  ) async {
+    final BingoController controller = await buildController();
+    await controller.loadState();
+    await controller.addCartelas(<int>[20000, 2]);
+
+    tester.view.physicalSize = const Size(412, 892);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey<String>('last-called-strip')),
+      findsOneWidget,
+    );
+
+    Finder cellOnFirstCard(String value) => find.descendant(
+      of: find.byKey(const ValueKey<int>(20000)),
+      matching: find.text(value),
+    );
+
+    for (final String value in <String>['7', '16', '31', '46']) {
+      await tester.tap(cellOnFirstCard(value));
+      await tester.pumpAndSettle();
+    }
+
+    expect(controller.lastCalledNumbers, <int>[46, 31, 16]);
+    expect(
+      find.byKey(const ValueKey<String>('last-called-ball-7')),
+      findsNothing,
+    );
+    expect(
+      tester
+          .getSize(find.byKey(const ValueKey<String>('last-called-ball-46')))
+          .width,
+      36,
+    );
+    expect(
+      tester
+          .getSize(find.byKey(const ValueKey<String>('last-called-ball-31')))
+          .width,
+      28,
+    );
+    expect(
+      tester
+          .getSize(find.byKey(const ValueKey<String>('last-called-ball-16')))
+          .width,
+      22,
+    );
+
+    // Unmarking 46 promotes 31 to the large leading slot.
+    await tester.tap(cellOnFirstCard('46'));
+    await tester.pumpAndSettle();
+    expect(controller.lastCalledNumbers, <int>[31, 16]);
+    expect(
+      find.byKey(const ValueKey<String>('last-called-ball-46')),
+      findsNothing,
+    );
+    expect(
+      tester
+          .getSize(find.byKey(const ValueKey<String>('last-called-ball-31')))
+          .width,
+      36,
+    );
+  });
 
   testWidgets(
     'renders cleanly in dark mode with win highlight and zero overflow',
@@ -561,6 +636,8 @@ void main() {
       find.byKey(const ValueKey<String>('cartela-header-2')),
     );
     expect(header.style?.color, AppTheme.paperInkDark);
+    expect(header.data, isNot(contains('#')));
+    expect(header.data, anyOf('2', 'Cartela 2'));
   });
 
   testWidgets('more sheet groups actions and shows current preferences', (
@@ -599,6 +676,8 @@ void main() {
     await tester.pumpWidget(HaregBingoApp(controller: controller));
     await tester.pumpAndSettle();
 
+    expect(find.byIcon(Icons.delete_outline_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.close_rounded), findsNothing);
     await tester.tap(find.byTooltip('Remove cartela 20000'));
     await tester.pumpAndSettle();
 
