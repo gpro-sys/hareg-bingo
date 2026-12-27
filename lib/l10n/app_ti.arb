@@ -66,8 +66,7 @@
   "cartelaCount": "{count, plural, =1{1 ካርቴላ} other{{count} ካርቴላታት}}",
   "bingoCount": "{count} BINGO",
   "syncedTap": "ምልክት ኣብ ኩሎም ካርዳት ይሰማማዕ",
-
-  "emptyTitle": "ካርቴላታትካ ምረፅ",
+  "emptyTitle": "ካርቴላታትካ ኣመዝግብ",
   "emptyBody": "ሓደ ወይ ዝበዝሑ ቁፅርታት ካርቴላ (1–20000) ወስኽ። ኣብ ሓደ ካርቴላ ቁፅሪ ምልክት ምስ ተገብረ ኣብ ኩሎም ንጡፋት ካርቴላታትካ ብባዕሉ ምልክት ይግበር።",
   "addCardsButton": "ካርቴላ(ታት) ቢንጎ ወስኽ",
   "addCardsShort": "ካርዳት ወስኽ",
@@ -89,7 +88,7 @@
   "addedCount": "{count, plural, =1{1 ካርቴላ ተወሲኹ} other{{count} ካርቴላታት ተወሲኾም}}",
   "alreadyActive": "{count, plural, =1{1 ድሮ ንጡፍ እዩ} other{{count} ድሮ ንጡፋት እዮም}}",
   "missingCartela": "ዝጎደለ #{cartelaNo}",
-  "removedCartela": "ካርቴላ #{cartelaNo} ተኣልዩ",
+  "removedCartela": "ካርቴላ #{cartelaNo} ተወጊዱ",
   "noCardsToDelete": "ዝስረዙ ካርዳት የለዉን",
   "allCardsDeleted": "ኩሎም ካርዳት ተሰሪዞም",
   "newRoundReset": "ሓድሽ ዙር — ምልክታት ተመሊሶም",

@@ -65,29 +65,26 @@ void main() {
     }
   });
 
-  test(
-    'every win mode has a unique localized label and description',
-    () async {
-      for (final String code in appLanguageCodes) {
-        final AppLocalizations l10n = await AppLocalizations.delegate.load(
-          Locale(code),
-        );
-        final Iterable<GameMode> modes = GameMode.values;
-        final List<String> labels = modes
-            .map((GameMode mode) => mode.localizedLabel(l10n))
-            .toList();
-        final List<String> descriptions = modes
-            .map((GameMode mode) => mode.localizedDescription(l10n))
-            .toList();
-        expect(labels.toSet(), hasLength(labels.length), reason: code);
-        expect(
-          descriptions.toSet(),
-          hasLength(descriptions.length),
-          reason: code,
-        );
-      }
-    },
-  );
+  test('every win mode has a unique localized label and description', () async {
+    for (final String code in appLanguageCodes) {
+      final AppLocalizations l10n = await AppLocalizations.delegate.load(
+        Locale(code),
+      );
+      final Iterable<GameMode> modes = GameMode.values;
+      final List<String> labels = modes
+          .map((GameMode mode) => mode.localizedLabel(l10n))
+          .toList();
+      final List<String> descriptions = modes
+          .map((GameMode mode) => mode.localizedDescription(l10n))
+          .toList();
+      expect(labels.toSet(), hasLength(labels.length), reason: code);
+      expect(
+        descriptions.toSet(),
+        hasLength(descriptions.length),
+        reason: code,
+      );
+    }
+  });
 
   test('Amharic and Tigrinya translations use the ፀ family', () {
     for (final String path in <String>[
@@ -174,7 +171,7 @@ void main() {
 
     await controller.setLanguageCode('ti');
     await tester.pumpAndSettle();
-    expect(find.text('ካርቴላታትካ ምረፅ'), findsOneWidget);
+    expect(find.text('ካርቴላታትካ ኣመዝግብ'), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('letter-mark-B')), findsOneWidget);
     expect(find.text('Select Your Cartelas'), findsNothing);
 
@@ -200,7 +197,7 @@ void main() {
 
     expect(controller.languageCode, 'ti');
     expect(CardStorage.loadLanguageCode(), 'ti');
-    expect(find.text('ካርቴላታትካ ምረፅ'), findsOneWidget);
+    expect(find.text('ካርቴላታትካ ኣመዝግብ'), findsOneWidget);
   });
 
   test('appearance defaults to system, persists, and restores', () async {
@@ -262,7 +259,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    final BuildContext context = tester.element(find.text('ካርቴላታትካ ምረፅ'));
+    final BuildContext context = tester.element(find.text('ካርቴላታትካ ኣመዝግብ'));
     expect(AppLocalizations.of(context).languageTigrinya, 'ትግርኛ');
     expect(MaterialLocalizations.of(context), isNotNull);
   });

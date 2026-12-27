@@ -198,11 +198,11 @@ class AppLocalizationsTi extends AppLocalizations {
   String get syncedTap => 'ምልክት ኣብ ኩሎም ካርዳት ይሰማማዕ';
 
   @override
-  String get emptyTitle => 'ካርቴላታትካ ምረፅ';
+  String get emptyTitle => 'ካርቴላታትካ ኣመዝግብ';
 
   @override
   String get emptyBody =>
-      'ሓደ ወይ ንሓደ ዝበዝሑ ቁፅርታት ካርቴላ (1–20000) ወስኽ። ኣብ ሓደ ካርቴላ ቁፅሪ ምልክት ምስ ተገብረ ኣብ ኩሎም ንጡፋት ካርቴላታትካ ብባዕሉ ምልክት ይግበር።';
+      'ሓደ ወይ ዝበዝሑ ቁፅርታት ካርቴላ (1–20000) ወስኽ። ኣብ ሓደ ካርቴላ ቁፅሪ ምልክት ምስ ተገብረ ኣብ ኩሎም ንጡፋት ካርቴላታትካ ብባዕሉ ምልክት ይግበር።';
 
   @override
   String get addCardsButton => 'ካርቴላ(ታት) ቢንጎ ወስኽ';
@@ -224,7 +224,7 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get quickMarkHint =>
-      'ኣብ ካርቴላታትካ ንምልክት ምግባር ወይ ንምእላይ ቁፅሪ ተንክፍ። ድሕሪ ነፍሲ ወከፍ ምርጫ ፓነል ይዕፀው።';
+      'ኣብ ካርቴላታትካ ምልክት ምግባር ወይ ንምጥፋ ቁፅሪ ተንክፍ። ድሕሪ ነፍሲ ወከፍ ምርጫ ፓነል ይዕፀው።';
 
   @override
   String numberNotOnCartelas(int number) {
@@ -273,7 +273,7 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String removedCartela(int cartelaNo) {
-    return 'ካርቴላ #$cartelaNo ተኣልዩ';
+    return 'ካርቴላ #$cartelaNo ተወጊዱ';
   }
 
   @override
