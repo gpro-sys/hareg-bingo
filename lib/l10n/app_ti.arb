@@ -68,14 +68,14 @@
   "syncedTap": "ምልክት ኣብ ኩሎም ካርዳት ይሰማማዕ",
 
   "emptyTitle": "ካርቴላታትካ ምረፅ",
-  "emptyBody": "ሓደ ወይ ንሓደ ዝበዝሑ ቁፅርታት ካርቴላ (1–20000) ወስኽ። ኣብ ሓደ ካርቴላ ቁፅሪ ምልክት ምስ ተገብረ ኣብ ኩሎም ንጡፋት ካርቴላታትካ ብባዕሉ ምልክት ይግበር።",
+  "emptyBody": "ሓደ ወይ ዝበዝሑ ቁፅርታት ካርቴላ (1–20000) ወስኽ። ኣብ ሓደ ካርቴላ ቁፅሪ ምልክት ምስ ተገብረ ኣብ ኩሎም ንጡፋት ካርቴላታትካ ብባዕሉ ምልክት ይግበር።",
   "addCardsButton": "ካርቴላ(ታት) ቢንጎ ወስኽ",
   "addCardsShort": "ካርዳት ወስኽ",
   "newRoundShort": "ሓድሽ ዙር",
   "markNumberShort": "ምልክት #",
   "done": "ተወዲኡ",
   "quickMarkTitle": "ቅልጡፍ ምልክት (1–75)",
-  "quickMarkHint": "ኣብ ካርቴላታትካ ንምልክት ምግባር ወይ ንምእላይ ቁፅሪ ተንክፍ። ድሕሪ ነፍሲ ወከፍ ምርጫ ፓነል ይዕፀው።",
+  "quickMarkHint": "ኣብ ካርቴላታትካ ምልክት ምግባር ወይ ንምጥፋ ቁፅሪ ተንክፍ። ድሕሪ ነፍሲ ወከፍ ምርጫ ፓነል ይዕፀው።",
   "numberNotOnCartelas": "ቁፅሪ {number} ኣብ ካርቴላታትካ የለን።",
   "@numberNotOnCartelas": {
     "placeholders": {
@@ -103,7 +103,8 @@
   "addCardHint": "ኣብነት 12 ወይ 40-68",
   "addCardLabel": "ቁፅሪ ካርቴላ(ታት)",
   "addCardError": "ቅኑዕ ቁፅርታት ወይ ገደባት ካርቴላ (1–20000) ኣእቱ",
-  "addCardHelp": "ኣብ ነፍሲ ወከፍ ሳፁን ሓደ ካርቴላ ወይ ገደብ ኣእቱ። ዝኾነ ካርቴላ ካብ 1 ክሳብ 20000።",
+  "addCardHelp": "ቁፅሪ ካርቴላ ወይ ገደብ ኣእቱ፣ ድሕሪኡ ወስኽ ተንክፍ። ምስ ወዳእኩም ውድእ ተንክፍ።",
+  "finish": "ውድእ",
   "cartelaRowLabel": "ካርቴላ {index}",
   "@cartelaRowLabel": {
     "placeholders": {
@@ -143,7 +144,7 @@
   "removeCartelaTooltip": "ካርቴላ {cartelaNo} ኣልዕል",
   "cellSemanticsFree": "ካርቴላ {cartelaNo}፣ ነፃ ቦታ",
   "cellSemantics": "ካርቴላ {cartelaNo}፣ {letter} {number}፣ {state}",
-  "marked": "ምልክት ዝተገብረ",
+  "marked": "ዝተፀወዐ",
   "unmarked": "ምልክት ዘይተገብረ",
 
   "gameModeHorizontalAny": "ጋድም - ዝኾነ",
@@ -160,7 +161,6 @@
   "gameModeRectanglesNotTouchingFree": "ሪክታንግላት - ነፃ ዘይትንክፍ",
   "gameModeDiagonal": "ዲያጎናል",
   "gameModeFourCorners": "ኣርባዕተ ኩርናዓት",
-  "gameModeAllLines": "ኩሎም መስመራት",
   "gameModeFullHouse": "ምሉእ ካርቴላ",
   "gameModeHalfHouse": "ግማሽ ቤት",
   "gameModeThreeHorizontalLines": "3 አግድም መስመር",
@@ -211,7 +211,6 @@
   "gameModeHAnd3x3Triangle": "ኤች + 3ብ3 ስሉስ ኩርናዕ",
   "gameModeOneHAndOneRectangle": "ርቡዕ ኩርናዕ ኤች",
   "gameModeTwoRectangles": "2 ርቡዕ ኩርናዕ",
-  "gameModeRectangleAndH": "ርቡዕ + ኤች",
   "gameModeTwoRectanglesAndTwoCorners": "2 ርቡዕ + 2 ኣንጎሎ",
   "gameModeTwoRectanglesAndOneCorner": "2 ርቡዕ + 1 ኣንጎሎ",
   "gameModeOneHAndOneLine": "1 ኤች + 1 መስመር",
@@ -230,9 +229,8 @@
   "gameModeRectanglesNotTouchingFreeDesc": "ነፃ ዘይጠቓለለ 3×2 ወይ 2×3 ብሎክ",
   "gameModeDiagonalDesc": "ካብ ኩርናዕ ናብ ኩርናዕ ዝኸይድ ዝኾነ ዲያጎናል",
   "gameModeFourCornersDesc": "ኩሎም 4 ናይ ደገ ኩርናዓት ሳፁናት",
-  "gameModeAllLinesDesc": "ኩሎም መስመራትን ኣምድታትን ምልክት ዝተገብረሎም",
   "gameModeFullHouseDesc": "ኩሎም 25 ሳፁናት ኣብ ካርቴላ ምልክት ዝተገብረሎም",
-  "gameModeHalfHouseDesc": "24 ካብ 25 ሳፁናት ተገብሩ (ንግ ሳፅን ግማሽ ወርሒ Full House)",
+  "gameModeHalfHouseDesc": "ላዕለዋይ ወይም ታሕተዋይ 3 አግድም መስመራት፣ ፀጋዊ ወይም የማናዊ 3 ቁም መስመራት፣ ወይም ዓባዪ ስሉስ ኩርናዕ",
   "gameModeThreeHorizontalLinesDesc": "ቢያንስ 3 ምሉእ አግድም መስመር",
   "gameModeThreeVerticalLinesDesc": "ቢያንስ 3 ምሉእ ቁም መስመር",
   "gameModeThreeByFourRectangleDesc": "ዝኾነ 3×4 ወይ 4×3 ብሎክ ናይ 12 ሳፁናት",
@@ -281,7 +279,6 @@
   "gameModeHAnd3x3TriangleDesc": "ንእሽቶ ኤች + ዘይተራኽበ ንእሽቶ ስሉስ ኩርናዕ",
   "gameModeOneHAndOneRectangleDesc": "ንእሽቶ ኤች + ዘይተራኽበ ርቡዕ ኩርናዕ",
   "gameModeTwoRectanglesDesc": "2 ዘይተራኽቡ ናይ 6 ሳፁን ርቡዕ ኩርናዕ",
-  "gameModeRectangleAndHDesc": "ርቡዕ ኩርናዕ + ዘይተራኽበ ንእሽቶ ኤች",
   "gameModeTwoRectanglesAndTwoCornersDesc": "2 ዘይተራኽቡ ርቡዕ ኩርናዕ + 2 ምልክት ዝተገብረሎም ኣንጎሎ ወፃኢ",
   "gameModeTwoRectanglesAndOneCornerDesc": "2 ዘይተራኽቡ ርቡዕ ኩርናዕ + ምልክት ዝተገብረሉ ኣንጎሎ ወፃኢ",
   "gameModeOneHAndOneLineDesc": "ንእሽቶ ኤች + ዘይተራኽበ መስመር"

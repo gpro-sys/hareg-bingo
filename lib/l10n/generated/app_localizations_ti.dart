@@ -320,7 +320,10 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get addCardHelp =>
-      'ኣብ ነፍሲ ወከፍ ሳፁን ሓደ ካርቴላ ወይ ገደብ ኣእቱ። ዝኾነ ካርቴላ ካብ 1 ክሳብ 20000።';
+      'ቁፅሪ ካርቴላ ወይ ገደብ ኣእቱ፣ ድሕሪኡ ወስኽ ተንክፍ። ምስ ወዳእኩም ውድእ ተንክፍ።';
+
+  @override
+  String get finish => 'ውድእ';
 
   @override
   String cartelaRowLabel(int index) {
@@ -424,7 +427,7 @@ class AppLocalizationsTi extends AppLocalizations {
   }
 
   @override
-  String get marked => 'ምልክት ዝተገብረ';
+  String get marked => 'ዝተፀወዐ';
 
   @override
   String get unmarked => 'ምልክት ዘይተገብረ';
@@ -470,9 +473,6 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get gameModeFourCorners => 'ኣርባዕተ ኩርናዓት';
-
-  @override
-  String get gameModeAllLines => 'ኩሎም መስመራት';
 
   @override
   String get gameModeFullHouse => 'ምሉእ ካርቴላ';
@@ -625,9 +625,6 @@ class AppLocalizationsTi extends AppLocalizations {
   String get gameModeTwoRectangles => '2 ርቡዕ ኩርናዕ';
 
   @override
-  String get gameModeRectangleAndH => 'ርቡዕ + ኤች';
-
-  @override
   String get gameModeTwoRectanglesAndTwoCorners => '2 ርቡዕ + 2 ኣንጎሎ';
 
   @override
@@ -681,14 +678,11 @@ class AppLocalizationsTi extends AppLocalizations {
   String get gameModeFourCornersDesc => 'ኩሎም 4 ናይ ደገ ኩርናዓት ሳፁናት';
 
   @override
-  String get gameModeAllLinesDesc => 'ኩሎም መስመራትን ኣምድታትን ምልክት ዝተገብረሎም';
-
-  @override
   String get gameModeFullHouseDesc => 'ኩሎም 25 ሳፁናት ኣብ ካርቴላ ምልክት ዝተገብረሎም';
 
   @override
   String get gameModeHalfHouseDesc =>
-      '24 ካብ 25 ሳፁናት ተገብሩ (ንግ ሳፅን ግማሽ ወርሒ Full House)';
+      'ላዕለዋይ ወይም ታሕተዋይ 3 አግድም መስመራት፣ ፀጋዊ ወይም የማናዊ 3 ቁም መስመራት፣ ወይም ዓባዪ ስሉስ ኩርናዕ';
 
   @override
   String get gameModeThreeHorizontalLinesDesc => 'ቢያንስ 3 ምሉእ አግድም መስመር';
@@ -852,9 +846,6 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String get gameModeTwoRectanglesDesc => '2 ዘይተራኽቡ ናይ 6 ሳፁን ርቡዕ ኩርናዕ';
-
-  @override
-  String get gameModeRectangleAndHDesc => 'ርቡዕ ኩርናዕ + ዘይተራኽበ ንእሽቶ ኤች';
 
   @override
   String get gameModeTwoRectanglesAndTwoCornersDesc =>

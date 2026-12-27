@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hareg_bingo/controllers/bingo_controller.dart';
 import 'package:hareg_bingo/logic/game_engine.dart';
@@ -186,6 +187,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('letter-mark-B')));
     await tester.pumpAndSettle();
     expect(find.text('B Numbers'), findsOneWidget);
+    expect(find.text('Done'), findsNothing);
     expect(numberBalls(), findsNWidgets(15));
     expect(find.byKey(const ValueKey<String>('number-ball-16')), findsNothing);
 
@@ -342,9 +344,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Select Win Pattern'), findsOneWidget);
     expect(
-      find.byKey(
-        const ValueKey<String>('pattern-preview-horizontalAny'),
-      ),
+      find.byKey(const ValueKey<String>('pattern-preview-horizontalAny')),
       findsOneWidget,
     );
 
@@ -354,9 +354,7 @@ void main() {
     expect(find.text('Horizontal - Any'), findsOneWidget);
     expect(find.text('Apply'), findsNothing);
     expect(
-      find.byKey(
-        const ValueKey<String>('pattern-preview-horizontalAny'),
-      ),
+      find.byKey(const ValueKey<String>('pattern-preview-horizontalAny')),
       findsOneWidget,
     );
 
@@ -375,7 +373,7 @@ void main() {
     expect(find.text('No game pattern'), findsOneWidget);
   });
 
-  testWidgets('app bar add-cards badge shows cartela count', (
+  testWidgets('cartela count pill lives in the pinned session bar', (
     WidgetTester tester,
   ) async {
     final BingoController controller = buildController();
@@ -393,11 +391,52 @@ void main() {
     );
     expect(badge, findsOneWidget);
     expect(
+      find.descendant(of: find.byType(AppBar), matching: badge),
+      findsNothing,
+    );
+    expect(
+      find.descendant(of: find.byType(CustomScrollView), matching: badge),
+      findsNothing,
+    );
+    expect(
       find.descendant(of: badge, matching: find.text('2')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: badge, matching: find.byIcon(Icons.style_rounded)),
       findsOneWidget,
     );
     expect(find.text('2 cartelas'), findsNothing);
     expect(find.text('Select win pattern'), findsOneWidget);
+  });
+
+  testWidgets('session bar stays pinned while the board scrolls', (
+    WidgetTester tester,
+  ) async {
+    final BingoController controller = buildController();
+    await controller.loadState();
+    await controller.addCartelas(<int>[20000, 2, 3, 4]);
+
+    tester.view.physicalSize = const Size(390, 480);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    final Finder patternPicker = find.text('Select win pattern');
+    final double beforeY = tester.getTopLeft(patternPicker).dy;
+
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -180));
+    await tester.pumpAndSettle();
+
+    expect(patternPicker, findsOneWidget);
+    expect(tester.getTopLeft(patternPicker).dy, closeTo(beforeY, 0.1));
+    expect(
+      find.byKey(const ValueKey<String>('cartela-count-badge')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('sorting lives in the More sheet and defaults to closest', (
@@ -479,7 +518,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('near-win count appears until the cartela wins', (
+  testWidgets('near-win header badge is removed while card shows distance', (
     WidgetTester tester,
   ) async {
     final BingoController controller = buildController();
@@ -496,31 +535,65 @@ void main() {
     }
     await tester.pumpAndSettle();
 
-    expect(find.text('Near win: 1'), findsOneWidget);
+    expect(find.text('Near win: 1'), findsNothing);
+    expect(find.text('1 to go'), findsOneWidget);
     expect(find.text('1 Winning'), findsNothing);
   });
 
-  testWidgets('win badge reopens the celebration', (WidgetTester tester) async {
-    final BingoController controller = buildController();
-    await controller.loadState();
-    await controller.setGameMode(0); // Horizontal - Any
-    await controller.addCartelas(<int>[20000]);
+  testWidgets(
+    'win celebration vibrates, stays until tapped, and win badge reopens it',
+    (WidgetTester tester) async {
+      final List<MethodCall> platformCalls = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall call) async {
+          platformCalls.add(call);
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
 
-    await tester.pumpWidget(HaregBingoApp(controller: controller));
-    await tester.pumpAndSettle();
+      final BingoController controller = buildController();
+      await controller.loadState();
+      await controller.setGameMode(0); // Horizontal - Any
+      await controller.addCartelas(<int>[20000]);
 
-    for (final String numLabel in <String>['7', '16', '31', '46', '61']) {
-      await tester.tap(find.text(numLabel).first);
-      await tester.pump();
-    }
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(HaregBingoApp(controller: controller));
+      await tester.pumpAndSettle();
 
-    expect(find.text('1 Winning'), findsOneWidget);
+      for (final String numLabel in <String>['7', '16', '31', '46', '61']) {
+        await tester.tap(find.text(numLabel).first);
+        await tester.pump();
+      }
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('1 Winning'));
-    await tester.pump();
+      expect(find.text('1 Winning'), findsOneWidget);
+      expect(find.text('BINGO!'), findsOneWidget);
+      expect(
+        platformCalls.any(
+          (MethodCall call) =>
+              call.method == 'HapticFeedback.vibrate' && call.arguments == null,
+        ),
+        isTrue,
+      );
 
-    expect(find.text('BINGO!'), findsOneWidget);
-    await tester.pumpAndSettle();
-  });
+      // The celebration animation has finished but the dialog must remain.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.text('BINGO!'), findsOneWidget);
+
+      await tester.tap(find.text('BINGO!'));
+      await tester.pumpAndSettle();
+      expect(find.text('BINGO!'), findsNothing);
+
+      await tester.tap(find.text('1 Winning'));
+      await tester.pumpAndSettle();
+      expect(find.text('BINGO!'), findsOneWidget);
+    },
+  );
 }

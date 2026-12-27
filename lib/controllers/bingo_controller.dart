@@ -89,8 +89,14 @@ class BingoController extends ChangeNotifier {
   /// Cartela number -> completed pattern cells (gold highlight).
   final Map<int, List<int>> _winningCells = <int, List<int>>{};
 
+  /// Cartela number -> fewest marks needed for the selected pattern.
+  final Map<int, int> _distanceCache = <int, int>{};
+
   /// Cards whose current win was already announced.
   final Set<int> _announcedWinCartelas = <int>{};
+
+  /// Serializes deferred mark writes so rapid taps persist in order.
+  Future<void> _marksSaveChain = Future<void>.value();
 
   int _selectedModeIndex = CardStorage.noGameModeIndex;
   Set<SortCondition> _sortConditions = <SortCondition>{
@@ -254,6 +260,12 @@ class BingoController extends ChangeNotifier {
     await CardStorage.saveCardMarks(_marks);
   }
 
+  void _queueMarksSave() {
+    _marksSaveChain = _marksSaveChain
+        .catchError((Object _) {})
+        .then((_) => CardStorage.saveCardMarks(_marks));
+  }
+
   // ------------------------------- Cards ----------------------------------
 
   Future<Map<int, BingoCard>> _ensureLibraryIndex() async {
@@ -320,6 +332,7 @@ class BingoController extends ChangeNotifier {
     _cards.removeWhere((BingoCard c) => c.cartelaNo == card.cartelaNo);
     _marks.remove(card.cartelaNo);
     _winningCells.remove(card.cartelaNo);
+    _distanceCache.remove(card.cartelaNo);
     _announcedWinCartelas.remove(card.cartelaNo);
     notifyListeners();
     await _saveSessionState();
@@ -329,6 +342,7 @@ class BingoController extends ChangeNotifier {
     _cards.clear();
     _marks.clear();
     _winningCells.clear();
+    _distanceCache.clear();
     _announcedWinCartelas.clear();
     notifyListeners();
     await _saveSessionState();
@@ -351,7 +365,7 @@ class BingoController extends ChangeNotifier {
   /// unmarks everywhere; otherwise it marks on every card containing [value].
   ToggleNumberResult toggleNumberAcrossAllCards(int value) {
     final bool unmarkAll = isNumberMarkedOnAnyCard(value);
-    int affectedCards = 0;
+    final List<BingoCard> affected = <BingoCard>[];
 
     for (final BingoCard card in _cards) {
       final Set<int> marks = _marks.putIfAbsent(
@@ -373,20 +387,28 @@ class BingoController extends ChangeNotifier {
         }
       }
       if (touchedCard) {
-        affectedCards++;
+        affected.add(card);
       }
     }
 
-    final List<CardWinAnnouncement> newWins = _recomputeAllWins(silent: false);
+    // Only cards carrying this value changed, so re-evaluate just those.
+    final List<CardWinAnnouncement> newWins = <CardWinAnnouncement>[];
+    for (final BingoCard card in affected) {
+      final CardWinAnnouncement? win = _recheckWin(card, silent: false);
+      if (win != null) {
+        newWins.add(win);
+      }
+    }
+
     // Keep mark/game-based sorting (Closest to Game, Least Marked) accurate.
     _applyCombinedSort();
     notifyListeners();
-    _saveSessionState();
+    _queueMarksSave();
 
     return ToggleNumberResult(
       value: value,
       isMarked: !unmarkAll,
-      affectedCards: affectedCards,
+      affectedCards: affected.length,
       newWins: newWins,
     );
   }
@@ -449,12 +471,18 @@ class BingoController extends ChangeNotifier {
     if (mode == null) {
       return -markedCount(card);
     }
+    final int? cached = _distanceCache[card.cartelaNo];
+    if (cached != null) {
+      return cached;
+    }
     final Set<int> marks = _marks[card.cartelaNo] ?? const <int>{};
     final List<bool> grid = List<bool>.generate(
       BingoCard.cellCount,
       (int index) => index == BingoCard.freeCellIndex || marks.contains(index),
     );
-    return GameEngine.remainingToWin(mode, marked: grid);
+    final int distance = GameEngine.remainingToWin(mode, marked: grid);
+    _distanceCache[card.cartelaNo] = distance;
+    return distance;
   }
 
   // ----------------------------- Win checks -------------------------------
@@ -463,6 +491,7 @@ class BingoController extends ChangeNotifier {
     final GameMode? mode = selectedMode;
     if (mode == null) {
       _winningCells.remove(card.cartelaNo);
+      _distanceCache.remove(card.cartelaNo);
       _announcedWinCartelas.remove(card.cartelaNo);
       return null;
     }
@@ -474,6 +503,7 @@ class BingoController extends ChangeNotifier {
     );
 
     final WinCheckResult result = GameEngine.check(mode, marked: markedGrid);
+    _distanceCache[card.cartelaNo] = result.remainingToWin;
     if (result.hasWin) {
       _winningCells[card.cartelaNo] = result.winningCells;
       final bool newlyAnnounced = _announcedWinCartelas.add(card.cartelaNo);
@@ -490,6 +520,7 @@ class BingoController extends ChangeNotifier {
 
   List<CardWinAnnouncement> _recomputeAllWins({required bool silent}) {
     final List<CardWinAnnouncement> announcements = <CardWinAnnouncement>[];
+    _distanceCache.clear();
     for (final BingoCard card in _cards) {
       final CardWinAnnouncement? win = _recheckWin(card, silent: silent);
       if (win != null) {
@@ -549,14 +580,28 @@ class BingoController extends ChangeNotifier {
 
   void _applyCombinedSort() {
     final List<SortCondition> conditions = _sortConditions.toList();
+    final Map<int, int> distances = <int, int>{};
+    final Map<int, int> markCounts = <int, int>{};
+    if (conditions.contains(SortCondition.closestToGame)) {
+      for (final BingoCard card in _cards) {
+        distances[card.cartelaNo] = distanceToGame(card);
+      }
+    }
+    if (conditions.contains(SortCondition.leastMarked)) {
+      for (final BingoCard card in _cards) {
+        markCounts[card.cartelaNo] = markedCount(card);
+      }
+    }
     _cards.sort((BingoCard a, BingoCard b) {
       for (final SortCondition condition in conditions) {
         final int comparison = switch (condition) {
           SortCondition.cartelaNo => a.cartelaNo.compareTo(b.cartelaNo),
-          SortCondition.closestToGame => distanceToGame(
-            a,
-          ).compareTo(distanceToGame(b)),
-          SortCondition.leastMarked => markedCount(a).compareTo(markedCount(b)),
+          SortCondition.closestToGame => distances[a.cartelaNo]!.compareTo(
+            distances[b.cartelaNo]!,
+          ),
+          SortCondition.leastMarked => markCounts[a.cartelaNo]!.compareTo(
+            markCounts[b.cartelaNo]!,
+          ),
         };
         if (comparison != 0) {
           return comparison;

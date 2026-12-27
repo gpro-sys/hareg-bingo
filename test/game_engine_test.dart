@@ -143,7 +143,7 @@ void main() {
       );
     });
 
-    test('diagonal, corners, all lines, full house', () {
+    test('diagonal, corners, full house', () {
       // Dingbats diagonal (r == c) completes only with free centre filled:
       // cells {0,6,12,18,24}. Free is marked so index 6,0,18,24 needed.
       expect(
@@ -169,45 +169,8 @@ void main() {
       );
       final all = List<bool>.filled(25, true);
       expect(GameEngine.evaluate(GameMode.fullHouse, marked: all), isTrue);
-      expect(
-        GameEngine.evaluate(
-          GameMode.allLines,
-          marked: markedCells({
-            0,
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-            9,
-            10,
-            11,
-            13,
-            14,
-            15,
-            16,
-            17,
-            18,
-            19,
-            20,
-            21,
-            22,
-            23,
-            24,
-          }),
-        ),
-        isTrue,
-      );
-      expect(
-        GameEngine.evaluate(
-          GameMode.allLines,
-          marked: markedCells({0, 1, 2, 3, 4}),
-        ),
-        isFalse,
-      );
+      final allButOne = List<bool>.of(all)..[0] = false;
+      expect(GameEngine.evaluate(GameMode.fullHouse, marked: allButOne), isFalse);
     });
 
     test('winningCells returns marked indexes used by highlight', () {
@@ -241,28 +204,26 @@ void main() {
 
     const Set<int> corners = <int>{0, 4, 20, 24};
 
-    test('enum keeps baseline indices and appends new Hbret modes', () {
-      expect(GameMode.values, hasLength(69));
+    test('enum contains each win pattern once', () {
+      expect(GameMode.values, hasLength(67));
       expect(GameMode.horizontalAny.index, 0);
       expect(GameMode.verticalAny.index, 3);
       expect(GameMode.squaresAny.index, 6);
       expect(GameMode.rectanglesAny.index, 9);
       expect(GameMode.diagonal.index, 12);
       expect(GameMode.fourCorners.index, 13);
-      expect(GameMode.allLines.index, 14);
-      expect(GameMode.fullHouse.index, 15);
-      expect(GameMode.halfHouse.index, 16);
-      expect(GameMode.hAnd3x3Triangle.index, 62);
-      expect(GameMode.oneHAndOneRectangle.index, 63);
-      expect(GameMode.twoRectangles.index, 64);
-      expect(GameMode.rectangleAndH.index, 65);
-      expect(GameMode.twoRectanglesAndTwoCorners.index, 66);
-      expect(GameMode.twoRectanglesAndOneCorner.index, 67);
-      expect(GameMode.oneHAndOneLine.index, 68);
+      expect(GameMode.fullHouse.index, 14);
+      expect(GameMode.halfHouse.index, 15);
+      expect(GameMode.hAnd3x3Triangle.index, 61);
+      expect(GameMode.oneHAndOneRectangle.index, 62);
+      expect(GameMode.twoRectangles.index, 63);
+      expect(GameMode.twoRectanglesAndTwoCorners.index, 64);
+      expect(GameMode.twoRectanglesAndOneCorner.index, 65);
+      expect(GameMode.oneHAndOneLine.index, 66);
+      expect(GameMode.values.toSet(), hasLength(GameMode.values.length));
 
       expect(GameMode.oneHAndOneRectangle.label, 'One H + One Rectangle');
       expect(GameMode.twoRectangles.label, 'Two Rectangles');
-      expect(GameMode.rectangleAndH.label, 'Rectangle + H');
       expect(
         GameMode.twoRectanglesAndTwoCorners.label,
         'Two Rectangles + Two Corners',
@@ -272,11 +233,70 @@ void main() {
         'Two Rectangles + One Corner',
       );
       expect(GameMode.oneHAndOneLine.label, 'One H + One Line');
-      expect(GameMode.rectangleAndH.isSelectable, isFalse);
-      expect(GameMode.oneHAndOneRectangle.isSelectable, isTrue);
+    });
+
+    test('half house wins on exactly the 8 edge bands and big triangles', () {
+      final List<Set<int>> shapes = <Set<int>>[
+        // Top 3 rows.
+        <int>{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14},
+        // Bottom 3 rows.
+        <int>{10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24},
+        // Left 3 columns.
+        <int>{0, 1, 2, 5, 6, 7, 10, 11, 12, 15, 16, 17, 20, 21, 22},
+        // Right 3 columns.
+        <int>{2, 3, 4, 7, 8, 9, 12, 13, 14, 17, 18, 19, 22, 23, 24},
+        // Upper-left big triangle.
+        <int>{0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 15, 16, 20},
+        // Upper-right big triangle.
+        <int>{0, 1, 2, 3, 4, 6, 7, 8, 9, 12, 13, 14, 18, 19, 24},
+        // Lower-left big triangle.
+        <int>{0, 5, 6, 10, 11, 12, 15, 16, 17, 18, 20, 21, 22, 23, 24},
+        // Lower-right big triangle.
+        <int>{4, 8, 9, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24},
+      ];
+      for (final Set<int> shape in shapes) {
+        final result = GameEngine.check(
+          GameMode.halfHouse,
+          marked: markedCells(shape),
+        );
+        expect(result.hasWin, isTrue, reason: '$shape');
+        expect(result.winningCells.toSet(), shape, reason: '$shape');
+      }
+
+      // Middle three rows are not a Half House shape.
       expect(
-        GameMode.values.where((GameMode m) => m.isSelectable),
-        hasLength(68),
+        GameEngine.evaluate(
+          GameMode.halfHouse,
+          marked: markedCells(<int>{
+            5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+          }),
+        ),
+        isFalse,
+      );
+      // Middle three columns are not a Half House shape.
+      expect(
+        GameEngine.evaluate(
+          GameMode.halfHouse,
+          marked: markedCells(<int>{
+            1, 2, 3, 6, 7, 8, 11, 12, 13, 16, 17, 18, 21, 22, 23,
+          }),
+        ),
+        isFalse,
+      );
+      // Missing two middle-row edge cells breaks all 8 shapes.
+      final Set<int> blocked = GamePatternChecks.everyNonFreeCell
+          .where((int cell) => cell != 10 && cell != 14)
+          .toSet();
+      expect(
+        GameEngine.evaluate(GameMode.halfHouse, marked: markedCells(blocked)),
+        isFalse,
+      );
+      expect(
+        GameEngine.remainingToWin(
+          GameMode.halfHouse,
+          marked: markedCells(<int>{}),
+        ),
+        14,
       );
     });
 
@@ -751,13 +771,6 @@ void main() {
         ),
         isTrue,
       );
-      expect(
-        GameEngine.evaluate(
-          GameMode.rectangleAndH,
-          marked: markedCells({...h, ...rectangle}),
-        ),
-        isTrue,
-      );
     });
 
     test('three-line counts use complete rows or columns', () {
@@ -847,10 +860,8 @@ void main() {
       }
     });
 
-    test('every selectable mode has a valid pattern thumbnail', () {
-      for (final GameMode mode in GameMode.values.where(
-        (GameMode mode) => mode.isSelectable,
-      )) {
+    test('every mode has a valid pattern thumbnail', () {
+      for (final GameMode mode in GameMode.values) {
         final List<int> cells = GameEngine.previewCells(mode);
         expect(cells, isNotEmpty, reason: mode.name);
         expect(cells.toSet().length, cells.length, reason: mode.name);

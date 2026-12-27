@@ -45,182 +45,104 @@ Future<void> _openDialog(
   await tester.pumpAndSettle();
 }
 
+Finder _inputField() => find.byKey(const ValueKey<String>('cartela-input'));
+Finder _addButton() => find.byKey(const ValueKey<String>('cartela-add-button'));
+Finder _finishButton() =>
+    find.byKey(const ValueKey<String>('cartela-finish-button'));
+Finder _listValues() =>
+    find.byKey(const ValueKey<String>('cartela-list-values'));
+
+Future<void> _addEntry(WidgetTester tester, String text) async {
+  await tester.enterText(_inputField(), text);
+  await tester.pump();
+  await tester.tap(_addButton());
+  await tester.pumpAndSettle();
+}
+
 void main() {
-  testWidgets('adds a row after each entry and drops the trailing empty row', (
+  testWidgets('Add collects entries without closing and Finish returns them', (
     WidgetTester tester,
   ) async {
     List<int>? result;
     await _openDialog(tester, (List<int>? value) => result = value);
 
-    expect(
-      find.byKey(const ValueKey<String>('cartela-input-0')),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey<String>('cartela-input-1')), findsNothing);
+    expect(_inputField(), findsOneWidget);
+    expect(find.byType(AddCardDialog), findsOneWidget);
 
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('cartela-input-0')),
-      '12',
-    );
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey<String>('cartela-input-1')),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey<String>('cartela-input-2')), findsNothing);
+    await _addEntry(tester, '12');
+    expect(find.byType(AddCardDialog), findsOneWidget);
+    expect(result, isNull);
+    expect(find.text('12'), findsOneWidget);
+    expect(tester.widget<TextField>(_inputField()).controller?.text, isEmpty);
 
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('cartela-input-1')),
-      '15',
-    );
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey<String>('cartela-input-2')),
-      findsOneWidget,
-    );
+    await _addEntry(tester, '15');
+    expect(_listValues(), findsOneWidget);
+    expect(find.text('12, 15'), findsOneWidget);
 
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('cartela-input-2')),
-      '40-42',
-    );
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey<String>('cartela-input-3')),
-      findsOneWidget,
-    );
-    expect(find.text('Cartelas: 3 · Numbers: 5'), findsOneWidget);
+    await _addEntry(tester, '40-42');
+    expect(find.text('12, 15, 40, 41, 42'), findsOneWidget);
+    expect(find.text('5 cartelas'), findsOneWidget);
+    expect(result, isNull);
 
-    await tester.tap(find.text('Add'));
+    await tester.tap(_finishButton());
     await tester.pumpAndSettle();
 
     expect(result, <int>[12, 15, 40, 41, 42]);
+    expect(find.byType(AddCardDialog), findsNothing);
   });
 
-  testWidgets('typing in a middle row does not spawn another row', (
-    WidgetTester tester,
-  ) async {
-    await _openDialog(tester, (_) {});
-
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('cartela-input-0')),
-      '12',
-    );
-    await tester.pumpAndSettle();
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('cartela-input-1')),
-      '15',
-    );
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey<String>('cartela-input-2')),
-      findsOneWidget,
-    );
-
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('cartela-input-0')),
-      '12, 13',
-    );
-    await tester.pumpAndSettle();
-
-    expect(
-      find.byKey(const ValueKey<String>('cartela-input-2')),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey<String>('cartela-input-3')), findsNothing);
-  });
-
-  testWidgets('invalid rows are flagged and block submit until corrected', (
+  testWidgets('comma lists and ranges merge duplicates in sorted order', (
     WidgetTester tester,
   ) async {
     List<int>? result;
     await _openDialog(tester, (List<int>? value) => result = value);
 
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('cartela-input-0')),
-      '9-3',
-    );
-    await tester.pumpAndSettle();
+    await _addEntry(tester, '12, 15, 20-22');
+    expect(find.text('12, 15, 20, 21, 22'), findsOneWidget);
 
-    await tester.tap(find.text('Add'));
+    await _addEntry(tester, '15, 23, 20');
+    expect(find.text('12, 15, 20, 21, 22, 23'), findsOneWidget);
+
+    await tester.tap(_finishButton());
+    await tester.pumpAndSettle();
+    expect(result, <int>[12, 15, 20, 21, 22, 23]);
+  });
+
+  testWidgets('invalid input shows an error and blocks Add until corrected', (
+    WidgetTester tester,
+  ) async {
+    List<int>? result;
+    await _openDialog(tester, (List<int>? value) => result = value);
+
+    await tester.enterText(_inputField(), '9-3');
+    await tester.tap(_addButton());
     await tester.pumpAndSettle();
 
     expect(
       find.text('Enter valid cartela numbers or ranges (1–20000)'),
       findsOneWidget,
     );
-    expect(result, isNull);
+    expect(_listValues(), findsNothing);
     expect(find.byType(AddCardDialog), findsOneWidget);
+    expect(result, isNull);
 
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('cartela-input-0')),
-      '9-13',
-    );
-    await tester.pumpAndSettle();
+    await tester.enterText(_inputField(), '9-13');
+    await tester.pump();
     expect(
       find.text('Enter valid cartela numbers or ranges (1–20000)'),
       findsNothing,
     );
 
-    await tester.tap(find.text('Add'));
+    await tester.tap(_addButton());
     await tester.pumpAndSettle();
+    expect(find.text('9, 10, 11, 12, 13'), findsOneWidget);
 
+    await tester.tap(_finishButton());
+    await tester.pumpAndSettle();
     expect(result, <int>[9, 10, 11, 12, 13]);
   });
 
-  testWidgets('empty input keeps the dialog open and shows an error', (
-    WidgetTester tester,
-  ) async {
-    bool completed = false;
-    await _openDialog(tester, (_) => completed = true);
-
-    await tester.tap(find.text('Add'));
-    await tester.pumpAndSettle();
-
-    expect(completed, isFalse);
-    expect(find.byType(AddCardDialog), findsOneWidget);
-    expect(
-      find.text('Enter valid cartela numbers or ranges (1–20000)'),
-      findsOneWidget,
-    );
-  });
-
-  testWidgets('delete removes a row and preserves the remaining values', (
-    WidgetTester tester,
-  ) async {
-    List<int>? result;
-    await _openDialog(tester, (List<int>? value) => result = value);
-
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('cartela-input-0')),
-      '12',
-    );
-    await tester.pumpAndSettle();
-    expect(
-      find.byKey(const ValueKey<String>('cartela-remove-0')),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.byKey(const ValueKey<String>('cartela-remove-0')));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.byKey(const ValueKey<String>('cartela-input-0')),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey<String>('cartela-input-1')), findsNothing);
-
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('cartela-input-0')),
-      '15',
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Add'));
-    await tester.pumpAndSettle();
-
-    expect(result, <int>[15]);
-  });
-
-  testWidgets('cancel closes the dialog and returns null', (
+  testWidgets('empty entries show an error and Finish accepts pending input', (
     WidgetTester tester,
   ) async {
     bool completed = false;
@@ -230,7 +152,56 @@ void main() {
       result = value;
     });
 
-    await tester.tap(find.text('Cancel'));
+    await tester.tap(_addButton());
+    await tester.pumpAndSettle();
+    expect(completed, isFalse);
+    expect(
+      find.text('Enter valid cartela numbers or ranges (1–20000)'),
+      findsOneWidget,
+    );
+
+    await tester.tap(_finishButton());
+    await tester.pumpAndSettle();
+    expect(completed, isFalse);
+    expect(find.byType(AddCardDialog), findsOneWidget);
+
+    await tester.enterText(_inputField(), '7');
+    await tester.pump();
+    await tester.tap(_finishButton());
+    await tester.pumpAndSettle();
+
+    expect(completed, isTrue);
+    expect(result, <int>[7]);
+  });
+
+  testWidgets('Cancel and close discard collected entries', (
+    WidgetTester tester,
+  ) async {
+    bool completed = false;
+    List<int>? result;
+    await _openDialog(tester, (List<int>? value) {
+      completed = true;
+      result = value;
+    });
+
+    await _addEntry(tester, '12');
+    await tester.tap(
+      find.byKey(const ValueKey<String>('cartela-cancel-button')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(completed, isTrue);
+    expect(result, isNull);
+    expect(find.byType(AddCardDialog), findsNothing);
+
+    completed = false;
+    result = null;
+    await tester.tap(find.text('open-dialog'));
+    await tester.pumpAndSettle();
+    await _addEntry(tester, '8');
+    await tester.tap(
+      find.byKey(const ValueKey<String>('cartela-close-button')),
+    );
     await tester.pumpAndSettle();
 
     expect(completed, isTrue);
@@ -238,14 +209,20 @@ void main() {
     expect(find.byType(AddCardDialog), findsNothing);
   });
 
-  testWidgets('row labels and help text localize', (WidgetTester tester) async {
+  testWidgets('labels, help text and buttons localize', (
+    WidgetTester tester,
+  ) async {
     await _openDialog(tester, (_) {}, locale: const Locale('ti'));
 
-    expect(find.text('ካርቴላ 1'), findsOneWidget);
-    expect(find.text('ካርቴላ 2'), findsNothing);
+    expect(find.text('ቁፅሪ ካርቴላ(ታት)'), findsOneWidget);
+    expect(
+      find.text('ቁፅሪ ካርቴላ ወይ ገደብ ኣእቱ፣ ድሕሪኡ ወስኽ ተንክፍ። ምስ ወዳእኩም ውድእ ተንክፍ።'),
+      findsOneWidget,
+    );
+    expect(find.text('ውድእ'), findsOneWidget);
   });
 
-  testWidgets('stays fully visible when the keyboard is open', (
+  testWidgets('stays usable when the keyboard is open', (
     WidgetTester tester,
   ) async {
     // 900 physical px at the default device pixel ratio is a 300px keyboard.
@@ -255,26 +232,27 @@ void main() {
     await _openDialog(tester, (_) {});
 
     expect(find.text('Add Bingo Card(s)'), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey<String>('cartela-input-0')),
-      findsOneWidget,
-    );
+    expect(_inputField(), findsOneWidget);
 
-    final Rect addButton = tester.getRect(
-      find.widgetWithText(FilledButton, 'Add'),
-    );
+    final Rect addButton = tester.getRect(_addButton());
     expect(addButton.top, greaterThan(0));
     expect(addButton.bottom, lessThanOrEqualTo(300));
 
-    // The scrollable body must still have real height; a double-counted
-    // keyboard inset collapses it to zero and only the title peeks through.
     final Rect scrollBody = tester.getRect(
-      find.descendant(
-        of: find.byType(Dialog),
-        matching: find.byType(SingleChildScrollView),
-      ),
+      find
+          .descendant(
+            of: find.byType(Dialog),
+            matching: find.byType(SingleChildScrollView),
+          )
+          .first,
     );
     expect(scrollBody.height, greaterThan(150));
     expect(scrollBody.bottom, lessThanOrEqualTo(300));
+
+    await tester.ensureVisible(_finishButton());
+    await tester.pumpAndSettle();
+    final Rect finishButton = tester.getRect(_finishButton());
+    expect(finishButton.top, greaterThanOrEqualTo(0));
+    expect(finishButton.bottom, lessThanOrEqualTo(300));
   });
 }

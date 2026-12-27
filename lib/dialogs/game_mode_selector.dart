@@ -41,9 +41,7 @@ class _GameModeSelectorSheet extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context);
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final double maxHeight = MediaQuery.sizeOf(context).height * 0.78;
-    final List<GameMode> modes = GameMode.values
-        .where((GameMode mode) => mode.isSelectable)
-        .toList(growable: false);
+    final List<GameMode> modes = GameMode.values;
 
     return SafeArea(
       child: ConstrainedBox(
@@ -54,11 +52,15 @@ class _GameModeSelectorSheet extends StatelessWidget {
           children: <Widget>[
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text(
-                l10n.gameModeSheetTitle,
-                style: Theme.of(
-                  context,
-                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  l10n.gameModeSheetTitle,
+                  textAlign: TextAlign.left,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
               ),
             ),
             Flexible(

@@ -66,15 +66,13 @@ void main() {
   });
 
   test(
-    'every selectable win mode has a unique localized label and description',
+    'every win mode has a unique localized label and description',
     () async {
       for (final String code in appLanguageCodes) {
         final AppLocalizations l10n = await AppLocalizations.delegate.load(
           Locale(code),
         );
-        final Iterable<GameMode> modes = GameMode.values.where(
-          (GameMode mode) => mode.isSelectable,
-        );
+        final Iterable<GameMode> modes = GameMode.values;
         final List<String> labels = modes
             .map((GameMode mode) => mode.localizedLabel(l10n))
             .toList();
@@ -140,7 +138,6 @@ void main() {
       GameMode.bigFilledYShape: 'ሸዲድ ኣይሶስለስ Y',
       GameMode.fourByFourTriangleAndSquare: '4ብ4 ስሉስ ኩርናዕ + ስኴር',
       GameMode.hAndPlus: 'ኤች + መስቀል',
-      GameMode.rectangleAndH: 'ርቡዕ + ኤች',
       GameMode.hAndT: 'ኤች + T',
       GameMode.hAnd3x3Triangle: 'ኤች + 3ብ3 ስሉስ ኩርናዕ',
       GameMode.plusAnd3x3Triangle: 'መስቀል + 3ብ3 ስሉስ ኩርናዕ',

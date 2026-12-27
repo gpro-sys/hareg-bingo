@@ -690,8 +690,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
         return Scaffold(
           appBar: AppBar(
+            centerTitle: false,
             titleSpacing: 14,
             title: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
               children: <Widget>[
                 _buildLogo(),
                 const SizedBox(width: 10),
@@ -715,40 +717,26 @@ class _HomeScreenState extends State<HomeScreen> {
               if (wide)
                 Padding(
                   padding: const EdgeInsets.only(right: 4),
-                  child: Badge.count(
-                    key: const ValueKey<String>('cartela-count-badge'),
-                    count: cards.length,
-                    isLabelVisible: cards.isNotEmpty,
-                    backgroundColor: scheme.primary,
-                    textColor: scheme.onPrimary,
-                    child: FilledButton.icon(
-                      onPressed: _showAddCardModal,
-                      icon: const Icon(Icons.add_rounded, size: 18),
-                      label: Text(l10n.addCardsShort),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, 38),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        visualDensity: VisualDensity.compact,
-                        textStyle: const TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 13.5,
-                        ),
+                  child: FilledButton.icon(
+                    onPressed: _showAddCardModal,
+                    icon: const Icon(Icons.add_rounded, size: 18),
+                    label: Text(l10n.addCardsShort),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 38),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      visualDensity: VisualDensity.compact,
+                      textStyle: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13.5,
                       ),
                     ),
                   ),
                 )
               else
-                Badge.count(
-                  key: const ValueKey<String>('cartela-count-badge'),
-                  count: cards.length,
-                  isLabelVisible: cards.isNotEmpty,
-                  backgroundColor: scheme.primary,
-                  textColor: scheme.onPrimary,
-                  child: IconButton(
-                    tooltip: l10n.addCardsShort,
-                    onPressed: _showAddCardModal,
-                    icon: const Icon(Icons.add_card_outlined),
-                  ),
+                IconButton(
+                  tooltip: l10n.addCardsShort,
+                  onPressed: _showAddCardModal,
+                  icon: const Icon(Icons.add_card_outlined),
                 ),
               IconButton(
                 tooltip: l10n.tooltipMoreOptions,
@@ -783,7 +771,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              _buildScrollBody(context, cards),
+              Positioned.fill(
+                child: Column(
+                  children: <Widget>[
+                    _buildSessionBar(context, scheme),
+                    if (_controller.isLoadingLibrary)
+                      const LinearProgressIndicator(minHeight: 2),
+                    Expanded(child: _buildScrollBody(context, cards)),
+                  ],
+                ),
+              ),
             ],
           ),
           bottomNavigationBar: BingoLetterBar(
@@ -832,7 +829,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final bool hasMode = mode != null;
     final String modeText = mode?.localizedLabel(l10n) ?? l10n.selectWinPattern;
     final bool hasWins = _controller.winningCardsCount > 0;
-    final int nearWinCount = _nearWinCount();
+    final int cartelaCount = _controller.cards.length;
 
     return Container(
       width: double.infinity,
@@ -847,47 +844,95 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: <Widget>[
-            ActionChip(
-              avatar: mode != null
-                  ? GamePatternPreview(mode: mode, size: 22)
-                  : Icon(
-                      Icons.tune_rounded,
-                      size: 16,
-                      color: scheme.onSurfaceVariant,
-                    ),
-              label: Text(
-                modeText,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w700,
-                  color: hasMode
-                      ? (isDark ? const Color(0xFF7EF0AE) : scheme.primary)
-                      : scheme.onSurfaceVariant,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ActionChip(
+                avatar: mode != null
+                    ? GamePatternPreview(mode: mode, size: 22)
+                    : Icon(
+                        Icons.tune_rounded,
+                        size: 16,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                label: Text(
+                  modeText,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: hasMode
+                        ? (isDark ? const Color(0xFF7EF0AE) : scheme.primary)
+                        : scheme.onSurfaceVariant,
+                  ),
                 ),
+                backgroundColor: isDark
+                    ? Colors.white.withValues(alpha: 0.10)
+                    : Colors.white.withValues(alpha: 0.85),
+                side: BorderSide(
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.16)
+                      : const Color(0xFFD9CCF5),
+                ),
+                visualDensity: VisualDensity.compact,
+                onPressed: _showGameTypeSheet,
               ),
-              backgroundColor: isDark
-                  ? Colors.white.withValues(alpha: 0.10)
-                  : Colors.white.withValues(alpha: 0.85),
-              side: BorderSide(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.16)
-                    : const Color(0xFFD9CCF5),
-              ),
-              visualDensity: VisualDensity.compact,
-              onPressed: _showGameTypeSheet,
-            ),
-            const SizedBox(width: 8),
-            if (hasWins) ...<Widget>[
-              const SizedBox(width: 8),
-              _buildWinBadge(context, l10n),
-            ] else if (nearWinCount > 0) ...<Widget>[
-              const SizedBox(width: 8),
-              _buildNearWinBadge(context, l10n, nearWinCount),
+              if (cartelaCount > 0) ...<Widget>[
+                const SizedBox(width: 8),
+                _buildCartelaCountPill(context, l10n, cartelaCount),
+              ],
+              if (hasWins) ...<Widget>[
+                const SizedBox(width: 8),
+                _buildWinBadge(context, l10n),
+              ],
             ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCartelaCountPill(
+    BuildContext context,
+    AppLocalizations l10n,
+    int count,
+  ) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    final Color foreground = isDark ? const Color(0xFF7EF0AE) : scheme.primary;
+    return Tooltip(
+      message: l10n.cartelaCount(count),
+      child: Container(
+        key: const ValueKey<String>('cartela-count-badge'),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        decoration: BoxDecoration(
+          color: isDark
+              ? Colors.white.withValues(alpha: 0.10)
+              : Colors.white.withValues(alpha: 0.85),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.16)
+                : const Color(0xFFD9CCF5),
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Icon(Icons.style_rounded, size: 15, color: foreground),
+            const SizedBox(width: 4),
+            Text(
+              '$count',
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
+                height: 1,
+                color: foreground,
+              ),
+            ),
           ],
         ),
       ),
@@ -928,60 +973,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
-  }
-
-  Widget _buildNearWinBadge(
-    BuildContext context,
-    AppLocalizations l10n,
-    int count,
-  ) {
-    final bool isDark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        color: isDark
-            ? const Color(0xFF2B1D00).withValues(alpha: 0.9)
-            : const Color(0xFFFFF4D6),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.winAccent.withValues(alpha: 0.5)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: <Widget>[
-          Icon(
-            Icons.bolt_rounded,
-            size: 14,
-            color: isDark ? const Color(0xFFFFD76A) : const Color(0xFF8A5A00),
-          ),
-          const SizedBox(width: 3),
-          Text(
-            l10n.nearWinCount(count),
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: isDark ? const Color(0xFFFFD76A) : const Color(0xFF6B4A00),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  int _nearWinCount() {
-    if (_controller.selectedMode == null) {
-      return 0;
-    }
-    int count = 0;
-    for (final BingoCard card in _controller.cards) {
-      if (_controller.winningCellsFor(card.cartelaNo).isNotEmpty) {
-        continue;
-      }
-      final int distance = _controller.distanceToGame(card);
-      if (distance > 0 && distance <= 3) {
-        count++;
-      }
-    }
-    return count;
   }
 
   void _showWinningCelebration() {
@@ -1027,7 +1018,7 @@ class _HomeScreenState extends State<HomeScreen> {
         final double mainAxisExtent = cardWidth + (compact ? 65 : 73);
 
         // Key forces the grid to rebuild when sort conditions or font size
-        // change, while the session bar scrolls away naturally above it.
+        // change, while the pinned session bar stays above it.
         final Object gridKey = Object.hash(
           _controller.sortConditions.length,
           _controller.sortConditions.map((c) => c.index).toList(),
@@ -1037,13 +1028,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
         return CustomScrollView(
           slivers: <Widget>[
-            SliverToBoxAdapter(
-              child: _buildSessionBar(context, Theme.of(context).colorScheme),
-            ),
-            if (_controller.isLoadingLibrary)
-              const SliverToBoxAdapter(
-                child: LinearProgressIndicator(minHeight: 2),
-              ),
             if (cards.isEmpty)
               SliverFillRemaining(
                 hasScrollBody: false,

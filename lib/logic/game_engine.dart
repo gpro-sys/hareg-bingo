@@ -15,12 +15,10 @@ import '../models/bingo_card.dart';
 
 /// Every win mode of the application, in display order.
 ///
-/// The first sixteen entries are the original baseline modes and keep their
-/// original indices and semantics. Hbret-derived modes follow, and the six
-/// modes appended at the end were added later to preserve persisted indices.
+/// Duplicate patterns (All Lines == Full House and Rectangle + H ==
+/// One H + One Rectangle) are intentionally omitted so each win condition
+/// appears only once in the picker.
 enum GameMode {
-  // Original baseline modes. Their indices are persisted and must stay stable:
-  // horizontalAny=0, verticalAny=3, diagonal=12, fourCorners=13.
   horizontalAny,
   horizontalTouchingFree,
   horizontalNotTouchingFree,
@@ -35,7 +33,6 @@ enum GameMode {
   rectanglesNotTouchingFree,
   diagonal,
   fourCorners,
-  allLines,
   fullHouse,
   // Custom and Hbret-derived modes follow the baseline modes.
   halfHouse,
@@ -92,26 +89,12 @@ enum GameMode {
   hAndPlus,
   hAndT,
   hAnd3x3Triangle,
-  // Remaining visible Hbret modes (appended to keep older indices stable).
+  // Remaining visible Hbret modes.
   oneHAndOneRectangle,
   twoRectangles,
-  // Hbret exposes this separately from oneHAndOneRectangle, but both use the
-  // exact same non-overlapping H + rectangle predicate (only loop order
-  // differs). Kept for index/localization compatibility; hidden from picker.
-  rectangleAndH,
   twoRectanglesAndTwoCorners,
   twoRectanglesAndOneCorner,
   oneHAndOneLine,
-}
-
-extension GameModePickerX on GameMode {
-  /// Whether this mode is shown in the win-pattern picker.
-  ///
-  /// Hbret itself has two menu entries, `oneHAndOneRectangle` (index 22) and
-  /// `rectangleAndH` (index 40), whose count functions check the identical
-  /// non-overlapping H + rectangle pair. Show only the first so users never
-  /// see duplicate patterns, while preserving the enum index for storage.
-  bool get isSelectable => this != GameMode.rectangleAndH;
 }
 
 extension GameModeLabelX on GameMode {
@@ -142,7 +125,6 @@ extension GameModeLabelX on GameMode {
     GameMode.diagonal => 'Diagonal',
     GameMode.diagonalFromCenter => 'Diagonal from Center',
     GameMode.fourCorners => 'Four Corners',
-    GameMode.allLines => 'All Lines',
     GameMode.fullHouse => 'Full House',
     GameMode.halfHouse => 'Half House',
     GameMode.bigIsoscelesTriangle => 'Big Isosceles Triangle',
@@ -184,7 +166,6 @@ extension GameModeLabelX on GameMode {
     GameMode.hAnd3x3Triangle => 'H + 3x3 Triangle',
     GameMode.oneHAndOneRectangle => 'One H + One Rectangle',
     GameMode.twoRectangles => 'Two Rectangles',
-    GameMode.rectangleAndH => 'Rectangle + H',
     GameMode.twoRectanglesAndTwoCorners => 'Two Rectangles + Two Corners',
     GameMode.twoRectanglesAndOneCorner => 'Two Rectangles + One Corner',
     GameMode.oneHAndOneLine => 'One H + One Line',
@@ -330,6 +311,16 @@ class GamePatternChecks {
     <int>[0, 1, 2, 3, 4, 6, 7, 8, 9, 12, 13, 14, 18, 19, 24],
     <int>[0, 5, 6, 10, 11, 12, 15, 16, 17, 18, 20, 21, 22, 23, 24],
     <int>[4, 8, 9, 12, 13, 14, 16, 17, 18, 19, 20, 21, 22, 23, 24],
+  ];
+
+  /// The 8 Half House shapes: top/bottom 3 rows, left/right 3 columns, and
+  /// the 4 big right-angle triangles. Every shape includes the FREE centre.
+  static final List<List<int>> halfHouseShapes = <List<int>>[
+    <int>[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+    <int>[10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24],
+    <int>[0, 1, 2, 5, 6, 7, 10, 11, 12, 15, 16, 17, 20, 21, 22],
+    <int>[2, 3, 4, 7, 8, 9, 12, 13, 14, 17, 18, 19, 22, 23, 24],
+    ...bigRightAngleTriangleShapes,
   ];
 
   /// The 4 static big Y shapes (7 cells each).
@@ -666,6 +657,7 @@ class WinCheckResult {
     required this.hasWin,
     required this.winningCells,
     required this.kindLabel,
+    required this.remainingToWin,
   });
 
   final GameMode mode;
@@ -676,6 +668,9 @@ class WinCheckResult {
 
   /// Display label of [mode] (e.g. `Horizontal - Any`).
   final String kindLabel;
+
+  /// Fewest additional marks needed to complete the pattern; `0` on a win.
+  final int remainingToWin;
 
   @override
   String toString() =>
@@ -1074,21 +1069,6 @@ class GameEngine {
     return _Analysis(win: false, missing: best, cells: const <int>[]);
   }
 
-  /// Whether every row and every column is complete (== every cell marked).
-  static bool _allLinesComplete(List<bool> marked) {
-    for (final List<int> row in GamePatternChecks.rows) {
-      if (!_complete(row, marked)) {
-        return false;
-      }
-    }
-    for (final List<int> column in GamePatternChecks.columns) {
-      if (!_complete(column, marked)) {
-        return false;
-      }
-    }
-    return true;
-  }
-
   static _Analysis _analyze(GameMode mode, List<bool> marked) {
     if (marked.length < BingoCard.cellCount) {
       throw ArgumentError.value(marked, 'marked', 'length must be 25');
@@ -1154,19 +1134,6 @@ class GameEngine {
         return _bestShape(GamePatternChecks.diagonals, marked);
       case GameMode.fourCorners:
         return _bestShape(<List<int>>[GamePatternChecks.fourCorners], marked);
-      case GameMode.allLines:
-        int allLinesMissing = 0;
-        for (final int cell in GamePatternChecks.everyCell) {
-          if (cell != GamePatternChecks.freeCellIndex && !marked[cell]) {
-            allLinesMissing++;
-          }
-        }
-        final bool allLinesWin = _allLinesComplete(marked);
-        return _Analysis(
-          win: allLinesWin,
-          missing: allLinesMissing,
-          cells: allLinesWin ? GamePatternChecks.everyCell : const <int>[],
-        );
       case GameMode.fullHouse:
         int fullHouseMissing = 0;
         for (final int cell in GamePatternChecks.everyCell) {
@@ -1184,22 +1151,7 @@ class GameEngine {
           cells: fullHouseWin ? GamePatternChecks.everyCell : const <int>[],
         );
       case GameMode.halfHouse:
-        int halfHouseMissing = 0;
-        for (final int cell in GamePatternChecks.everyNonFreeCell) {
-          if (!marked[cell]) {
-            halfHouseMissing++;
-          }
-        }
-        final bool halfHouseWin = halfHouseMissing <= 1;
-        return _Analysis(
-          win: halfHouseWin,
-          missing: halfHouseMissing > 1 ? halfHouseMissing - 1 : 0,
-          cells: halfHouseWin
-              ? GamePatternChecks.everyNonFreeCell
-                    .where((int cell) => marked[cell])
-                    .toList()
-              : const <int>[],
-        );
+        return _bestShape(GamePatternChecks.halfHouseShapes, marked);
 
       // --------------------------- Hbret modes ----------------------------
       case GameMode.threeHorizontalLines:
@@ -1391,12 +1343,6 @@ class GameEngine {
         );
       case GameMode.twoRectangles:
         return _bestDisjointSelection(GamePatternChecks.rectangles, 2, marked);
-      case GameMode.rectangleAndH:
-        return _bestDisjointPair(
-          GamePatternChecks.rectangles,
-          GamePatternChecks.smallHShapes,
-          marked,
-        );
       case GameMode.twoRectanglesAndTwoCorners:
         return _bestDisjointPair(
           GamePatternChecks.rectangles,
@@ -1461,6 +1407,11 @@ class GameEngine {
   /// Evaluate [mode] and describe the win (used to highlight winning cells).
   static WinCheckResult check(GameMode mode, {required List<bool> marked}) {
     final _Analysis analysis = _analyze(mode, marked);
+    final int remaining = analysis.win
+        ? 0
+        : (analysis.missing >= BingoCard.cellCount
+              ? BingoCard.cellCount
+              : analysis.missing);
     return WinCheckResult(
       mode: mode,
       hasWin: analysis.win,
@@ -1468,6 +1419,7 @@ class GameEngine {
           ? List<int>.unmodifiable(analysis.cells)
           : const <int>[],
       kindLabel: mode.label,
+      remainingToWin: remaining,
     );
   }
 }

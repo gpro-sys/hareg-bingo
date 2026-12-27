@@ -90,10 +90,6 @@ class _NumberBoardSheet extends StatelessWidget {
                         ],
                       ),
                     ),
-                    TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(l10n.done),
-                    ),
                   ],
                 ),
                 const SizedBox(height: 2),

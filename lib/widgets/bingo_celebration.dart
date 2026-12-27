@@ -4,13 +4,14 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
 
-/// Shows a short, self-dismissing BINGO celebration.
+/// Shows a BINGO celebration that stays until the player taps it.
 ///
-/// Tapping anywhere (or letting it run) returns to the board, where the
-/// winning line stays highlighted in gold.
+/// Tapping anywhere returns to the board, where the winning line stays
+/// highlighted in gold.
 Future<void> showBingoCelebration(
   BuildContext context, {
   required String headline,
@@ -19,7 +20,7 @@ Future<void> showBingoCelebration(
 }) {
   return showGeneralDialog<void>(
     context: context,
-    barrierDismissible: true,
+    barrierDismissible: false,
     barrierLabel: hint,
     barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 260),
@@ -70,11 +71,11 @@ class _BingoCelebrationState extends State<_BingoCelebration>
   @override
   void initState() {
     super.initState();
+    HapticFeedback.vibrate();
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 3200),
-    )..addStatusListener(_onStatus);
-    _controller.forward();
+    )..forward();
     final math.Random random = math.Random(13);
     _confetti = List<_ConfettiPiece>.generate(38, (int index) {
       return _ConfettiPiece(
@@ -90,17 +91,9 @@ class _BingoCelebrationState extends State<_BingoCelebration>
     });
   }
 
-  void _onStatus(AnimationStatus status) {
-    if (status == AnimationStatus.completed && mounted) {
-      Navigator.of(context).maybePop();
-    }
-  }
-
   @override
   void dispose() {
-    _controller
-      ..removeStatusListener(_onStatus)
-      ..dispose();
+    _controller.dispose();
     super.dispose();
   }
 

@@ -320,7 +320,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addCardHelp =>
-      'Enter one cartela or range per field. Any cartela from 1 to 20000.';
+      'Enter a cartela number or range, then tap Add. Tap Finish when done.';
+
+  @override
+  String get finish => 'Finish';
 
   @override
   String cartelaRowLabel(int index) {
@@ -472,9 +475,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gameModeFourCorners => 'Four Corners';
-
-  @override
-  String get gameModeAllLines => 'All Lines';
 
   @override
   String get gameModeFullHouse => 'Full House';
@@ -630,9 +630,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameModeTwoRectangles => 'Two Rectangles';
 
   @override
-  String get gameModeRectangleAndH => 'Rectangle + H';
-
-  @override
   String get gameModeTwoRectanglesAndTwoCorners =>
       'Two Rectangles + Two Corners';
 
@@ -693,14 +690,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gameModeFourCornersDesc => 'All 4 outer corner cells';
 
   @override
-  String get gameModeAllLinesDesc => 'Every row and column marked';
-
-  @override
   String get gameModeFullHouseDesc => 'All 25 cells on the cartela marked';
 
   @override
   String get gameModeHalfHouseDesc =>
-      '24 of 25 cells marked (one cell short of Full House)';
+      'Top or bottom 3 rows, left or right 3 columns, or any big right-angle triangle';
 
   @override
   String get gameModeThreeHorizontalLinesDesc =>
@@ -889,10 +883,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get gameModeTwoRectanglesDesc =>
       'Two non-overlapping 6-cell rectangles';
-
-  @override
-  String get gameModeRectangleAndHDesc =>
-      'A small rectangle plus a disjoint small H shape';
 
   @override
   String get gameModeTwoRectanglesAndTwoCornersDesc =>

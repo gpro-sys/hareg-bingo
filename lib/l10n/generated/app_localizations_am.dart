@@ -320,7 +320,10 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get addCardHelp =>
-      'በእያንዳንዱ ሳጥን አንድ ካርቴላ ወይም ክልል ያስገቡ። ከ1 እስከ 20000 ያለ ማንኛውም ካርቴላ።';
+      'የካርቴላ ቁጥር ወይም ክልል ያስገቡ፣ ከዚያ አክል ይንኩ። ሲጨርሱ ጨርስ ይንኩ።';
+
+  @override
+  String get finish => 'ጨርስ';
 
   @override
   String cartelaRowLabel(int index) {
@@ -470,9 +473,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get gameModeFourCorners => 'አራቱ ማዕዘኖች';
-
-  @override
-  String get gameModeAllLines => 'ሁሉም መስመሮች';
 
   @override
   String get gameModeFullHouse => 'ሙሉ ካርቴላ';
@@ -627,9 +627,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get gameModeTwoRectangles => 'ሁለት ሬክታንግሎች';
 
   @override
-  String get gameModeRectangleAndH => 'ሬክታንግል + ኤች';
-
-  @override
   String get gameModeTwoRectanglesAndTwoCorners => 'ሁለት ሬክታንግሎች + ሁለት ኮነሮች';
 
   @override
@@ -684,14 +681,11 @@ class AppLocalizationsAm extends AppLocalizations {
   String get gameModeFourCornersDesc => 'ሁሉም 4 የውጭ ማዕዘን ሳጥኖች';
 
   @override
-  String get gameModeAllLinesDesc => 'ሁሉም ረድፎችና አምዶች ምልክት የተደረገባቸው';
-
-  @override
   String get gameModeFullHouseDesc => 'ሁሉም 25 ሳጥኖች በካርቴላ ላይ ምልክት የተደረገባቸው';
 
   @override
   String get gameModeHalfHouseDesc =>
-      '25 ከዚያ 24 ሳጥኖች ተቀመጡ (አንድ ሳጥን የቀረ Full House ድረስ)';
+      'የላይ ወይም የታች 3 አግድም ረድፎች፣ የግራ ወይም የቀኝ 3 አቀባዊ ረድፎች፣ ወይም ትልቅ ቀንድ ስርቤት';
 
   @override
   String get gameModeThreeHorizontalLinesDesc => 'ቢያንስ ሦስት የተሟሉ አግድም ረድፎች';
@@ -856,9 +850,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get gameModeTwoRectanglesDesc => 'ሁለት የማይጣበቁ 6 ሳጥን ሬክታንግሎች';
-
-  @override
-  String get gameModeRectangleAndHDesc => 'አንድ ትንሽ ሬክታንግል + የማይጣበቅ ትንሽ ኤች ስርጣት';
 
   @override
   String get gameModeTwoRectanglesAndTwoCornersDesc =>

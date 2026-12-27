@@ -613,8 +613,14 @@ abstract class AppLocalizations {
   /// No description provided for @addCardHelp.
   ///
   /// In en, this message translates to:
-  /// **'Enter one cartela or range per field. Any cartela from 1 to 20000.'**
+  /// **'Enter a cartela number or range, then tap Add. Tap Finish when done.'**
   String get addCardHelp;
+
+  /// No description provided for @finish.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish'**
+  String get finish;
 
   /// No description provided for @cartelaRowLabel.
   ///
@@ -866,12 +872,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Four Corners'**
   String get gameModeFourCorners;
-
-  /// No description provided for @gameModeAllLines.
-  ///
-  /// In en, this message translates to:
-  /// **'All Lines'**
-  String get gameModeAllLines;
 
   /// No description provided for @gameModeFullHouse.
   ///
@@ -1173,12 +1173,6 @@ abstract class AppLocalizations {
   /// **'Two Rectangles'**
   String get gameModeTwoRectangles;
 
-  /// No description provided for @gameModeRectangleAndH.
-  ///
-  /// In en, this message translates to:
-  /// **'Rectangle + H'**
-  String get gameModeRectangleAndH;
-
   /// No description provided for @gameModeTwoRectanglesAndTwoCorners.
   ///
   /// In en, this message translates to:
@@ -1281,12 +1275,6 @@ abstract class AppLocalizations {
   /// **'All 4 outer corner cells'**
   String get gameModeFourCornersDesc;
 
-  /// No description provided for @gameModeAllLinesDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'Every row and column marked'**
-  String get gameModeAllLinesDesc;
-
   /// No description provided for @gameModeFullHouseDesc.
   ///
   /// In en, this message translates to:
@@ -1296,7 +1284,7 @@ abstract class AppLocalizations {
   /// No description provided for @gameModeHalfHouseDesc.
   ///
   /// In en, this message translates to:
-  /// **'24 of 25 cells marked (one cell short of Full House)'**
+  /// **'Top or bottom 3 rows, left or right 3 columns, or any big right-angle triangle'**
   String get gameModeHalfHouseDesc;
 
   /// No description provided for @gameModeThreeHorizontalLinesDesc.
@@ -1586,12 +1574,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Two non-overlapping 6-cell rectangles'**
   String get gameModeTwoRectanglesDesc;
-
-  /// No description provided for @gameModeRectangleAndHDesc.
-  ///
-  /// In en, this message translates to:
-  /// **'A small rectangle plus a disjoint small H shape'**
-  String get gameModeRectangleAndHDesc;
 
   /// No description provided for @gameModeTwoRectanglesAndTwoCornersDesc.
   ///

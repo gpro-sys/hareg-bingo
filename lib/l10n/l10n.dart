@@ -65,7 +65,6 @@ extension GameModeL10nX on GameMode {
     GameMode.diagonal => l10n.gameModeDiagonal,
     GameMode.diagonalFromCenter => l10n.gameModeDiagonalFromCenter,
     GameMode.fourCorners => l10n.gameModeFourCorners,
-    GameMode.allLines => l10n.gameModeAllLines,
     GameMode.fullHouse => l10n.gameModeFullHouse,
     GameMode.halfHouse => l10n.gameModeHalfHouse,
     GameMode.bigIsoscelesTriangle => l10n.gameModeBigIsoscelesTriangle,
@@ -110,7 +109,6 @@ extension GameModeL10nX on GameMode {
     GameMode.hAnd3x3Triangle => l10n.gameModeHAnd3x3Triangle,
     GameMode.oneHAndOneRectangle => l10n.gameModeOneHAndOneRectangle,
     GameMode.twoRectangles => l10n.gameModeTwoRectangles,
-    GameMode.rectangleAndH => l10n.gameModeRectangleAndH,
     GameMode.twoRectanglesAndTwoCorners =>
       l10n.gameModeTwoRectanglesAndTwoCorners,
     GameMode.twoRectanglesAndOneCorner =>
@@ -147,7 +145,6 @@ extension GameModeL10nX on GameMode {
     GameMode.diagonal => l10n.gameModeDiagonalDesc,
     GameMode.diagonalFromCenter => l10n.gameModeDiagonalFromCenterDesc,
     GameMode.fourCorners => l10n.gameModeFourCornersDesc,
-    GameMode.allLines => l10n.gameModeAllLinesDesc,
     GameMode.fullHouse => l10n.gameModeFullHouseDesc,
     GameMode.halfHouse => l10n.gameModeHalfHouseDesc,
     GameMode.bigIsoscelesTriangle => l10n.gameModeBigIsoscelesTriangleDesc,
@@ -197,7 +194,6 @@ extension GameModeL10nX on GameMode {
     GameMode.hAnd3x3Triangle => l10n.gameModeHAnd3x3TriangleDesc,
     GameMode.oneHAndOneRectangle => l10n.gameModeOneHAndOneRectangleDesc,
     GameMode.twoRectangles => l10n.gameModeTwoRectanglesDesc,
-    GameMode.rectangleAndH => l10n.gameModeRectangleAndHDesc,
     GameMode.twoRectanglesAndTwoCorners =>
       l10n.gameModeTwoRectanglesAndTwoCornersDesc,
     GameMode.twoRectanglesAndOneCorner =>
