@@ -144,11 +144,11 @@ class AppLocalizationsTi extends AppLocalizations {
 
   @override
   String versionLabel(String version) {
-    return 'ስሪት $version';
+    return 'V $version';
   }
 
   @override
-  String get contactPromo => 'ንንግድካ ኣፕ ወይ ወብሳይት የድልየካዶ?';
+  String get contactPromo => 'ንንግድኻ ኣፕ ወይ ዌብሳይት የድልየካዶ?';
 
   @override
   String get openTelegramError => 'ቴለግራም ክኽፈት ኣይከኣለን';
