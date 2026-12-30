@@ -57,6 +57,14 @@
   "sectionDanger": "Danger zone",
   "sectionAbout": "About",
   "developedBy": "Developed by CHURA LABS",
+  "versionLabel": "Version {version}",
+  "@versionLabel": {
+    "placeholders": {
+      "version": { "type": "String" }
+    }
+  },
+  "contactPromo": "Do you need an app or website for your business?",
+  "openTelegramError": "Could not open Telegram",
   "menuSort": "Sort cartelas",
   "sortRulesCount": "{count} rules",
   "@sortRulesCount": {
@@ -131,10 +139,11 @@
       "count": { "type": "int" }
     }
   },
-  "alreadyActive": "Already active: {numbers}",
+  "alreadyActive": "{count, plural, =1{{numbers} is already registered} other{{numbers} are already registered}}",
   "@alreadyActive": {
     "placeholders": {
-      "numbers": { "type": "String" }
+      "numbers": { "type": "String" },
+      "count": { "type": "int" }
     }
   },
   "missingCartela": "missing #{cartelaNo}",

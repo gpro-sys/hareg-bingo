@@ -47,6 +47,9 @@
   "sectionDanger": "አደገኛ ክፍል",
   "sectionAbout": "ስለ",
   "developedBy": "በCHURA LABS የተሰራ",
+  "versionLabel": "ስሪት {version}",
+  "contactPromo": "ለንግድዎ አፕ ወይም ዌብሳይት ይፈልጋሉ?",
+  "openTelegramError": "ቴሌግራም መክፈት አልተቻለም",
   "menuSort": "ካርቴላዎችን ደርድር",
   "sortRulesCount": "{count} ደንቦች",
   "@sortRulesCount": {
@@ -86,7 +89,7 @@
   "celebrationTapHint": "ለመቀጠል ይንኩ",
 
   "addedCount": "{count, plural, =1{1 ካርቴላ ተጨምሯል} other{{count} ካርቴላዎች ተጨምረዋል}}",
-  "alreadyActive": "አስቀድመው ንቁ የሆኑ ካርቴላዎች፡ {numbers}",
+  "alreadyActive": "{count, plural, =1{{numbers} አስቀድሞ ተመዝግቧል} other{{numbers} አስቀድመው ተመዝግበዋል}}",
   "missingCartela": "ያልተገኘ #{cartelaNo}",
   "removedCartela": "ካርቴላ #{cartelaNo} ተወግዷል",
   "noCardsToDelete": "የሚሰረዙ ካርዶች የሉም",

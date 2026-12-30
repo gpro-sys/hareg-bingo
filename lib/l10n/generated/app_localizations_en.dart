@@ -143,6 +143,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get developedBy => 'Developed by CHURA LABS';
 
   @override
+  String versionLabel(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get contactPromo => 'Do you need an app or website for your business?';
+
+  @override
+  String get openTelegramError => 'Could not open Telegram';
+
+  @override
   String get menuSort => 'Sort cartelas';
 
   @override
@@ -253,8 +264,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String alreadyActive(String numbers) {
-    return 'Already active: $numbers';
+  String alreadyActive(String numbers, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$numbers are already registered',
+      one: '$numbers is already registered',
+    );
+    return '$_temp0';
   }
 
   @override

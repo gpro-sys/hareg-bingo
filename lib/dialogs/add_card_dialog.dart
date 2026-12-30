@@ -212,7 +212,10 @@ class _AddCardDialogState extends State<AddCardDialog> {
 
     final String? duplicateMessage =
         result.alreadyActiveCartelaNumbers.isNotEmpty
-        ? l10n.alreadyActive(result.alreadyActiveCartelaNumbers.join(', '))
+        ? l10n.alreadyActive(
+            result.alreadyActiveCartelaNumbers.join(', '),
+            result.alreadyActiveCartelaNumbers.length,
+          )
         : null;
     if (result.addedCartelaNumbers.isNotEmpty) {
       setState(() {

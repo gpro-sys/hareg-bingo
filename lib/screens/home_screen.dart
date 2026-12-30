@@ -5,7 +5,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../app_info.dart';
 import '../controllers/bingo_controller.dart';
 import '../dialogs/add_card_dialog.dart';
 import '../dialogs/confirm_dialogs.dart';
@@ -105,6 +107,19 @@ class _HomeScreenState extends State<HomeScreen> {
       if (mounted) {
         _showSnack(AppLocalizations.of(context).resetGameDone);
       }
+    }
+  }
+
+  Future<void> _launchTelegramBot() async {
+    final Uri uri = Uri.parse(kTelegramBotUrl);
+    bool launched = false;
+    try {
+      launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      launched = false;
+    }
+    if (!launched && mounted) {
+      _showSnack(AppLocalizations.of(context).openTelegramError);
     }
   }
 
@@ -556,21 +571,77 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 _moreSectionHeader(context, l10n.sectionAbout),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-                  child: Row(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Icon(
-                        Icons.info_outline_rounded,
-                        size: 18,
-                        color: scheme.onSurfaceVariant,
+                      _aboutRow(
+                        context,
+                        icon: Icons.apps_rounded,
+                        child: Text(
+                          l10n.appTitle,
+                          key: const ValueKey<String>('about-app-name'),
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
+                      const SizedBox(height: 6),
+                      _aboutRow(
+                        context,
+                        icon: Icons.info_outline_rounded,
+                        child: Text(
+                          l10n.versionLabel(kAppVersion),
+                          key: const ValueKey<String>('about-version'),
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      _aboutRow(
+                        context,
+                        icon: Icons.code_rounded,
                         child: Text(
                           l10n.developedBy,
                           key: const ValueKey<String>('about-developed-by'),
                           style: Theme.of(context).textTheme.bodyMedium
                               ?.copyWith(fontWeight: FontWeight.w700),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        l10n.contactPromo,
+                        key: const ValueKey<String>('about-contact-promo'),
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      InkWell(
+                        key: const ValueKey<String>('about-telegram-link'),
+                        borderRadius: BorderRadius.circular(8),
+                        onTap: _launchTelegramBot,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            children: <Widget>[
+                              Icon(
+                                Icons.telegram_rounded,
+                                size: 18,
+                                color: scheme.primary,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  '@$kTelegramBotUsername',
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(
+                                        color: scheme.primary,
+                                        fontWeight: FontWeight.w700,
+                                        decoration: TextDecoration.underline,
+                                      ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ],
@@ -631,6 +702,21 @@ class _HomeScreenState extends State<HomeScreen> {
           letterSpacing: 0.8,
         ),
       ),
+    );
+  }
+
+  Widget _aboutRow(
+    BuildContext context, {
+    required IconData icon,
+    required Widget child,
+  }) {
+    final ColorScheme scheme = Theme.of(context).colorScheme;
+    return Row(
+      children: <Widget>[
+        Icon(icon, size: 18, color: scheme.onSurfaceVariant),
+        const SizedBox(width: 8),
+        Expanded(child: child),
+      ],
     );
   }
 

@@ -211,16 +211,35 @@ void main() {
 
     await _addEntry(tester, '12');
     await _addEntry(tester, '15');
+    await _addEntry(tester, '12');
+    expect(find.text('12 is already registered'), findsOneWidget);
     await _addEntry(tester, '12, 15');
 
     expect(calls, <List<int>>[
       <int>[12],
       <int>[15],
+      <int>[12],
       <int>[12, 15],
     ]);
-    expect(find.text('Already active: 12, 15'), findsOneWidget);
+    expect(find.text('12, 15 are already registered'), findsOneWidget);
     expect(tester.widget<Text>(_listValues()).data, '12, 15');
     expect(find.byType(AddCardDialog), findsOneWidget);
+  });
+
+  testWidgets('duplicate message localizes singular and plural', (
+    WidgetTester tester,
+  ) async {
+    await _openDialog(
+      tester,
+      _recordingAdd(<List<int>>[], active: <int>{10, 15}),
+      locale: const Locale('ti'),
+    );
+
+    await _addEntry(tester, '10');
+    expect(find.text('10 ቀዲሙ ተመዝጊቡ እዩ'), findsOneWidget);
+
+    await _addEntry(tester, '10, 15');
+    expect(find.text('10, 15 ቀዲሞም ዝተመዝገቡ እዮም'), findsOneWidget);
   });
 
   testWidgets('input is a number keyboard restricted to digits, comma, dash', (

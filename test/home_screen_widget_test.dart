@@ -662,8 +662,61 @@ void main() {
     expect(find.text('Sort cartelas'), findsOneWidget);
     expect(find.text('Closest to Game'), findsOneWidget);
     expect(find.text('ABOUT'), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(const ValueKey<String>('about-app-name')))
+          .data,
+      'Hareg Bingo',
+    );
+    expect(find.text('Version 1.0.0'), findsOneWidget);
     expect(find.text('Developed by CHURA LABS'), findsOneWidget);
+    expect(
+      find.text('Do you need an app or website for your business?'),
+      findsOneWidget,
+    );
+    expect(find.text('@churalabsbot'), findsOneWidget);
     expect(find.text('Long-press a cartela to remove it.'), findsNothing);
+  });
+
+  testWidgets('about Telegram link opens the bot deep link', (
+    WidgetTester tester,
+  ) async {
+    const MethodChannel channel = MethodChannel(
+      'plugins.flutter.io/url_launcher',
+    );
+    final List<MethodCall> calls = <MethodCall>[];
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (MethodCall call) async {
+          calls.add(call);
+          return call.method == 'launch';
+        });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null);
+    });
+
+    final BingoController controller = await buildController();
+    await controller.loadState();
+    await tester.pumpWidget(HaregBingoApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_vert_rounded));
+    await tester.pumpAndSettle();
+
+    final Finder telegramLink = find.byKey(
+      const ValueKey<String>('about-telegram-link'),
+    );
+    await tester.ensureVisible(telegramLink);
+    await tester.tap(telegramLink);
+    await tester.pumpAndSettle();
+
+    final MethodCall launch = calls.firstWhere(
+      (MethodCall call) => call.method == 'launch',
+    );
+    final Map<String, Object?> args = Map<String, Object?>.from(
+      launch.arguments as Map,
+    );
+    expect(args['url'], 'https://t.me/churalabsbot');
   });
 
   testWidgets('delete button on a cartela opens the remove confirmation', (

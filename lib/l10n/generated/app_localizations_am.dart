@@ -143,6 +143,17 @@ class AppLocalizationsAm extends AppLocalizations {
   String get developedBy => 'በCHURA LABS የተሰራ';
 
   @override
+  String versionLabel(String version) {
+    return 'ስሪት $version';
+  }
+
+  @override
+  String get contactPromo => 'ለንግድዎ አፕ ወይም ዌብሳይት ይፈልጋሉ?';
+
+  @override
+  String get openTelegramError => 'ቴሌግራም መክፈት አልተቻለም';
+
+  @override
   String get menuSort => 'ካርቴላዎችን ደርድር';
 
   @override
@@ -253,8 +264,14 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String alreadyActive(String numbers) {
-    return 'አስቀድመው ንቁ የሆኑ ካርቴላዎች፡ $numbers';
+  String alreadyActive(String numbers, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$numbers አስቀድመው ተመዝግበዋል',
+      one: '$numbers አስቀድሞ ተመዝግቧል',
+    );
+    return '$_temp0';
   }
 
   @override

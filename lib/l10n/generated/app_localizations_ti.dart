@@ -137,10 +137,21 @@ class AppLocalizationsTi extends AppLocalizations {
   String get sectionDanger => 'ዞባ ሓደጋ';
 
   @override
-  String get sectionAbout => 'ብዛዕባ';
+  String get sectionAbout => 'ብዛዕባና';
 
   @override
   String get developedBy => 'ብCHURA LABS ዝተሰርሐ';
+
+  @override
+  String versionLabel(String version) {
+    return 'ስሪት $version';
+  }
+
+  @override
+  String get contactPromo => 'ንንግድካ ኣፕ ወይ ወብሳይት የድልየካዶ?';
+
+  @override
+  String get openTelegramError => 'ቴለግራም ክኽፈት ኣይከኣለን';
 
   @override
   String get menuSort => 'ካርቴላታት ስረዕ';
@@ -253,8 +264,14 @@ class AppLocalizationsTi extends AppLocalizations {
   }
 
   @override
-  String alreadyActive(String numbers) {
-    return 'ቀዲሞም ዝተመዝገቡ ካርቴላታት፡ $numbers';
+  String alreadyActive(String numbers, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$numbers ቀዲሞም ዝተመዝገቡ እዮም',
+      one: '$numbers ቀዲሙ ተመዝጊቡ እዩ',
+    );
+    return '$_temp0';
   }
 
   @override

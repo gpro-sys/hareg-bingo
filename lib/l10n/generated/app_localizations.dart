@@ -358,6 +358,24 @@ abstract class AppLocalizations {
   /// **'Developed by CHURA LABS'**
   String get developedBy;
 
+  /// No description provided for @versionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String versionLabel(String version);
+
+  /// No description provided for @contactPromo.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you need an app or website for your business?'**
+  String get contactPromo;
+
+  /// No description provided for @openTelegramError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Telegram'**
+  String get openTelegramError;
+
   /// No description provided for @menuSort.
   ///
   /// In en, this message translates to:
@@ -517,8 +535,8 @@ abstract class AppLocalizations {
   /// No description provided for @alreadyActive.
   ///
   /// In en, this message translates to:
-  /// **'Already active: {numbers}'**
-  String alreadyActive(String numbers);
+  /// **'{count, plural, =1{{numbers} is already registered} other{{numbers} are already registered}}'**
+  String alreadyActive(String numbers, int count);
 
   /// No description provided for @missingCartela.
   ///

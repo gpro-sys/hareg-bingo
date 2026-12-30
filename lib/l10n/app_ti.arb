@@ -45,8 +45,11 @@
   "sectionGame": "ፀወታ",
   "sectionAppearance": "ገፅታ",
   "sectionDanger": "ዞባ ሓደጋ",
-  "sectionAbout": "ብዛዕባ",
+  "sectionAbout": "ብዛዕባና",
   "developedBy": "ብCHURA LABS ዝተሰርሐ",
+  "versionLabel": "ስሪት {version}",
+  "contactPromo": "ንንግድካ ኣፕ ወይ ወብሳይት የድልየካዶ?",
+  "openTelegramError": "ቴለግራም ክኽፈት ኣይከኣለን",
   "menuSort": "ካርቴላታት ስረዕ",
   "sortRulesCount": "{count} ሕግታት",
   "@sortRulesCount": {
@@ -85,7 +88,7 @@
   "celebrationTapHint": "ንምቕፃል ተንክፍ",
 
   "addedCount": "{count, plural, =1{1 ካርቴላ ተወሲኹ} other{{count} ካርቴላታት ተወሲኾም}}",
-  "alreadyActive": "ቀዲሞም ዝተመዝገቡ ካርቴላታት፡ {numbers}",
+  "alreadyActive": "{count, plural, =1{{numbers} ቀዲሙ ተመዝጊቡ እዩ} other{{numbers} ቀዲሞም ዝተመዝገቡ እዮም}}",
   "missingCartela": "ዝጎደለ #{cartelaNo}",
   "removedCartela": "ካርቴላ #{cartelaNo} ተወጊዱ",
   "noCardsToDelete": "ዝስረዙ ካርዳት የለዉን",
